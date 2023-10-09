@@ -42,22 +42,26 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private OAuth2User processOAuth2User(OAuth2UserRequest oAuth2UserRequest, OAuth2User oAuth2User) {
         OAuth2UserInfo oAuth2UserInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(oAuth2UserRequest.getClientRegistration().getRegistrationId(), oAuth2User.getAttributes());
-        if(StringUtils.isEmpty(oAuth2UserInfo.getEmail())) {
+        if (StringUtils.isEmpty(oAuth2UserInfo.getEmail())) {
             throw new OAuth2AuthenticationProcessingException("Email not found from OAuth2 provider");
         }
 
         Optional<User> userOptional = userRepository.findByEmail(oAuth2UserInfo.getEmail());
         User user;
-        if(userOptional.isPresent()) {
+        if (userOptional.isPresent()) {
             user = userOptional.get();
-            if(!user.getProvider().equals(AuthProvider.valueOf(oAuth2UserRequest.getClientRegistration().getRegistrationId()))) {
+            if (!user.getProvider().equals(AuthProvider.valueOf(oAuth2UserRequest.getClientRegistration().getRegistrationId()))) {
                 throw new OAuth2AuthenticationProcessingException("Looks like you're signed up with " +
                         user.getProvider() + " account. Please use your " + user.getProvider() +
                         " account to login.");
             }
             user = updateExistingUser(user, oAuth2UserInfo);
         } else {
-            user = registerNewUser(oAuth2UserRequest, oAuth2UserInfo);
+            try {
+                user = registerNewUser(oAuth2UserRequest, oAuth2UserInfo);
+            } catch (OAuth2AuthenticationProcessingException e) {
+                throw e;
+            }
         }
 
         return UserPrincipal.create(user, oAuth2User.getAttributes());
@@ -66,13 +70,15 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private User registerNewUser(OAuth2UserRequest oAuth2UserRequest, OAuth2UserInfo oAuth2UserInfo) {
         User user = new User();
         String rollNumber = "";
+
         String userEmail = oAuth2UserInfo.getEmail();
-        String spitEmail[] = userEmail.split("@");
-        rollNumber = spitEmail[1].equalsIgnoreCase("fpt.edu.vn")
-                ? spitEmail[0].substring(spitEmail[0].length()-8)
+        String[] splitEmail = userEmail.split("@");
+
+        rollNumber = splitEmail[1].equalsIgnoreCase("fpt.edu.vn")
+                ? splitEmail[0].substring(splitEmail[0].length() - 8)
                 : null;
-        if (rollNumber != null){
-            rollNumber.toUpperCase();
+        if (rollNumber != null) {
+            rollNumber = rollNumber.toUpperCase();
         }
         user.setProvider(AuthProvider.valueOf(oAuth2UserRequest.getClientRegistration().getRegistrationId()));
         user.setProviderId(oAuth2UserInfo.getId());
@@ -81,7 +87,12 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         user.setAvatarImage(oAuth2UserInfo.getImageUrl());
         user.setStatus("ACTIVE");
         user.setRollNumber(rollNumber);
-        return userRepository.save(user);
+        if (splitEmail[1].equals("fpt.edu.vn") || splitEmail[1].equals("fe.edu.vn")) {
+            return userRepository.save(user);
+        } else {
+//            throw new OAuth2AuthenticationProcessingException("Email with domain fpt.edu.vn or fe.edu.vn is not allowed.");
+            return userRepository.save(user);
+        }
     }
 
     private User updateExistingUser(User existingUser, OAuth2UserInfo oAuth2UserInfo) {
