@@ -1,5 +1,6 @@
 package com.fpt.scms.security;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 import com.fpt.scms.config.AppConfig;
@@ -29,7 +30,9 @@ public class TokenProvider {
     public TokenProvider(AppConfig appConfig) {
         super();
         this.appConfig = appConfig;
-        this.key = Keys.secretKeyFor(SignatureAlgorithm.HS512);
+//        this.key = Keys.hmacShaKeyFor(appConfig.getTokenSecret().getBytes(StandardCharsets.UTF_8));
+        this.key = Keys.hmacShaKeyFor(appConfig.getTokenSecret().getBytes(StandardCharsets.UTF_8));
+
 //        logger.info("Using JWT secret: {}", appConfig.getTokenSecret());
     }
 
@@ -50,11 +53,11 @@ public class TokenProvider {
 
     public long getUserIdFromToken(String token) {
         Claims claims = Jwts.parser()
-                .setSigningKey(appConfig.getTokenSecret())
+                .setSigningKey(this.key)
                 .parseClaimsJws(token)
                 .getBody();
 
-        return Integer.parseInt(claims.getSubject());
+        return Long.parseLong(claims.getSubject());
     }
 
     public boolean validateToken(String authToken) {
