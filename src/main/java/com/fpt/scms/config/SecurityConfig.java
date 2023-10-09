@@ -102,6 +102,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                         "/**/*.html",
                         "/**/*.css",
                         "/**/*.js")
+
 //                "/api/user/hod/all")
                 .permitAll()
                 .antMatchers("/auth/**", "/oauth2/**")
