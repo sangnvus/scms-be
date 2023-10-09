@@ -1,2 +1,3 @@
-package com.fpt.scms.services;public interface RoleService {
+package com.fpt.scms.services;
+public interface RoleService {
 }

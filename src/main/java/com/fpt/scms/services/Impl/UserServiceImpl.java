@@ -1,10 +1,13 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.execption.ResourceNotFoundException;
 import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
+import com.fpt.scms.model.dto.UserUpdateDTO;
 import com.fpt.scms.model.entity.*;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.services.UserService;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,27 +22,12 @@ public class UserServiceImpl implements UserService {
     @Autowired
     UserRepository userRepository;
 
+    ModelMapper modelMapper = new ModelMapper();
     @Override
     public Optional<UserProfileDTO> findByEmail(String email) {
         return userRepository.findByEmail(email)
-                .map(user -> {
-
-                    Long id = user.getUserId();
-                    String fullName = user.getFullName();
-                    String userEmail = user.getEmail();
-                    String image = user.getAvatarImage();
-                    String rollNumber = user.getRollNumber();
-                    String gender = user.getGender();
-                    LocalDateTime dateOfBirth = user.getDateOfBirth();
-                    String phoneNumber = user.getPhoneNumber();
-                    String facebookLink = user.getFacebookLink();
-                    String gitlabToken = user.getGitlabToken();
-
-                    return new UserProfileDTO(id, fullName, userEmail, image, rollNumber, gender, dateOfBirth, phoneNumber, facebookLink, gitlabToken);
-                });
+                .map(user -> modelMapper.map(user, UserProfileDTO.class));
     }
-
-
     @Override
     public List<UserResponseDTO> getAllUser() {
         return userRepository.findAll().stream()
@@ -47,6 +35,20 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public UserProfileDTO updateUser(Long userId, UserUpdateDTO userUpdateDTO) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+
+        user.setFullName(userUpdateDTO.getFullName());
+        user.setGender((userUpdateDTO.getGender()));
+        user.setDateOfBirth(userUpdateDTO.getDateOfBirth());
+        user.setPhoneNumber(userUpdateDTO.getPhoneNumber());
+        user.setFacebookLink(userUpdateDTO.getFacebookLink());
+        user.setGitlabToken(userUpdateDTO.getGitlabToken());
+        userRepository.save(user);
+        return modelMapper.map(user, UserProfileDTO.class);
+    }
 
 
     private UserResponseDTO mapToDTO(User user) {
@@ -60,6 +62,7 @@ public class UserServiceImpl implements UserService {
                 user.getEmail(),
                 user.getAvatarImage(),
                 user.getStatus(),
+                user.getRollNumber(),
                 roleNames
         );
     }

@@ -1,2 +1,4 @@
-package com.fpt.scms.repository;public interface Rolerepository {
+package com.fpt.scms.repository;
+
+public interface RoleRepository {
 }
