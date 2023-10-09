@@ -1,5 +1,6 @@
 package com.fpt.scms.security.oauth2.user;
 
+import java.util.Date;
 import java.util.Map;
 
 public abstract class OAuth2UserInfo {
