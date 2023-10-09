@@ -65,12 +65,22 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private User registerNewUser(OAuth2UserRequest oAuth2UserRequest, OAuth2UserInfo oAuth2UserInfo) {
         User user = new User();
-
+        String rollNumber = "";
+        String userEmail = oAuth2UserInfo.getEmail();
+        String spitEmail[] = userEmail.split("@");
+        rollNumber = spitEmail[1].equalsIgnoreCase("fpt.edu.vn")
+                ? spitEmail[0].substring(spitEmail[0].length()-8)
+                : null;
+        if (rollNumber != null){
+            rollNumber.toUpperCase();
+        }
         user.setProvider(AuthProvider.valueOf(oAuth2UserRequest.getClientRegistration().getRegistrationId()));
         user.setProviderId(oAuth2UserInfo.getId());
         user.setFullName(oAuth2UserInfo.getName());
         user.setEmail(oAuth2UserInfo.getEmail());
         user.setAvatarImage(oAuth2UserInfo.getImageUrl());
+        user.setStatus("ACTIVE");
+        user.setRollNumber(rollNumber);
         return userRepository.save(user);
     }
 
