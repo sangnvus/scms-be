@@ -4,6 +4,7 @@ import com.fpt.scms.model.dto.SemesterResponseDTO;
 import com.fpt.scms.model.entity.Semester;
 import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.services.SemesterService;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,29 +18,29 @@ public class SemesterServiceImpl implements SemesterService {
     @Autowired
     private SemesterRepository semesterRepository;
 
+
+    private final ModelMapper modelMapper = new ModelMapper();
+
     @Override
     public List<SemesterResponseDTO> getAllSemester() {
-        return semesterRepository.findAll().stream()
-                .map(this::mapToDTO)
+        List<Semester> semesters = semesterRepository.findAll();
+        return semesters.stream()
+                .map(semester -> modelMapper.map(semester, SemesterResponseDTO.class))
                 .collect(Collectors.toList());
     }
 
     @Override
     public SemesterResponseDTO createSemester(SemesterResponseDTO semesterDTO) {
-        Semester semester = new Semester();
-        semester.setSemesterName(semesterDTO.getSemesterName());
-        semester.setStartDate(semesterDTO.getStartDate());
-        semester.setEndDate(semesterDTO.getEndDate());
-        semester.setStatus(semesterDTO.getStatus());
+        Semester semester = modelMapper.map(semesterDTO, Semester.class);
         Semester savedSemester = semesterRepository.save(semester);
-        return mapToDTO(savedSemester);
+        return modelMapper.map(savedSemester, SemesterResponseDTO.class);
     }
 
     @Override
     public SemesterResponseDTO getSemesterById(Long semesterId) {
         Optional<Semester> semesterOptional = semesterRepository.findById(semesterId);
         if (semesterOptional.isPresent()) {
-            return mapToDTO(semesterOptional.get());
+            return modelMapper.map(semesterOptional.get(), SemesterResponseDTO.class);
         }
         throw new IllegalArgumentException("Semester not found with ID: " + semesterId);
     }
@@ -49,13 +50,9 @@ public class SemesterServiceImpl implements SemesterService {
         Optional<Semester> semesterOptional = semesterRepository.findById(semesterId);
         if (semesterOptional.isPresent()) {
             Semester semester = semesterOptional.get();
-            semester.setSemesterName(semesterDTO.getSemesterName());
-            semester.setStartDate(semesterDTO.getStartDate());
-            semester.setEndDate(semesterDTO.getEndDate());
-            semester.setStatus(semesterDTO.getStatus());
-
+            modelMapper.map(semesterDTO, semester);
             Semester updatedSemester = semesterRepository.save(semester);
-            return mapToDTO(updatedSemester);
+            return modelMapper.map(updatedSemester, SemesterResponseDTO.class);
         }
         throw new IllegalArgumentException("Semester not found with ID: " + semesterId);
     }
@@ -68,15 +65,5 @@ public class SemesterServiceImpl implements SemesterService {
         } else {
             throw new IllegalArgumentException("Semester not found with ID: " + semesterId);
         }
-    }
-
-    private SemesterResponseDTO mapToDTO(Semester semester) {
-        return new SemesterResponseDTO(
-                semester.getSemesterId(),
-                semester.getSemesterName(),
-                semester.getStartDate(),
-                semester.getEndDate(),
-                semester.getStatus()
-        );
     }
 }

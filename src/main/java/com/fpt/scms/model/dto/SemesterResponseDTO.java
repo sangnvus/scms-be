@@ -13,6 +13,9 @@ public class SemesterResponseDTO {
 
     private String status;
 
+    public SemesterResponseDTO() {
+    }
+
     public SemesterResponseDTO(Long semesterId, String semesterName, LocalDateTime startDate, LocalDateTime endDate, String status) {
         this.semesterId = semesterId;
         this.semesterName = semesterName;

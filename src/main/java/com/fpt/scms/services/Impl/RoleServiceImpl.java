@@ -4,39 +4,40 @@ import com.fpt.scms.model.dto.RoleResponseDTO;
 import com.fpt.scms.model.entity.Role;
 import com.fpt.scms.repository.RoleRepository;
 import com.fpt.scms.services.RoleService;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 @Service
 public class RoleServiceImpl implements RoleService {
     @Autowired
-    RoleRepository roleRepository;
+    private RoleRepository roleRepository;
+
+    private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
     public List<RoleResponseDTO> getAllRole() {
-        return roleRepository.findAll().stream()
-                .map(this::mapToDTO)
+        List<Role> roles = roleRepository.findAll();
+        return roles.stream()
+                .map(role -> modelMapper.map(role, RoleResponseDTO.class))
                 .collect(Collectors.toList());
     }
 
     @Override
     public RoleResponseDTO createRole(RoleResponseDTO roleDTO) {
-        Role role = new Role();
-        role.setRoleName(roleDTO.getRoleName());
-        role.setStatus(roleDTO.getStatus());
-
+        Role role = modelMapper.map(roleDTO, Role.class);
         Role savedRole = roleRepository.save(role);
-        return mapToDTO(savedRole);
+        return modelMapper.map(savedRole, RoleResponseDTO.class);
     }
 
     @Override
     public RoleResponseDTO getRoleById(Integer roleId) {
         Optional<Role> roleOptional = roleRepository.findById(roleId);
         if (roleOptional.isPresent()) {
-            return mapToDTO(roleOptional.get());
+            return modelMapper.map(roleOptional.get(), RoleResponseDTO.class);
         }
         throw new IllegalArgumentException("Role not found with ID: " + roleId);
     }
@@ -46,11 +47,9 @@ public class RoleServiceImpl implements RoleService {
         Optional<Role> roleOptional = roleRepository.findById(roleId);
         if (roleOptional.isPresent()) {
             Role role = roleOptional.get();
-            role.setRoleName(roleDTO.getRoleName());
-            role.setStatus(roleDTO.getStatus());
-
+            modelMapper.map(roleDTO, role);
             Role updatedRole = roleRepository.save(role);
-            return mapToDTO(updatedRole);
+            return modelMapper.map(updatedRole, RoleResponseDTO.class);
         }
         throw new IllegalArgumentException("Role not found with ID: " + roleId);
     }
@@ -63,14 +62,5 @@ public class RoleServiceImpl implements RoleService {
         } else {
             throw new IllegalArgumentException("Role not found with ID: " + roleId);
         }
-    }
-
-    private RoleResponseDTO mapToDTO(Role role) {
-        ;
-        return new RoleResponseDTO(
-                role.getRoleId(),
-                role.getRoleName(),
-                role.getStatus()
-        );
     }
 }

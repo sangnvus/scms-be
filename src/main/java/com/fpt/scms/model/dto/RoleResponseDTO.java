@@ -4,6 +4,9 @@ public class RoleResponseDTO {
     private String roleName;
     private String status;
 
+    public RoleResponseDTO() {
+    }
+
     public RoleResponseDTO(Integer roleId, String roleName, String status) {
         this.roleId = roleId;
         this.roleName = roleName;
