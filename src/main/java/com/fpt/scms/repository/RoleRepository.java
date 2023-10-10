@@ -1,4 +1,7 @@
 package com.fpt.scms.repository;
 
-public interface RoleRepository {
+import com.fpt.scms.model.entity.Role;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface RoleRepository extends JpaRepository<Role, Integer> {
 }
