@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -26,7 +27,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<UserProfileDTO> findByEmail(String email) {
         return userRepository.findByEmail(email)
-                .map(user -> modelMapper.map(user, UserProfileDTO.class));
+                .map(this::mapToDTOForProfile);
     }
     @Override
     public List<UserResponseDTO> getAllUser() {
@@ -64,6 +65,27 @@ public class UserServiceImpl implements UserService {
                 user.getStatus(),
                 user.getRollNumber(),
                 roleNames
+        );
+    }
+    private UserProfileDTO mapToDTOForProfile(User user) {
+        List<String> roleNames = user.getRoles().stream()
+                .map(Role::getRoleName)
+                .collect(Collectors.toList());
+
+        return new UserProfileDTO(
+                user.getUserId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getAvatarImage(),
+                roleNames,
+                user.getRollNumber(),
+                user.getGender(),
+                user.getDateOfBirth(),
+                user.getPhoneNumber(),
+                user.getFacebookLink(),
+                user.getGitlabToken()
+
+
         );
     }
 }
