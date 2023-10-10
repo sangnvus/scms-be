@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.execption.ResourceNotFoundException;
 import com.fpt.scms.model.dto.SemesterResponseDTO;
 import com.fpt.scms.model.entity.Semester;
 import com.fpt.scms.repository.SemesterRepository;
@@ -20,6 +21,7 @@ public class SemesterServiceImpl implements SemesterService {
 
 
     private final ModelMapper modelMapper = new ModelMapper();
+
 
     @Override
     public List<SemesterResponseDTO> getAllSemester() {
@@ -47,14 +49,13 @@ public class SemesterServiceImpl implements SemesterService {
 
     @Override
     public SemesterResponseDTO updateSemester(Long semesterId, SemesterResponseDTO semesterDTO) {
-        Optional<Semester> semesterOptional = semesterRepository.findById(semesterId);
-        if (semesterOptional.isPresent()) {
-            Semester semester = semesterOptional.get();
-            modelMapper.map(semesterDTO, semester);
-            Semester updatedSemester = semesterRepository.save(semester);
-            return modelMapper.map(updatedSemester, SemesterResponseDTO.class);
-        }
-        throw new IllegalArgumentException("Semester not found with ID: " + semesterId);
+        Semester semester = semesterRepository.findById(semesterId)
+                .orElseThrow(() -> new ResourceNotFoundException("Semester", "id", semesterId));
+        semester.setSemesterName(semesterDTO.getSemesterName());
+        semester.setStartDate(semesterDTO.getStartDate());
+        semester.setEndDate(semesterDTO.getEndDate());
+        semesterRepository.save(semester);
+        return modelMapper.map(semester, SemesterResponseDTO.class);
     }
 
     @Override
