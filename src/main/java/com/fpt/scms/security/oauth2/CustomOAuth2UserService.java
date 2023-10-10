@@ -3,11 +3,14 @@ package com.fpt.scms.security.oauth2;
 
 import com.fpt.scms.execption.OAuth2AuthenticationProcessingException;
 import com.fpt.scms.model.Enum.AuthProvider;
+import com.fpt.scms.model.dto.RoleResponseDTO;
+import com.fpt.scms.model.entity.Role;
 import com.fpt.scms.model.entity.User;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.security.oauth2.user.OAuth2UserInfo;
 import com.fpt.scms.security.oauth2.user.OAuth2UserInfoFactory;
+import com.fpt.scms.services.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
@@ -25,6 +28,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private RoleService roleService;
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest oAuth2UserRequest) throws OAuth2AuthenticationException {
@@ -87,6 +92,16 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         user.setAvatarImage(oAuth2UserInfo.getImageUrl());
         user.setStatus("ACTIVE");
         user.setRollNumber(rollNumber);
+        RoleResponseDTO studentRoleDto = roleService.getAllRole().stream()
+                .filter(role -> role.getRoleName().equalsIgnoreCase("STUDENT"))
+                .findFirst()
+                .orElseThrow(() -> new OAuth2AuthenticationProcessingException("STUDENT role not found in the database."));
+
+        Role studentRole = new Role();
+        studentRole.setRoleId(studentRoleDto.getRoleId());
+        studentRole.setRoleName(studentRoleDto.getRoleName());
+
+        user.getRoles().add(studentRole);
         if (splitEmail[1].equals("fpt.edu.vn") || splitEmail[1].equals("fe.edu.vn")) {
             return userRepository.save(user);
         } else {

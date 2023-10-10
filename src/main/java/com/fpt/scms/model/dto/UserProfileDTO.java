@@ -17,7 +17,7 @@ public class UserProfileDTO {
     private String fullName;     // Full Name
     private String email;        // Email
     private String image;        // Image (assuming it's a URL to the image)
-
+    private List<String> role;
     private String rollNumber;
     private String gender;
     private Date dateOfBirth;

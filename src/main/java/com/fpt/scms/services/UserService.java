@@ -12,4 +12,5 @@ public interface UserService {
     List<UserResponseDTO> getAllUser();
     UserProfileDTO  updateUser(Long userId, UserUpdateDTO userUpdateDTO);
 
+
 }
