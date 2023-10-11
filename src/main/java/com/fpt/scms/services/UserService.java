@@ -3,14 +3,16 @@ package com.fpt.scms.services;
 import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
     Optional<UserProfileDTO> findByEmail(String email);
-    List<UserResponseDTO> getAllUser();
+//    List<UserResponseDTO> getAllUser();
     UserProfileDTO  updateUser(Long userId, UserUpdateDTO userUpdateDTO);
-
-
+    Page<UserResponseDTO> getAllUser(int page, int size, String keyword);
+    public void updateUserRoles(Long userId, List<String> roleNames) ;
+    public void updateUserStatus(Long userId, String status);
 }

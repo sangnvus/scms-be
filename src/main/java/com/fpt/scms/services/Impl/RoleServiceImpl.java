@@ -63,4 +63,12 @@ public class RoleServiceImpl implements RoleService {
             throw new IllegalArgumentException("Role not found with ID: " + roleId);
         }
     }
+
+    @Override
+    public List<RoleResponseDTO> getAllActiveRole() {
+        List<Role> roles = roleRepository.getActiveRole();
+        return roles.stream()
+                .map(role -> modelMapper.map(role, RoleResponseDTO.class))
+                .collect(Collectors.toList());
+    }
 }
