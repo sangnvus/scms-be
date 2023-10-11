@@ -22,6 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
@@ -74,40 +76,58 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private User registerNewUser(OAuth2UserRequest oAuth2UserRequest, OAuth2UserInfo oAuth2UserInfo) {
         User user = new User();
-        String rollNumber = "";
 
         String userEmail = oAuth2UserInfo.getEmail();
         String[] splitEmail = userEmail.split("@");
 
-        rollNumber = splitEmail[1].equalsIgnoreCase("fpt.edu.vn")
-                ? splitEmail[0].substring(splitEmail[0].length() - 8)
-                : null;
-        if (rollNumber != null) {
-            rollNumber = rollNumber.toUpperCase();
+        // Kiểm tra xem email có thuộc domain "fpt.edu.vn" hoặc "fe.edu.vn" không
+        if (splitEmail[1].equalsIgnoreCase("fpt.edu.vn") || splitEmail[1].equalsIgnoreCase("fe.edu.vn")) {
+            // Kiểm tra xem email có phải của giáo viên không
+            if (userEmail.matches("^[a-zA-Z]+(\\d{1,4})?@fpt\\.edu\\.vn$") || userEmail.matches("^[a-zA-Z]+(\\d{1,4})?@fe\\.edu\\.vn$")) {
+                // Gán quyền "TEACHER" cho người dùng
+                RoleResponseDTO teacherRoleDto = roleService.getAllRole().stream()
+                        .filter(role -> role.getRoleName().equalsIgnoreCase("TEACHER"))
+                        .findFirst()
+                        .orElseThrow(() -> new OAuth2AuthenticationProcessingException("Don't have TEACHER ROLE"));
+
+                Role teacherRole = new Role();
+                teacherRole.setRoleId(teacherRoleDto.getRoleId());
+                teacherRole.setRoleName(teacherRoleDto.getRoleName());
+
+                user.getRoles().add(teacherRole);
+            } else {
+                // Lấy 2 ký tự trước số đầu tiên và các số từ email
+                String rollNumber = userEmail.substring(0, userEmail.indexOf(splitEmail[1]) - 1);
+                Matcher m = Pattern.compile("([a-zA-Z]{2})(\\d+)").matcher(rollNumber);
+                if (m.find()) {
+                    rollNumber = m.group(1).toUpperCase() + m.group(2);
+                }
+                user.setRollNumber(rollNumber);
+
+                // Gán quyền "STUDENT" cho người dùng
+                RoleResponseDTO studentRoleDto = roleService.getAllRole().stream()
+                        .filter(role -> role.getRoleName().equalsIgnoreCase("STUDENT"))
+                        .findFirst()
+                        .orElseThrow(() -> new OAuth2AuthenticationProcessingException("Dont have Student Role"));
+
+                Role studentRole = new Role();
+                studentRole.setRoleId(studentRoleDto.getRoleId());
+                studentRole.setRoleName(studentRoleDto.getRoleName());
+
+                user.getRoles().add(studentRole);
+            }
+        } else {
+            throw new OAuth2AuthenticationProcessingException("Your email is not allowed!");
         }
+
         user.setProvider(AuthProvider.valueOf(oAuth2UserRequest.getClientRegistration().getRegistrationId()));
         user.setProviderId(oAuth2UserInfo.getId());
         user.setFullName(oAuth2UserInfo.getName());
         user.setEmail(oAuth2UserInfo.getEmail());
         user.setAvatarImage(oAuth2UserInfo.getImageUrl());
         user.setStatus("ACTIVE");
-        user.setRollNumber(rollNumber);
-        RoleResponseDTO studentRoleDto = roleService.getAllRole().stream()
-                .filter(role -> role.getRoleName().equalsIgnoreCase("STUDENT"))
-                .findFirst()
-                .orElseThrow(() -> new OAuth2AuthenticationProcessingException("STUDENT role not found in the database."));
 
-        Role studentRole = new Role();
-        studentRole.setRoleId(studentRoleDto.getRoleId());
-        studentRole.setRoleName(studentRoleDto.getRoleName());
-
-        user.getRoles().add(studentRole);
-        if (splitEmail[1].equals("fpt.edu.vn") || splitEmail[1].equals("fe.edu.vn")) {
-            return userRepository.save(user);
-        } else {
-//            throw new OAuth2AuthenticationProcessingException("Email with domain fpt.edu.vn or fe.edu.vn is not allowed.");
-            return userRepository.save(user);
-        }
+        return userRepository.save(user);
     }
 
     private User updateExistingUser(User existingUser, OAuth2UserInfo oAuth2UserInfo) {
