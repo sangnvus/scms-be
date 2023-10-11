@@ -27,7 +27,7 @@ public class RoleController {
         return roleService.createRole(roleDTO);
     }
 
-    @RequestMapping(value = "{roleId}", method = RequestMethod.GET, produces = "application/json")
+    @RequestMapping(value = "hod/getById/{roleId}", method = RequestMethod.GET, produces = "application/json")
     public RoleResponseDTO getRoleById(@PathVariable Integer roleId) {
 
         return roleService.getRoleById(roleId);

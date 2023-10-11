@@ -17,16 +17,12 @@ public class Semester {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "semester_id")
     private Long semesterId;
-
     @Column(name = "semester_name", unique = true, length = 50)
     private String semesterName;
-
     @Column(name = "start_date")
     private LocalDateTime startDate;
-
     @Column(name = "end_date")
     private  LocalDateTime endDate;
-
-    @Column(name = "status",columnDefinition = "VARCHAR(255) DEFAULT 'ACTIVE'")
+    @Column(name = "status",columnDefinition = "VARCHAR(50) DEFAULT 'ACTIVE'")
     private String status;
 }

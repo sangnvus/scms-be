@@ -18,15 +18,12 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Role {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "role_id")
     private Integer roleId;
-
     @Column(name = "role_name", unique = true, nullable = false, length = 50)
     private String roleName;
-
     @Column(name = "status", length = 15)
     private String status;
     @ManyToMany(mappedBy = "roles")

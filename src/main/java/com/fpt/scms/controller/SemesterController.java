@@ -24,7 +24,7 @@ public class SemesterController {
         return semesterService.createSemester(semesterDTO);
     }
 
-    @RequestMapping(value = "{semesterId}", method = RequestMethod.GET, produces = "application/json")
+    @RequestMapping(value = "hod/getById/{semesterId}", method = RequestMethod.GET, produces = "application/json")
     public SemesterResponseDTO getSemesterById(@PathVariable Long semesterId) {
         return semesterService.getSemesterById(semesterId);
     }
