@@ -1,5 +1,6 @@
 package com.fpt.scms.model.dto;
 
+import com.fpt.scms.model.Enum.Status;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,7 @@ public class UserResponseDTO {
     private String fullName;     // Full Name
     private String email;        // Email
     private String image;        // Image (assuming it's a URL or path to the image)
-    private String status;       // Status
+    private Status status;       // Status
     private String rollNumber;
     private List<String> role;
 }

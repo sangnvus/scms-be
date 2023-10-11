@@ -13,4 +13,5 @@ public interface RoleService {
     RoleResponseDTO updateRole(Integer roleId, RoleResponseDTO roleDTO);
 
     void deleteRole(Integer roleId);
+    List<RoleResponseDTO> getAllActiveRole();
 }

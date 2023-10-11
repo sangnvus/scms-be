@@ -3,6 +3,7 @@ package com.fpt.scms.model.entity;
 import com.fpt.scms.model.Enum.AuthProvider;
 import javax.persistence.*;
 
+import com.fpt.scms.model.Enum.Status;
 import com.sun.istack.NotNull;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -54,8 +55,9 @@ public class User {
 
     @Column(name = "gitlab_token", length = 255)
     private String gitlabToken;
+    @Enumerated(EnumType.STRING)
     @Column(name = "status",columnDefinition = "VARCHAR(255) DEFAULT 'ACTIVE'")
-    private String status;
+    private Status status;
 
     @Column(name = "created_at", updatable = false)
     @CreationTimestamp

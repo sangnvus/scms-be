@@ -11,9 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
 @Component
 @EnableConfigurationProperties(AppConfig.class)
 @ConfigurationProperties(prefix = "app")
+@EnableTransactionManagement
 public class AppConfig {
     private List<String> authorizedRedirectUris = new ArrayList<>();
 

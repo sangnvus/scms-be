@@ -20,10 +20,14 @@ public class RoleController {
 
         return roleService.getAllRole();
     }
+    @RequestMapping(value = "hod/active", method = RequestMethod.GET, produces = "application/json")
+    public List<RoleResponseDTO> getAllRoleActive() {
+
+        return roleService.getAllActiveRole();
+    }
 
     @RequestMapping(value = "hod/add", method = RequestMethod.POST, produces = "application/json")
     public RoleResponseDTO createRole(@RequestBody RoleResponseDTO roleDTO) {
-
         return roleService.createRole(roleDTO);
     }
 

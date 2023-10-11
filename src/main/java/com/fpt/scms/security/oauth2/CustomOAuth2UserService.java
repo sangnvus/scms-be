@@ -3,6 +3,7 @@ package com.fpt.scms.security.oauth2;
 
 import com.fpt.scms.execption.OAuth2AuthenticationProcessingException;
 import com.fpt.scms.model.Enum.AuthProvider;
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.RoleResponseDTO;
 import com.fpt.scms.model.entity.Role;
 import com.fpt.scms.model.entity.User;
@@ -125,7 +126,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         user.setFullName(oAuth2UserInfo.getName());
         user.setEmail(oAuth2UserInfo.getEmail());
         user.setAvatarImage(oAuth2UserInfo.getImageUrl());
-        user.setStatus("ACTIVE");
+        user.setStatus(Status.ACTIVE);
 
         return userRepository.save(user);
     }
