@@ -1,15 +1,11 @@
 package com.fpt.scms.services;
 
 import com.fpt.scms.model.dto.SemesterResponseDTO;
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 public interface SemesterService {
-    List<SemesterResponseDTO> getAllSemester();
+    Page<SemesterResponseDTO> getAllSemester(int page, int size, String keyword);
     SemesterResponseDTO createSemester(SemesterResponseDTO semesterDTO);
+    SemesterResponseDTO updateSemester(SemesterResponseDTO semesterDTO);
 
-    SemesterResponseDTO getSemesterById(Long semesterId);
-
-    SemesterResponseDTO updateSemester(Long semesterId, SemesterResponseDTO semesterDTO);
-
-    void deleteSemester(Long semesterId);
 }
