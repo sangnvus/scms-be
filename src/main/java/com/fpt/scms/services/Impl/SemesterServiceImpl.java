@@ -7,11 +7,10 @@ import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.services.SemesterService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class SemesterServiceImpl implements SemesterService {
@@ -19,16 +18,13 @@ public class SemesterServiceImpl implements SemesterService {
     @Autowired
     private SemesterRepository semesterRepository;
 
-
     private final ModelMapper modelMapper = new ModelMapper();
 
-
     @Override
-    public List<SemesterResponseDTO> getAllSemester() {
-        List<Semester> semesters = semesterRepository.findAll();
-        return semesters.stream()
-                .map(semester -> modelMapper.map(semester, SemesterResponseDTO.class))
-                .collect(Collectors.toList());
+    public Page<SemesterResponseDTO> getAllSemester(int page, int size, String keyword) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Semester> semestersPage = semesterRepository.searchByName(keyword, pageable);
+        return semestersPage.map(semester -> modelMapper.map(semester, SemesterResponseDTO.class));
     }
 
     @Override
@@ -39,32 +35,12 @@ public class SemesterServiceImpl implements SemesterService {
     }
 
     @Override
-    public SemesterResponseDTO getSemesterById(Long semesterId) {
-        Optional<Semester> semesterOptional = semesterRepository.findById(semesterId);
-        if (semesterOptional.isPresent()) {
-            return modelMapper.map(semesterOptional.get(), SemesterResponseDTO.class);
-        }
-        throw new IllegalArgumentException("Semester not found with ID: " + semesterId);
+    public SemesterResponseDTO updateSemester(SemesterResponseDTO semesterDTO) {
+        Semester semester = semesterRepository.findById(semesterDTO.getSemesterId())
+                .orElseThrow(() -> new ResourceNotFoundException("Semester", String.valueOf(semesterDTO.getSemesterId()), ""));
+        modelMapper.map(semesterDTO, semester);
+        Semester updatedSemester = semesterRepository.save(semester);
+        return modelMapper.map(updatedSemester, SemesterResponseDTO.class);
     }
 
-    @Override
-    public SemesterResponseDTO updateSemester(Long semesterId, SemesterResponseDTO semesterDTO) {
-        Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new ResourceNotFoundException("Semester", "id", semesterId));
-        semester.setSemesterName(semesterDTO.getSemesterName());
-        semester.setStartDate(semesterDTO.getStartDate());
-        semester.setEndDate(semesterDTO.getEndDate());
-        semesterRepository.save(semester);
-        return modelMapper.map(semester, SemesterResponseDTO.class);
-    }
-
-    @Override
-    public void deleteSemester(Long semesterId) {
-        Optional<Semester> semesterOptional = semesterRepository.findById(semesterId);
-        if (semesterOptional.isPresent()) {
-            semesterRepository.deleteById(semesterId);
-        } else {
-            throw new IllegalArgumentException("Semester not found with ID: " + semesterId);
-        }
-    }
 }

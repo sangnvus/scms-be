@@ -2,6 +2,7 @@ package com.fpt.scms.controller;
 
 
 import com.fpt.scms.execption.ResourceNotFoundException;
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
@@ -44,24 +45,26 @@ public class UserController {
         UserProfileDTO updatedUser = userService.updateUser(userPrincipal.getId(), userUpdateDTO);
         return ResponseEntity.ok().body(updatedUser);
     }
-    @PutMapping("/hod/{userId}/updateRoles")
-    public ResponseEntity<?> updateUserRoles(@PathVariable Long userId, @RequestBody List<String> roles) {
+    @PostMapping("/hod/updateRoles")
+    public ResponseEntity<?> updateUserRoles(@RequestBody UserResponseDTO userResponseDTO) {
         try {
-            userService.updateUserRoles(userId, roles);
+            userService.updateUserRoles(userResponseDTO, userResponseDTO.getRole());
+            System.out.println("Role names: " + userResponseDTO.getRole());
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            e.printStackTrace();  // Log the exception
+            e.printStackTrace();
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
-    @PutMapping("/hod/{userId}/updateStatus")
-    public ResponseEntity<?> updateUserStatus(@PathVariable Long userId, @RequestBody Map<String, String> body) {
-        String status = body.get("status");
+
+    @PutMapping("/hod/updateStatus")
+    public ResponseEntity<?> updateUserStatus( @RequestBody UserResponseDTO userResponseDTO) {
+
         try {
-            userService.updateUserStatus(userId, status);
+            userService.updateUserStatus(userResponseDTO , String.valueOf(userResponseDTO.getStatus()));
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            e.printStackTrace();  // Log the exception
+            e.printStackTrace();
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }

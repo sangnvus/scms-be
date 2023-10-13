@@ -1,6 +1,7 @@
 package com.fpt.scms.repository;
 
 import com.fpt.scms.model.Enum.Status;
+import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.entity.User;
 //import com.nimbusds.openid.connect.sdk.assurance.evidences.attachment.Attachment;
 import org.springframework.data.domain.Page;
@@ -19,8 +20,8 @@ public interface UserRepository  extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE u.fullName LIKE %?1% OR u.email LIKE %?1% OR u.rollNumber LIKE %?1% ")
     Page<User> searchByNameOrEmail(String keyword, Pageable pageable);
-    @Modifying
-    @Transactional
-    @Query("UPDATE User u SET u.status = ?2 WHERE u.userId = ?1")
-    void updateUserStatus(Long userId, Status status);
+//    @Modifying
+//    @Transactional
+//    @Query("UPDATE User u SET u.status = ?2 WHERE u.userId = ?1")
+//    void updateUserStatus(UserResponseDTO userResponseDTO,  Status status);
 }

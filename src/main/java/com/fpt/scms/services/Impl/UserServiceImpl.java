@@ -67,8 +67,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUserRoles(Long userId, List<String> roleNames) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+    public void updateUserRoles(UserResponseDTO  userResponseDTO, List<String> roleNames) {
+        User user = userRepository.findById(userResponseDTO.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
         Set<Role> newRoles = roleRepository.findByRoleNameIn(roleNames);
         user.setRoles(newRoles);
         userRepository.save(user);
@@ -76,11 +76,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUserStatus(Long userId, String status) {
-        if (!Arrays.stream(Status.values()).anyMatch(e -> e.name().equals(status))) {
-            throw new IllegalArgumentException("Invalid status value: " + status);
-        }
-        userRepository.updateUserStatus(userId, Status.valueOf(status));
+    public void updateUserStatus(UserResponseDTO userResponseDTO,  String status) {
+        User user = userRepository.findById(userResponseDTO.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
+        status = String.valueOf(userResponseDTO.getStatus());
+//        if (!Arrays.stream(Status.values()).anyMatch(e -> e.name().equals(status))) {
+//            throw new IllegalArgumentException("Invalid status value: " + status);
+//        }
+
+        user.setStatus( Status.valueOf(status));
+        userRepository.save(user);
     }
 
 

@@ -13,6 +13,6 @@ public interface UserService {
 //    List<UserResponseDTO> getAllUser();
     UserProfileDTO  updateUser(Long userId, UserUpdateDTO userUpdateDTO);
     Page<UserResponseDTO> getAllUser(int page, int size, String keyword);
-    public void updateUserRoles(Long userId, List<String> roleNames) ;
-    public void updateUserStatus(Long userId, String status);
+    public void updateUserRoles( UserResponseDTO  userResponseDTO, List<String> roleNames) ;
+    public void updateUserStatus(UserResponseDTO userResponseDTO, String status);
 }

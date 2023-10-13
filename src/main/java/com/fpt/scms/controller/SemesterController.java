@@ -1,8 +1,10 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.dto.RoleResponseDTO;
 import com.fpt.scms.model.dto.SemesterResponseDTO;
 import com.fpt.scms.services.SemesterService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,28 +17,20 @@ public class SemesterController {
     SemesterService semesterService;
 
     @RequestMapping(value = "hod/all", method = RequestMethod.GET, produces = "application/json")
-    public List<SemesterResponseDTO> getAllSemesterForHOD() {
-        return semesterService.getAllSemester();
+    public Page<SemesterResponseDTO> getAllSemesterHOD(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "") String keyword) {
+        return semesterService.getAllSemester(page,size,keyword);
     }
 
     @RequestMapping(value = "hod/add", method = RequestMethod.POST, produces = "application/json")
     public SemesterResponseDTO createSemester(@RequestBody SemesterResponseDTO semesterDTO) {
         return semesterService.createSemester(semesterDTO);
     }
-
-    @RequestMapping(value = "hod/getById/{semesterId}", method = RequestMethod.GET, produces = "application/json")
-    public SemesterResponseDTO getSemesterById(@PathVariable Long semesterId) {
-        return semesterService.getSemesterById(semesterId);
-    }
-
-    @RequestMapping(value = "hod/edit/{semesterId}", method = RequestMethod.PUT, produces = "application/json")
-    public SemesterResponseDTO updateSemester(@PathVariable Long semesterId, @RequestBody SemesterResponseDTO semesterDTO) {
-        return semesterService.updateSemester(semesterId, semesterDTO);
-    }
-
-    @RequestMapping(value = "hod/delete/{semesterId}", method = RequestMethod.DELETE)
-    public void deleteSemester(@PathVariable Long semesterId) {
-        semesterService.deleteSemester(semesterId);
+    @RequestMapping(value = "hod/update", method = RequestMethod.POST, produces = "application/json")
+    public SemesterResponseDTO updateSemester( @RequestBody SemesterResponseDTO semesterDTO) {
+        return semesterService.updateSemester( semesterDTO);
     }
 
 }

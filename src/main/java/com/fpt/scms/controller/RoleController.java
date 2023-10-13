@@ -3,6 +3,7 @@ package com.fpt.scms.controller;
 import com.fpt.scms.model.dto.RoleResponseDTO;
 import com.fpt.scms.services.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,13 +17,15 @@ public class RoleController {
     RoleService roleService;
 
     @RequestMapping(value = "hod/all", method = RequestMethod.GET, produces = "application/json")
-    public List<RoleResponseDTO> getAllRoleForHOD() {
-
-        return roleService.getAllRole();
+    public Page<RoleResponseDTO> getAllRoleForHOD(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "") String keyword) {
+        return roleService.getAllRole(page,size,keyword);
     }
+
     @RequestMapping(value = "hod/active", method = RequestMethod.GET, produces = "application/json")
     public List<RoleResponseDTO> getAllRoleActive() {
-
         return roleService.getAllActiveRole();
     }
 
@@ -31,19 +34,9 @@ public class RoleController {
         return roleService.createRole(roleDTO);
     }
 
-    @RequestMapping(value = "hod/getById/{roleId}", method = RequestMethod.GET, produces = "application/json")
-    public RoleResponseDTO getRoleById(@PathVariable Integer roleId) {
-
-        return roleService.getRoleById(roleId);
+    @RequestMapping(value = "hod/update", method = RequestMethod.POST, produces = "application/json")
+    public RoleResponseDTO updateRole(@RequestBody RoleResponseDTO roleDTO) {
+        return roleService.updateRole(roleDTO);
     }
 
-    @RequestMapping(value = "hod/edit/{roleId}", method = RequestMethod.PUT, produces = "application/json")
-    public RoleResponseDTO updateRole(@PathVariable Integer roleId, @RequestBody RoleResponseDTO roleDTO) {
-        return roleService.updateRole(roleId, roleDTO);
-    }
-
-    @RequestMapping(value = "hod/delete/{roleId}", method = RequestMethod.DELETE)
-    public void deleteRole(@PathVariable Integer roleId) {
-        roleService.deleteRole(roleId);
-    }
 }
