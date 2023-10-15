@@ -15,6 +15,7 @@ public interface RoleRepository extends JpaRepository<Role, Integer> {
     @Query("SELECT r FROM Role r WHERE r.status LIKE 'ACTIVE'")
     List<Role> getActiveRole();
     Set<Role> findByRoleNameIn(List<String> roleNames);
-    @Query("SELECT r FROM Role r WHERE r.roleName LIKE %?1% ")
+    @Query("SELECT r FROM Role r WHERE r.roleName LIKE %?1% ORDER BY CASE WHEN r.status = 'ACTIVE' THEN 1 ELSE 2 END, r.roleId DESC")
     Page<Role> searchByName(String keyword, Pageable pageable);
+
 }

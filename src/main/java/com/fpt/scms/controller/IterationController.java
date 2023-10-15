@@ -1,0 +1,34 @@
+package com.fpt.scms.controller;
+
+import com.fpt.scms.model.dto.IterationResponseDTO;
+import com.fpt.scms.services.IterationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@CrossOrigin(origins = "http://localhost:3000")
+@RequestMapping("/api/iteration")
+public class IterationController {
+
+    @Autowired
+    IterationService iterationService;
+
+    @RequestMapping(value = "hod/all", method = RequestMethod.GET, produces = "application/json")
+    public Page<IterationResponseDTO> getAllIterationHOD(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "") String keyword) {
+        return iterationService.getAllIterations(page, size, keyword);
+    }
+
+    @RequestMapping(value = "hod/add", method = RequestMethod.POST, produces = "application/json")
+    public IterationResponseDTO createIteration(@RequestBody IterationResponseDTO iterationDTO) {
+        return iterationService.createIteration(iterationDTO);
+    }
+
+    @RequestMapping(value = "hod/update", method = RequestMethod.POST, produces = "application/json")
+    public IterationResponseDTO updateIteration(@RequestBody IterationResponseDTO iterationDTO) {
+        return iterationService.updateIteration(iterationDTO);
+    }
+}

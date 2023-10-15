@@ -20,8 +20,14 @@ public class SemesterController {
     public Page<SemesterResponseDTO> getAllSemesterHOD(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "") String keyword) {
-        return semesterService.getAllSemester(page,size,keyword);
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(required = false) Integer year) {
+        return semesterService.getAllSemester(page, size, keyword, year);
+    }
+
+    @RequestMapping(value = "hod/years", method = RequestMethod.GET, produces = "application/json")
+    public List<String> getAllSemesterYear() {
+        return semesterService.getAllSemesterYear();
     }
 
     @RequestMapping(value = "hod/add", method = RequestMethod.POST, produces = "application/json")

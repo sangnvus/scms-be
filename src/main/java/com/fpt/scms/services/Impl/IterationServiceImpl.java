@@ -1,0 +1,46 @@
+package com.fpt.scms.services.Impl;
+
+import com.fpt.scms.execption.ResourceNotFoundException;
+import com.fpt.scms.model.dto.IterationResponseDTO;
+import com.fpt.scms.model.entity.Iteration;
+import com.fpt.scms.repository.IterationRepository;
+import com.fpt.scms.services.IterationService;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+@Service
+public class IterationServiceImpl implements IterationService {
+
+    @Autowired
+    private IterationRepository iterationRepository;
+
+    private final ModelMapper modelMapper = new ModelMapper();
+
+    @Override
+    public Page<IterationResponseDTO> getAllIterations(int page, int size, String keyword) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Iteration> iterationsPage = iterationRepository.searchByName(keyword, pageable);
+        return iterationsPage.map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class));
+    }
+
+    @Override
+    public IterationResponseDTO createIteration(IterationResponseDTO iterationDTO) {
+        Iteration iteration = modelMapper.map(iterationDTO, Iteration.class);
+        Iteration savedIteration = iterationRepository.save(iteration);
+        return modelMapper.map(savedIteration, IterationResponseDTO.class);
+    }
+
+    @Override
+    public IterationResponseDTO updateIteration(IterationResponseDTO iterationDTO) {
+        Iteration iteration = iterationRepository.findById(iterationDTO.getIterationId())
+                .orElseThrow(() -> new ResourceNotFoundException("Iteration", String.valueOf(iterationDTO.getIterationId()), ""));
+        modelMapper.map(iterationDTO, iteration);
+        Iteration updatedIteration = iterationRepository.save(iteration);
+        return modelMapper.map(updatedIteration, IterationResponseDTO.class);
+    }
+
+}
