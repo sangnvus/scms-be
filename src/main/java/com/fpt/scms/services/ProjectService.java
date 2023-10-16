@@ -1,0 +1,23 @@
+package com.fpt.scms.services;
+
+import com.fpt.scms.model.dto.ProjectDTO;
+import com.fpt.scms.model.entity.Project;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+public interface ProjectService  {
+    ProjectDTO findById(Long id);
+
+    public Page<ProjectDTO> findAll(Pageable pageable, String searchText);
+
+    ProjectDTO create(ProjectDTO projectDTO);
+
+    ProjectDTO update(  ProjectDTO projectDTO);
+
+    void delete(Long id);
+    void importFromExcel(MultipartFile file) throws Exception;
+
+}
