@@ -20,4 +20,5 @@ public interface ClassRepository extends JpaRepository<Class,Long> {
 
     @Override
     void deleteById(Long aLong);
+
 }

@@ -128,35 +128,30 @@ public class ProjectServiceImpl implements ProjectService {
                 if (row == null) {
                     continue;
                 }
-
-                // Assuming the column indices you want to read from are 1, 2, and 3.
-                // Adjust the indices based on your actual Excel structure.
+                
                 Cell cellTopicCode = row.getCell(1);
                 Cell cellTopicName = row.getCell(2);
                 Cell cellDescription = row.getCell(3);
 
-                // Check if cells are null or empty
-                if (cellTopicCode == null || cellTopicName == null || cellDescription == null ||
-                        cellTopicCode.getCellType() == CellType.BLANK || cellTopicName.getCellType() == CellType.BLANK ||
-                        cellDescription.getCellType() == CellType.BLANK) {
-
-                    continue;
-                }
-
-                String topicCode = cellTopicCode.getStringCellValue();
-                String topicName = cellTopicName.getStringCellValue();
-                String description = cellDescription == null || cellDescription.getCellType() == CellType.BLANK
-                        ? ""  // Set to empty string if description is blank or null
-                        : cellDescription.getStringCellValue();
-
-                ProjectDTO projectDTO = new ProjectDTO();
-                projectDTO.setTopicCode(topicCode);
-                projectDTO.setTopicName(topicName);
-                projectDTO.setDescription(description);
+                ProjectDTO projectDTO = getProjectDTO(cellTopicCode, cellTopicName, cellDescription);
                 create(projectDTO);
             }
         } catch (Exception e) {
             throw new RuntimeException("Failed to import data from Excel file: " + e.getMessage());
         }
+    }
+
+    private static ProjectDTO getProjectDTO(Cell cellTopicCode, Cell cellTopicName, Cell cellDescription) {
+        String topicCode = cellTopicCode.getStringCellValue();
+        String topicName = cellTopicName.getStringCellValue();
+        // Set to empty string if description is blank or null
+        DataFormatter formatter = new DataFormatter();
+        String description = formatter.formatCellValue(cellDescription);
+
+        ProjectDTO projectDTO = new ProjectDTO();
+        projectDTO.setTopicCode(topicCode);
+        projectDTO.setTopicName(topicName);
+        projectDTO.setDescription(description);
+        return projectDTO;
     }
 }
