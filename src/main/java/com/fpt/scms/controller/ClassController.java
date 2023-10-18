@@ -22,6 +22,10 @@ public class ClassController {
         return classService.getAllClasses();
     }
 
+    @GetMapping("/allByTrainer")
+    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId) {
+        return classService.getAllClassesByTrainer(trainerId);
+    }
     @PostMapping("create")
     public ClassResponseDTO createClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
         return classService.createClass(request, userPrincipal.getId());

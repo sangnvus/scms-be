@@ -12,6 +12,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class IterationServiceImpl implements IterationService {
 
@@ -25,6 +28,14 @@ public class IterationServiceImpl implements IterationService {
         Pageable pageable = PageRequest.of(page, size);
         Page<Iteration> iterationsPage = iterationRepository.searchByName(keyword, pageable);
         return iterationsPage.map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class));
+    }
+
+    @Override
+    public List<IterationResponseDTO> getAllIterationActive() {
+        List<Iteration> activeIterations = iterationRepository.findActiveIterations();
+        return activeIterations.stream()
+                .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
+                .collect(Collectors.toList());
     }
 
     @Override

@@ -124,4 +124,12 @@ public class ClassServiceImpl implements ClassService {
         Class updatedClass = classRepository.save(savedClass);
         return modelMapper.map(updatedClass, ClassResponseDTO.class);
     }
+
+    @Override
+    public List<ClassResponseDTO> getAllClassesByTrainer(Long id) {
+        return classRepository.findAllByTrainerId( id)
+                .stream()
+                .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
+                .collect(Collectors.toList());
+    }
 }
