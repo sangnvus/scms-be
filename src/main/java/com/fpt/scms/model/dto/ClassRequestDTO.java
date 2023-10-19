@@ -14,7 +14,8 @@ public class ClassRequestDTO {
     private String classCode;
     @NotNull
     private Long trainerId;
+    private Long semesterId;
     private Long reviewer1Id;
     private Long reviewer2Id;
-    private Long semesterId;
+    private String status;
 }
