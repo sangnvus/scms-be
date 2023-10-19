@@ -18,6 +18,6 @@ public interface ProjectService  {
     ProjectDTO update(  ProjectDTO projectDTO);
 
     void delete(Long id);
-    void importFromExcel(MultipartFile file) throws Exception;
+     List<String> importFromExcel(MultipartFile file) throws Exception;
 
 }

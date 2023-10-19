@@ -20,6 +20,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -37,16 +39,17 @@ public class ProjectServiceImpl implements ProjectService {
         Project project = projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
         return modelMapper.map(project, ProjectDTO.class);
     }
-
     @Override
-    public Page<ProjectDTO> findAll(Pageable pageable, String searchText){
-
-
+    public Page<ProjectDTO> findAll(Pageable pageable, String searchText) {
         Page<Project> projects;
-        if(searchText == null || searchText.trim().isEmpty()) {
-            projects = projectRepository.findAll(pageable);
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
+        if (searchText == null || searchText.trim().isEmpty()) {
+            projects = projectRepository.findByCreatedBy(currentUser.getUserId(), pageable);
         } else {
-            projects = projectRepository.findByTopicNameContainingOrDescriptionContainingOrTopicCodeContaining(searchText, searchText, searchText, pageable);
+            projects = projectRepository.findByCreatedByWithParams(currentUser.getUserId(), searchText, pageable);
         }
 
         return projects.map(project -> {
@@ -56,6 +59,7 @@ public class ProjectServiceImpl implements ProjectService {
             return dto;
         });
     }
+
     private UserResponseDTO createUserResponseFromUser(User user) {
         if (user == null) {
             return null;
@@ -70,14 +74,15 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectDTO create(ProjectDTO projectDTO) {
-        Optional<Project> existingProject = projectRepository.findByTopicCodeOrTopicName(projectDTO.getTopicCode(), projectDTO.getTopicName());
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(), projectDTO.getTopicName(), currentUser.getUserId());
 
         if(existingProject.isPresent()) {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
-        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        User currentUser = userRepository.findById(currentUserPrincipal.getId())
-                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
 
         Project project = modelMapper.map(projectDTO, Project.class);
         project.setCreatedBy(currentUser);
@@ -89,7 +94,10 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectDTO update(ProjectDTO projectDTO) {
-        Optional<Project> existingProject = projectRepository.findByTopicCodeOrTopicName(projectDTO.getTopicCode(), projectDTO.getTopicName());
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(), projectDTO.getTopicName(), currentUser.getUserId());
 
         Project project = projectRepository.findById(projectDTO.getProjectId()).orElseThrow(() -> new RuntimeException("Project not found"));
 
@@ -97,9 +105,7 @@ public class ProjectServiceImpl implements ProjectService {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
 
-        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        User currentUser = userRepository.findById(currentUserPrincipal.getId())
-                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
 
         project.setTopicCode(projectDTO.getTopicCode());
         project.setTopicName(projectDTO.getTopicName());
@@ -118,9 +124,17 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void importFromExcel(MultipartFile file) throws Exception {
+    public List<String> importFromExcel(MultipartFile file) throws Exception {
+        List<String> feedback = new ArrayList<>();
+
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
+            Row firstRow = sheet.getRow(0);
+            String formatFile = firstRow.getCell(0).getStringCellValue() +" "+ firstRow.getCell(1).getStringCellValue()+ " "+firstRow.getCell(2).getStringCellValue()+" "+firstRow.getCell(3).getStringCellValue();
+
+            if (!"# Project Name Project Code Description".equals(formatFile)) {
+                throw new RuntimeException("Your file uploaded has the wrong format");
+            }
             int firstDataRowIndex = 1;
 
             for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
@@ -134,11 +148,19 @@ public class ProjectServiceImpl implements ProjectService {
                 Cell cellDescription = row.getCell(3);
 
                 ProjectDTO projectDTO = getProjectDTO(cellTopicCode, cellTopicName, cellDescription);
-                create(projectDTO);
+                    String topicName = projectDTO.getTopicName();
+                    String topicCode = projectDTO.getTopicCode();
+                try {
+                    create(projectDTO);
+                    feedback.add("Added project: " + topicName + "("+topicCode+")");
+                } catch (RuntimeException e) {
+                    feedback.add("Duplicate or already exist topic: " + topicName +"("+topicCode+")");
+                }
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to import data from Excel file: " + e.getMessage());
+            throw new RuntimeException("Failed to import Projects: " + e.getMessage());
         }
+        return  feedback;
     }
 
     private static ProjectDTO getProjectDTO(Cell cellTopicCode, Cell cellTopicName, Cell cellDescription) {

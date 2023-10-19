@@ -24,7 +24,7 @@ public class Project {
     @Column(name = "project_id")
     private Long projectId;
 
-    @Column(name = "topic_code", unique = true, nullable = false, length = 50)
+    @Column(name = "topic_code", nullable = false, length = 50)
     private String topicCode;
 
     @Column(name = "topic_name", nullable = false, length = 100)

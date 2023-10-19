@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @RestController
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/projects")
 public class ProjectController {
     @Autowired
@@ -28,10 +30,14 @@ public class ProjectController {
     public ResponseEntity<Page<ProjectDTO>> getAllProjects(
             Pageable pageable,
             @RequestParam(name = "search", required = false) String searchText) {
-        System.out.println(pageable.getSort());  // In ra giá trị của sort
+
         return ResponseEntity.ok(projectService.findAll(pageable, searchText));
     }
-
+//    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
+//    @GetMapping("/test")
+//    public ResponseEntity<String> testEndpoint() {
+//        return ResponseEntity.ok("Test successful");
+//    }
 
     @PostMapping("teacher/create")
     public ResponseEntity<?> createProject(@RequestBody ProjectDTO projectDTO) {
@@ -57,13 +63,23 @@ public class ProjectController {
         projectService.delete(projectDTO.getProjectId());
         return ResponseEntity.noContent().build();
     }
+
     @PostMapping("/teacher/import-project")
     public ResponseEntity<?> importProjects(@RequestParam("file") MultipartFile file) {
         try {
-            projectService.importFromExcel(file);
-            return ResponseEntity.ok().body("Projects imported successfully!");
+            List<String> feedback = projectService.importFromExcel(file);
+            return ResponseEntity.ok().body(feedback);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error importing projects: " + e.getMessage());
+            return ResponseEntity.badRequest().body(" "+e.getMessage());
+        }
+    }
+    @GetMapping("/details")
+    public ResponseEntity<ProjectDTO> getProjectById(@RequestParam("id") Long projectId) {
+        ProjectDTO projectDTO = projectService.findById(projectId);
+        if (projectDTO != null) {
+            return ResponseEntity.ok(projectDTO);
+        } else {
+            return ResponseEntity.notFound().build();
         }
     }
 

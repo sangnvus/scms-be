@@ -30,10 +30,8 @@ public class TokenProvider {
     public TokenProvider(AppConfig appConfig) {
         super();
         this.appConfig = appConfig;
-//        this.key = Keys.hmacShaKeyFor(appConfig.getTokenSecret().getBytes(StandardCharsets.UTF_8));
         this.key = Keys.hmacShaKeyFor(appConfig.getTokenSecret().getBytes(StandardCharsets.UTF_8));
 
-//        logger.info("Using JWT secret: {}", appConfig.getTokenSecret());
     }
 
     public String createToken(Authentication authentication) {
@@ -41,7 +39,7 @@ public class TokenProvider {
 
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + appConfig.getTokenExpirationMsec());
-        logger.info("MY SUPPER JWT secret: {}", appConfig.getTokenSecret());
+        logger.info("hahaaaaaaaaaaaaaaaaaaaaaaaa   "+(expiryDate));
         return Jwts.builder()
                 .setSubject(String.valueOf(userPrincipal.getId()))
                 .setIssuedAt(new Date())
