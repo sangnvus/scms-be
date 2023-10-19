@@ -8,7 +8,6 @@ import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.services.ClassService;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,14 +15,18 @@ import java.util.stream.Collectors;
 
 @Service
 public class ClassServiceImpl implements ClassService {
-    @Autowired
-    private ClassRepository classRepository;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private SemesterRepository semesterRepository;
+    private final ClassRepository classRepository;
+    private final UserRepository userRepository;
+    private final SemesterRepository semesterRepository;
 
     ModelMapper modelMapper = new ModelMapper();
+
+    public ClassServiceImpl(ClassRepository classRepository, UserRepository userRepository, SemesterRepository semesterRepository) {
+        this.classRepository = classRepository;
+        this.userRepository = userRepository;
+        this.semesterRepository = semesterRepository;
+    }
+
     @Override
     public List<ClassResponseDTO> getAllClasses() {
         return classRepository.findAll()
@@ -44,7 +47,7 @@ public class ClassServiceImpl implements ClassService {
         if (request.getReviewer1Id() != null) {
             var reviewer1 = userRepository.findById(request.getReviewer1Id()).orElse(null);
             if (reviewer1 == null) {
-                throw new RuntimeException("trainer not found");
+                throw new RuntimeException("reviewer1 not found");
             }
             savedClass.setReviewer1(reviewer1);
         }
@@ -53,7 +56,7 @@ public class ClassServiceImpl implements ClassService {
         if (request.getReviewer2Id() != null) {
             var reviewer2 = userRepository.findById(request.getReviewer2Id()).orElse(null);
             if (reviewer2 == null) {
-                throw new RuntimeException("trainer not found");
+                throw new RuntimeException("reviewer2 not found");
             }
             savedClass.setReviewer2(reviewer2);
         }
@@ -62,14 +65,15 @@ public class ClassServiceImpl implements ClassService {
         if (request.getSemesterId() != null) {
             var semester = semesterRepository.findById(request.getSemesterId()).orElse(null);
             if (semester == null) {
-                throw new RuntimeException("trainer not found");
+                throw new RuntimeException("semester not found");
             }
             savedClass.setSemester(semester);
         }
         var currentUser = userRepository.findById(userId).orElse(null);
         if (currentUser == null) {
-            throw new RuntimeException("trainer not found");
+            throw new RuntimeException("Current User not found");
         }
+        savedClass.setStatus("ACTIVE");
         savedClass.setCreatedBy(currentUser);
         savedClass.setUpdatedBy(currentUser);
         savedClass.setIsBlock5(true);
@@ -105,7 +109,6 @@ public class ClassServiceImpl implements ClassService {
             savedClass.setReviewer2(reviewer2);
         }
 
-
         if (request.getSemesterId() != null) {
             var semester = semesterRepository.findById(request.getSemesterId()).orElse(null);
             if (semester == null) {
@@ -117,6 +120,9 @@ public class ClassServiceImpl implements ClassService {
         if (currentUser == null) {
             throw new RuntimeException("trainer not found");
         }
+
+        if (request.getStatus() != null)
+            savedClass.setStatus(request.getStatus());
 
         savedClass.setUpdatedBy(currentUser);
         savedClass.setIsBlock5(true);

@@ -6,29 +6,34 @@ import com.fpt.scms.security.CurrentUser;
 import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.services.ClassService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/class/hod")
+@CrossOrigin(origins = "http://localhost:3000")
+@PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
+@RequestMapping("/api/class")
 public class ClassController {
 
     @Autowired
     private ClassService classService;
 
-    @GetMapping("/all")
+    @GetMapping("/hod/all")
     public List<ClassResponseDTO> getAllClasses() {
         return classService.getAllClasses();
     }
 
-    @PostMapping("create")
+    @PostMapping("/hod/create")
     public ClassResponseDTO createClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
         return classService.createClass(request, userPrincipal.getId());
     }
 
-    @PutMapping("/update")
+    @PutMapping("/hod/update")
     public ClassResponseDTO updateClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
         return classService.updateClass(request, userPrincipal.getId());
     }
+
+
 }
