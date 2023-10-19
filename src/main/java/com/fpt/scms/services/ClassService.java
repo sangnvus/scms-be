@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface ClassService {
     List<ClassResponseDTO> getAllClasses();
+    List<ClassResponseDTO> getAllClassesByTrainer(Long trainerId);
     ClassResponseDTO createClass(ClassRequestDTO classEntity, Long userId);
     ClassResponseDTO updateClass(ClassRequestDTO classEntity, Long userId);
 }
