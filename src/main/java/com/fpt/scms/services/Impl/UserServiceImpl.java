@@ -124,4 +124,10 @@ public class UserServiceImpl implements UserService {
 
         );
     }
+    public Long getUserIdByRollNumber(String rollNumber) {
+        User user = userRepository.findByRollNumber(rollNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "rollNumber", rollNumber));
+        return user.getUserId();
+    }
+
 }

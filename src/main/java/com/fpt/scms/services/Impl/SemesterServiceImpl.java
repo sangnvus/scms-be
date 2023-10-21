@@ -12,6 +12,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.*;
+import java.util.stream.Collectors;
+
 @Service
 public class SemesterServiceImpl implements SemesterService {
 
@@ -42,5 +45,32 @@ public class SemesterServiceImpl implements SemesterService {
         Semester updatedSemester = semesterRepository.save(semester);
         return modelMapper.map(updatedSemester, SemesterResponseDTO.class);
     }
+    @Override
+    public List<String> getAllSemesterYear() {
+        List<Integer> years = this.findAllDistinctYears();
+        return years.stream().map(String::valueOf).collect(Collectors.toList());
+    }
+    @Override
+    public List<Integer> findAllDistinctYears() {
+        List<Integer> startYears = semesterRepository.findAllDistinctStartYears();
+        List<Integer> endYears = semesterRepository.findAllDistinctEndYears();
 
+        // Combine and deduplicate the lists
+        Set<Integer> combinedYears = new HashSet<>(startYears);
+        combinedYears.addAll(endYears);
+
+        // Convert the set back to a list and sort it
+        List<Integer> sortedYears = new ArrayList<>(combinedYears);
+        Collections.sort(sortedYears);
+
+        return sortedYears;
+    }
+    @Override
+    public List<SemesterResponseDTO> getAllSemesterActive(){
+        List<Semester> semesters = semesterRepository.findAllActive();
+        List<SemesterResponseDTO> responseDTOs = semesters.stream()
+                .map(semester -> modelMapper.map(semester, SemesterResponseDTO.class))
+                .collect(Collectors.toList());
+        return responseDTOs;
+    }
 }

@@ -1,0 +1,38 @@
+package com.fpt.scms.controller;
+
+import com.fpt.scms.model.dto.ClassUserDTO;
+import com.fpt.scms.services.ClassUserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Collections;
+import java.util.List;
+
+@RestController
+@PreAuthorize("hasRole('ROLE_TEACHER')")
+@RequestMapping("/api/classUser/")
+public class ClassUserController {
+    @Autowired
+    ClassUserService classUserService;
+    @RequestMapping(value = "teacher/all/", method = RequestMethod.GET, produces = "application/json")
+    public List<ClassUserDTO> getAllClassUser(@RequestParam Long classId) {
+        return  classUserService.getAllClassUser(classId);
+    }
+    @RequestMapping(value = "teacher/totalUser/", method = RequestMethod.GET, produces = "application/json")
+    public List<Integer> getTotalUserBuClass(@RequestParam Long classId) {
+        return Collections.singletonList(classUserService.getCountTotalUser(classId));
+    }
+
+    @PostMapping("/teacher/import-classUser/")
+    public ResponseEntity<?> importClassUser(@RequestParam("file") MultipartFile file,@RequestParam Long classId) {
+        try {
+            classUserService.importFromExcel(file, classId);
+            return ResponseEntity.ok().body("Import user to class successfully!");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error importing: " + e.getMessage());
+        }
+    }
+}

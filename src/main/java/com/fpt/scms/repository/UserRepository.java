@@ -24,4 +24,7 @@ public interface UserRepository  extends JpaRepository<User, Long> {
 //    @Transactional
 //    @Query("UPDATE User u SET u.status = ?2 WHERE u.userId = ?1")
 //    void updateUserStatus(UserResponseDTO userResponseDTO,  Status status);
+@Query("SELECT u FROM User u WHERE u.rollNumber LIKE :rollNumber")
+Optional<User> findByRollNumber(String rollNumber);
+
 }

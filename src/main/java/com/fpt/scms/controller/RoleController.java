@@ -4,12 +4,14 @@ import com.fpt.scms.model.dto.RoleResponseDTO;
 import com.fpt.scms.services.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
+@PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
 @RequestMapping("/api/role")
 public class RoleController {
 

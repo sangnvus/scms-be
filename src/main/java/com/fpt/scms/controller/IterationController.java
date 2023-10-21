@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
 @RequestMapping("/api/iteration")
@@ -31,4 +33,10 @@ public class IterationController {
     public IterationResponseDTO updateIteration(@RequestBody IterationResponseDTO iterationDTO) {
         return iterationService.updateIteration(iterationDTO);
     }
+    @RequestMapping(value = "active", method = RequestMethod.GET, produces = "application/json")
+    public List<IterationResponseDTO> getAllActiveIterations() {
+        return iterationService.getAllIterationActive();
+    }
+
+
 }
