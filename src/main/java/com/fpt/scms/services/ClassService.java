@@ -9,4 +9,5 @@ public interface ClassService {
     List<ClassResponseDTO> getAllClasses();
     ClassResponseDTO createClass(ClassRequestDTO classEntity, Long userId);
     ClassResponseDTO updateClass(ClassRequestDTO classEntity, Long userId);
+    List<ClassResponseDTO> getAllClassesByTrainer(Long trainerId);
 }

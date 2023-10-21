@@ -34,6 +34,9 @@ public class ClassController {
     public ClassResponseDTO updateClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
         return classService.updateClass(request, userPrincipal.getId());
     }
-
-
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @GetMapping("hod/allByTrainer")
+    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId) {
+        return classService.getAllClassesByTrainer(trainerId);
+    }
 }

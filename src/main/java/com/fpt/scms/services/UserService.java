@@ -15,4 +15,5 @@ public interface UserService {
     Page<UserResponseDTO> getAllUser(int page, int size, String keyword);
     public void updateUserRoles( UserResponseDTO  userResponseDTO, List<String> roleNames) ;
     public void updateUserStatus(UserResponseDTO userResponseDTO, String status);
+    Long getUserIdByRollNumber(String rollNumber);
 }
