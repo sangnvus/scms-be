@@ -26,7 +26,7 @@ public class ClassUser {
 
     @ManyToOne
     @JoinColumn(name = "team_id", referencedColumnName = "team_id")
-    private Team teamEntity;
+    private Team teamId;
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "user_id")
@@ -56,6 +56,6 @@ public class ClassUser {
     @Column(name = "final_grade")
     private Double finalGrade;
 
-    @Column(name = "status")
+    @Column(name = "status", columnDefinition = "VARCHAR(250) DEFAULT 'ACTIVE'")
     private String status;
 }

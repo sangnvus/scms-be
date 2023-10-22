@@ -35,13 +35,12 @@ public class ClassUserServiceImpl implements ClassUserService {
 
     @Override
     public List<ClassUserDTO> getAllClassUser( Long id) {
-        List<ClassUser> classUsers = classUserRepository.getAllByClassId(id);
+        List<ClassUserDTO> classUsers = classUserRepository.getAllByClassId(id);
         return classUsers.stream()
                 .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
                 .collect(Collectors.toList());
     }
 
-    // Create a new ClassUser
     public ClassUserDTO create(ClassUserDTO classUserDTO) {
         ClassUser classUser = modelMapper.map(classUserDTO, ClassUser.class);
         classUser = classUserRepository.save(classUser);
@@ -53,6 +52,12 @@ public class ClassUserServiceImpl implements ClassUserService {
     public void importFromExcel(MultipartFile file, Long classId) throws Exception {
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
+            Row firstRow = sheet.getRow(0);
+            String formatFile = firstRow.getCell(0).getStringCellValue() +" "+ firstRow.getCell(1).getStringCellValue()+ " "+firstRow.getCell(2).getStringCellValue()+" "+firstRow.getCell(3).getStringCellValue();
+            if (!"No Student_roll_number Student_name Team".equals(formatFile)) {
+                throw new RuntimeException("Your file uploaded has the wrong format");
+            }
+
             int firstDataRowIndex = 1;
             for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
@@ -63,7 +68,12 @@ public class ClassUserServiceImpl implements ClassUserService {
                 Cell cellStudent_Name = row.getCell(2);
                 Cell cellTeam = row.getCell(3);
                 ClassUserDTO classUserDTO = getClassUserDTO(cellStudent_roll_number,cellStudent_Name, cellTeam,classId);
-                create(classUserDTO);
+
+                try {
+                    create(classUserDTO);
+                }catch (RuntimeException e) {
+
+                }
             }
         } catch (Exception e) {
             throw new RuntimeException("Failed to import data from Excel file: " + e.getMessage());
@@ -73,13 +83,13 @@ public class ClassUserServiceImpl implements ClassUserService {
     private ClassUserDTO getClassUserDTO(Cell cellStudent_roll_number, Cell cellStudent_Name, Cell cellTeam, Long classId) {
         String rollNumber = cellStudent_roll_number.getStringCellValue();
         String studentName = cellStudent_Name.getStringCellValue();
-        Double team = cellTeam.getNumericCellValue(); // Use Double for numeric data
+        String teamName = cellTeam.getStringCellValue();
         Long userId = userService.getUserIdByRollNumber(rollNumber);
         ClassUserDTO classUserDTO = new ClassUserDTO();
         classUserDTO.setUserId(userId);
         classUserDTO.setRollNumber(rollNumber);
         classUserDTO.setStudentName(studentName);
-        classUserDTO.setTeamId(team.longValue()); // Convert to long if needed
+        classUserDTO.setTeamName(teamName);
         classUserDTO.setClassId(classId);
         return classUserDTO;
     }

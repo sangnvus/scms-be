@@ -83,7 +83,6 @@ public class ProjectServiceImpl implements ProjectService {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
 
-
         Project project = modelMapper.map(projectDTO, Project.class);
         project.setCreatedBy(currentUser);
         project.setUpdatedBy(currentUser);
