@@ -26,4 +26,5 @@ public class ClassUserDTO {
     private String status;
     private String rollNumber;
     private String studentName;
+    private String teamName;
 }
