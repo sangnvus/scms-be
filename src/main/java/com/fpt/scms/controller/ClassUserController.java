@@ -17,10 +17,12 @@ import java.util.List;
 public class ClassUserController {
     @Autowired
     ClassUserService classUserService;
+    @PreAuthorize("hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "teacher/all/", method = RequestMethod.GET, produces = "application/json")
     public List<ClassUserDTO> getAllClassUser(@RequestParam Long classId) {
         return  classUserService.getAllClassUser(classId);
     }
+    @PreAuthorize("hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "teacher/totalUser/", method = RequestMethod.GET, produces = "application/json")
     public List<Integer> getTotalUserBuClass(@RequestParam Long classId) {
         return Collections.singletonList(classUserService.getCountTotalUser(classId));
@@ -34,5 +36,10 @@ public class ClassUserController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error importing: " + e.getMessage());
         }
+    }
+    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @RequestMapping(value = "student/class/", method = RequestMethod.GET, produces = "application/json")
+    public List<ClassUserDTO> getClassForStudent(@RequestParam Long studentId) {
+        return  classUserService.getClassForStudent(studentId);
     }
 }

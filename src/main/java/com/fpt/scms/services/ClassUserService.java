@@ -1,5 +1,6 @@
 package com.fpt.scms.services;
 
+import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassUserDTO;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -9,5 +10,5 @@ public interface ClassUserService {
     int getCountTotalUser( Long id);
     List<ClassUserDTO> getAllClassUser(Long id);
     void importFromExcel(MultipartFile file, Long classId) throws Exception;
-
+    List<ClassUserDTO> getClassForStudent(Long id);
 }
