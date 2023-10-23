@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.model.entity.ClassUser;
 import com.fpt.scms.repository.ClassUserRepository;
@@ -94,5 +95,12 @@ public class ClassUserServiceImpl implements ClassUserService {
         return classUserDTO;
     }
 
+    @Override
+    public List<ClassUserDTO> getClassForStudent(Long id) {
+        return  classUserRepository.findClassByStudentId(id)
+        .stream()
+                .map(classUserDTO -> modelMapper.map(classUserDTO, ClassUserDTO.class))
+                .collect(Collectors.toList());
 
+    }
 }
