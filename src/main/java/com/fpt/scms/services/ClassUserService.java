@@ -11,4 +11,5 @@ public interface ClassUserService {
     List<ClassUserDTO> getAllClassUser(Long id);
     void importFromExcel(MultipartFile file, Long classId) throws Exception;
     List<ClassUserDTO> getClassForStudent(Long id);
+
 }
