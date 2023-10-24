@@ -36,7 +36,7 @@ public class Team {
     private String gitlabUrl;
 
     @Column(name = "status")
-    private Integer status;
+    private String status;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
