@@ -4,6 +4,6 @@ import com.fpt.scms.model.dto.TeamDTO;
 
 public interface TeamService {
     TeamDTO getTeamByStudentId(Long id);
-    TeamDTO crateTeam(String teamName);
+    Long createTeamForImport(String teamName, Long classId);
     TeamDTO updateTeam(TeamDTO teamDTO);
 }

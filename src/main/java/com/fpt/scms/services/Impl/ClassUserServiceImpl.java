@@ -5,6 +5,7 @@ import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.model.entity.ClassUser;
 import com.fpt.scms.repository.ClassUserRepository;
 import com.fpt.scms.services.ClassUserService;
+import com.fpt.scms.services.TeamService;
 import com.fpt.scms.services.UserService;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -27,6 +28,9 @@ public class ClassUserServiceImpl implements ClassUserService {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TeamService teamService;
     ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -85,12 +89,15 @@ public class ClassUserServiceImpl implements ClassUserService {
         String rollNumber = cellStudent_roll_number.getStringCellValue();
         String studentName = cellStudent_Name.getStringCellValue();
         String teamName = cellTeam.getStringCellValue();
+
+        Long teamId = teamService.createTeamForImport(teamName, classId);
+
         Long userId = userService.getUserIdByRollNumber(rollNumber);
         ClassUserDTO classUserDTO = new ClassUserDTO();
         classUserDTO.setUserId(userId);
         classUserDTO.setRollNumber(rollNumber);
         classUserDTO.setStudentName(studentName);
-        classUserDTO.setTeamName(teamName);
+        classUserDTO.setTeamId(teamId);
         classUserDTO.setClassId(classId);
         return classUserDTO;
     }
