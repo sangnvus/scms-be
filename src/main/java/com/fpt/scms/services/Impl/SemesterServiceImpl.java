@@ -68,9 +68,8 @@ public class SemesterServiceImpl implements SemesterService {
     @Override
     public List<SemesterResponseDTO> getAllSemesterActive(){
         List<Semester> semesters = semesterRepository.findAllActive();
-        List<SemesterResponseDTO> responseDTOs = semesters.stream()
+        return semesters.stream()
                 .map(semester -> modelMapper.map(semester, SemesterResponseDTO.class))
                 .collect(Collectors.toList());
-        return responseDTOs;
     }
 }

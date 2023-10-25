@@ -23,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
@@ -38,6 +39,12 @@ public class ProjectServiceImpl implements ProjectService {
     public ProjectDTO findById(Long id) {
         Project project = projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
         return modelMapper.map(project, ProjectDTO.class);
+    }
+    public List<ProjectDTO> getAllProject() {
+        List<Project> projects = projectRepository.findAll();
+        return projects.stream()
+                .map(project -> modelMapper.map(project, ProjectDTO.class))
+                .collect(Collectors.toList());
     }
     @Override
     public Page<ProjectDTO> findAll(Pageable pageable, String searchText) {
