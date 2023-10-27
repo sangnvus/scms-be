@@ -1,5 +1,6 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.model.dto.TeamDTO;
 import com.fpt.scms.services.ProjectService;
@@ -33,6 +34,9 @@ public class TeamController {
     public List<ProjectDTO> getAllProject() {
         return projectService.getAllProject();
     }
-
+    @GetMapping("teacher/allByClass")
+    public List<TeamDTO> getAllClassBySemester(@RequestParam(required = false)  Long classId) {
+        return teamService.getTeamByClass(classId);
+    }
 
 }

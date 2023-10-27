@@ -75,7 +75,6 @@ public class ProjectServiceImpl implements ProjectService {
         UserResponseDTO userResponse = new UserResponseDTO();
         userResponse.setUserId(user.getUserId());
         userResponse.setFullName(user.getFullName());
-        // if you need other attributes, set them here
         return userResponse;
     }
 
@@ -111,12 +110,9 @@ public class ProjectServiceImpl implements ProjectService {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
 
-
-
         project.setTopicCode(projectDTO.getTopicCode());
         project.setTopicName(projectDTO.getTopicName());
         project.setDescription(projectDTO.getDescription());
-
         project.setCreatedBy(currentUser);
         project.setUpdatedBy(currentUser);
         project = projectRepository.save(project);
@@ -172,10 +168,8 @@ public class ProjectServiceImpl implements ProjectService {
     private static ProjectDTO getProjectDTO(Cell cellTopicCode, Cell cellTopicName, Cell cellDescription) {
         String topicCode = cellTopicCode.getStringCellValue();
         String topicName = cellTopicName.getStringCellValue();
-        // Set to empty string if description is blank or null
         DataFormatter formatter = new DataFormatter();
         String description = formatter.formatCellValue(cellDescription);
-
         ProjectDTO projectDTO = new ProjectDTO();
         projectDTO.setTopicCode(topicCode);
         projectDTO.setTopicName(topicName);

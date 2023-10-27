@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class TeamServiceImpl implements TeamService {
@@ -49,5 +51,13 @@ public class TeamServiceImpl implements TeamService {
         team.setUpdatedAt(LocalDateTime.now());
         Team updatedTeam = teamRepository.save(team);
         return modelMapper.map(updatedTeam, TeamDTO.class);
+    }
+
+    @Override
+    public List<TeamDTO> getTeamByClass(Long classId) {
+       return teamRepository.findAllByClassEntity_ClassIdAndStatusIs(classId, "ACTIVE")
+               .stream()
+               .map(Team -> modelMapper.map(Team, TeamDTO.class))
+               .collect(Collectors.toList());
     }
 }

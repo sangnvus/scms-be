@@ -1,5 +1,6 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassRequestDTO;
 import com.fpt.scms.security.CurrentUser;
@@ -38,5 +39,9 @@ public class ClassController {
     @GetMapping("teacher/allByTrainer")
     public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId) {
         return classService.getAllClassesByTrainer(trainerId);
+    }
+    @GetMapping("teacher/allBySemester")
+    public List<ClassResponseDTO> getAllClassBySemester(@RequestParam(required = false)  Long semesterId) {
+        return classService.getAllClassesBySemester(semesterId, "ACTIVE");
     }
 }
