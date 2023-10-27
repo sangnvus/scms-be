@@ -19,5 +19,5 @@ public interface ProjectService  {
 
     void delete(Long id);
      List<String> importFromExcel(MultipartFile file) throws Exception;
-
+    List<ProjectDTO> getAllProject();
 }

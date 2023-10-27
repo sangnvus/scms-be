@@ -1,5 +1,6 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassRequestDTO;
 import com.fpt.scms.security.CurrentUser;
@@ -34,6 +35,13 @@ public class ClassController {
     public ClassResponseDTO updateClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
         return classService.updateClass(request, userPrincipal.getId());
     }
-
-
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @GetMapping("teacher/allByTrainer")
+    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId) {
+        return classService.getAllClassesByTrainer(trainerId);
+    }
+    @GetMapping("teacher/allBySemester")
+    public List<ClassResponseDTO> getAllClassBySemester(@RequestParam(required = false)  Long semesterId) {
+        return classService.getAllClassesBySemester(semesterId, "ACTIVE");
+    }
 }

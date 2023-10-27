@@ -23,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
@@ -38,6 +39,12 @@ public class ProjectServiceImpl implements ProjectService {
     public ProjectDTO findById(Long id) {
         Project project = projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
         return modelMapper.map(project, ProjectDTO.class);
+    }
+    public List<ProjectDTO> getAllProject() {
+        List<Project> projects = projectRepository.findAll();
+        return projects.stream()
+                .map(project -> modelMapper.map(project, ProjectDTO.class))
+                .collect(Collectors.toList());
     }
     @Override
     public Page<ProjectDTO> findAll(Pageable pageable, String searchText) {
@@ -68,7 +75,6 @@ public class ProjectServiceImpl implements ProjectService {
         UserResponseDTO userResponse = new UserResponseDTO();
         userResponse.setUserId(user.getUserId());
         userResponse.setFullName(user.getFullName());
-        // if you need other attributes, set them here
         return userResponse;
     }
 
@@ -82,7 +88,6 @@ public class ProjectServiceImpl implements ProjectService {
         if(existingProject.isPresent()) {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
-
 
         Project project = modelMapper.map(projectDTO, Project.class);
         project.setCreatedBy(currentUser);
@@ -105,12 +110,9 @@ public class ProjectServiceImpl implements ProjectService {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
 
-
-
         project.setTopicCode(projectDTO.getTopicCode());
         project.setTopicName(projectDTO.getTopicName());
         project.setDescription(projectDTO.getDescription());
-
         project.setCreatedBy(currentUser);
         project.setUpdatedBy(currentUser);
         project = projectRepository.save(project);
@@ -166,10 +168,8 @@ public class ProjectServiceImpl implements ProjectService {
     private static ProjectDTO getProjectDTO(Cell cellTopicCode, Cell cellTopicName, Cell cellDescription) {
         String topicCode = cellTopicCode.getStringCellValue();
         String topicName = cellTopicName.getStringCellValue();
-        // Set to empty string if description is blank or null
         DataFormatter formatter = new DataFormatter();
         String description = formatter.formatCellValue(cellDescription);
-
         ProjectDTO projectDTO = new ProjectDTO();
         projectDTO.setTopicCode(topicCode);
         projectDTO.setTopicName(topicName);

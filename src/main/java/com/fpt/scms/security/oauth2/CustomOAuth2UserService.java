@@ -123,7 +123,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         user.setProvider(AuthProvider.valueOf(oAuth2UserRequest.getClientRegistration().getRegistrationId()));
         user.setProviderId(oAuth2UserInfo.getId());
-        user.setFullName(oAuth2UserInfo.getName());
+        String emailName =oAuth2UserInfo.getName();
+        if (emailName.contains("(")){
+            String[] parts = emailName.split("\\(");
+        user.setFullName(parts[0]);
+
+        }else{
+            user.setFullName(oAuth2UserInfo.getName());
+        }
         user.setEmail(oAuth2UserInfo.getEmail());
         user.setAvatarImage(oAuth2UserInfo.getImageUrl());
         user.setStatus(Status.ACTIVE);
