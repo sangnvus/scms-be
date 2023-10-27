@@ -10,6 +10,7 @@ import com.fpt.scms.services.ClassService;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -131,8 +132,8 @@ public class ClassServiceImpl implements ClassService {
         return modelMapper.map(updatedClass, ClassResponseDTO.class);
     }
     @Override
-    public List<ClassResponseDTO> getAllClassesByTrainer(Long id) {
-        return classRepository.findAllByTrainerId( id)
+    public List<ClassResponseDTO> getAllClassesByTrainer(Long id, Long semesterId) {
+        return classRepository.findAllByTrainerId(id, semesterId)
                 .stream()
                 .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
                 .collect(Collectors.toList());

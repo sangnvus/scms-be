@@ -34,12 +34,13 @@ public class SemesterController {
     public SemesterResponseDTO updateSemester( @RequestBody SemesterResponseDTO semesterDTO) {
         return semesterService.updateSemester( semesterDTO);
     }
-    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
     @RequestMapping(value = "hod/allActive", method = RequestMethod.GET, produces = "application/json")
     public List<SemesterResponseDTO> getAllSemesterActive(){
         return  semesterService.getAllSemesterActive();
     }
 
+    @PreAuthorize("hasAnyRole( 'ROLE_HEADOFDEPARTMENT','ROLE_TEACHER')")
     @RequestMapping(value = "hod/years", method = RequestMethod.GET, produces = "application/json")
     public List<String> getAllSemesterYear() {
         return semesterService.getAllSemesterYear();

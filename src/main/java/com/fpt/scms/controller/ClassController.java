@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -36,7 +37,7 @@ public class ClassController {
     }
     @PreAuthorize("hasRole('ROLE_TEACHER')")
     @GetMapping("teacher/allByTrainer")
-    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId) {
-        return classService.getAllClassesByTrainer(trainerId);
+    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId, @RequestParam Long semesterId) {
+        return classService.getAllClassesByTrainer(trainerId, semesterId);
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +24,7 @@ public interface ClassRepository extends JpaRepository<Class,Long> {
     @Override
     void deleteById(Long id);
 
-    @Query("SELECT c FROM Class c WHERE  c.trainer.userId = :trainerId AND c.status LIKE  'ACTIVE'")
-    List<Class> findAllByTrainerId(@Param("trainerId") Long trainerId);
+    @Query("SELECT c FROM Class c WHERE c.trainer.userId = :trainerId AND c.semester.semesterId = :semesterId AND c.status LIKE 'ACTIVE'")
+    List<Class> findAllByTrainerId(@Param("trainerId") Long trainerId, @Param("semesterId") Long semesterId);
+
 }
