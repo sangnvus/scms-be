@@ -9,15 +9,5 @@ import java.util.Optional;
 
 @Repository
 public interface ClassRepository extends JpaRepository<Class,Long> {
-    @Override
-    List<Class> findAll();
 
-    @Override
-    <S extends Class> S save(S entity);
-
-    @Override
-    Optional<Class> findById(Long id);
-
-    @Override
-    void deleteById(Long id);
 }
