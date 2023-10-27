@@ -19,4 +19,5 @@ public class MilestoneDTO {
     private LocalDateTime fromDate;
     private LocalDateTime toDate;
     private String status;
+
 }
