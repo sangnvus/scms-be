@@ -12,8 +12,6 @@ import java.util.Optional;
 
 @Repository
 public interface ClassRepository extends JpaRepository<Class,Long> {
-    @Override
-    List<Class> findAll();
 
     @Override
     <S extends Class> S save(S entity);
@@ -28,4 +26,5 @@ public interface ClassRepository extends JpaRepository<Class,Long> {
     List<Class> findAllByTrainerId(@Param("trainerId") Long trainerId);
 
     List<Class> findBySemester_SemesterIdAndStatus(Long semester_semesterId, String status);
+
 }

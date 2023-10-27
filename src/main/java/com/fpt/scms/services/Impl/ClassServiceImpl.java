@@ -40,11 +40,16 @@ public class ClassServiceImpl implements ClassService {
     public ClassResponseDTO createClass(ClassRequestDTO request, Long userId) {
         Class savedClass = new Class();
         savedClass.setClassCode(request.getClassCode());
-        var trainer = userRepository.findById(request.getTrainerId()).orElse(null);
-        if (trainer == null) {
-            throw new RuntimeException("trainer not found");
+        try {
+            var trainer = userRepository.findById(request.getTrainerId()).orElse(null);
+            if (trainer == null) {
+                throw new RuntimeException("trainer not found");
+            }
+            savedClass.setTrainer(trainer);
+        }catch (Exception e){
+            System.out.println(e);
         }
-        savedClass.setTrainer(trainer);
+
         if (request.getReviewer1Id() != null) {
             var reviewer1 = userRepository.findById(request.getReviewer1Id()).orElse(null);
             if (reviewer1 == null) {
