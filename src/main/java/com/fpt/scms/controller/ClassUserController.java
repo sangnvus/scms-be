@@ -12,7 +12,7 @@ import java.util.Collections;
 import java.util.List;
 
 @RestController
-@PreAuthorize("hasRole('ROLE_TEACHER')")
+//@PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/classUser/")
 public class ClassUserController {
     @Autowired
