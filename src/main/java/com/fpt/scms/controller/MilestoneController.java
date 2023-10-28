@@ -1,6 +1,7 @@
 package com.fpt.scms.controller;
 
 import com.fpt.scms.model.dto.MilestoneDTO;
+import com.fpt.scms.model.entity.Milestone;
 import com.fpt.scms.services.MilestoneService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,7 +11,7 @@ import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
-//@PreAuthorize("hasRole('ROLE_TEACHER')")
+@PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/milestone")
 public class MilestoneController {
 
@@ -18,9 +19,8 @@ public class MilestoneController {
     MilestoneService milestoneService;
 
     @RequestMapping(value = "add", method = RequestMethod.POST, produces = "application/json")
-    public MilestoneDTO createMilestone(@RequestBody MilestoneDTO milestoneDTO) {
-        System.out.println(milestoneDTO.toString());
-        return milestoneService.createMilestone(milestoneDTO);
+    public Milestone createMilestone(@RequestBody Milestone milestone) {
+        return milestoneService.createMilestone(milestone);
     }
 
     @RequestMapping(value = "findAllMilestones",method = RequestMethod.GET,produces = "application/json")
@@ -28,7 +28,7 @@ public class MilestoneController {
         return milestoneService.getAllMilestone();
     }
 
-    @RequestMapping(value = "/getMilestonseByClassId/{classId}",method = RequestMethod.GET,produces = "application/json")
+    @RequestMapping(value = "/getMilestoneByClassId/{classId}",method = RequestMethod.GET,produces = "application/json")
     public MilestoneDTO getMilestoneByClassId(@PathVariable long classId){
         return milestoneService.getMilestoneByClassId(classId);
     }

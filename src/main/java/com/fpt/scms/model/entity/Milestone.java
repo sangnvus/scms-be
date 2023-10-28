@@ -3,6 +3,7 @@ package com.fpt.scms.model.entity;
 import lombok.*;
 
 import javax.persistence.*;
+import java.sql.Date;
 import java.time.LocalDateTime;
 
 @Entity
@@ -31,12 +32,13 @@ public class Milestone {
     private Class classId;
 
     @Column(name = "from_date")
-    private LocalDateTime fromDate;
+    private Date fromDate;
 
     @Column(name = "to_date")
-    private LocalDateTime toDate;
+    private Date toDate;
 
     @Column(name = "status", length = 50)
     private String status;
+
 
 }

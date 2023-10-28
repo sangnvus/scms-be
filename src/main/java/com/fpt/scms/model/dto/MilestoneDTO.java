@@ -1,11 +1,13 @@
 package com.fpt.scms.model.dto;
 
+import com.fpt.scms.model.entity.Class;
+import com.fpt.scms.model.entity.Iteration;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.sql.Date;
 
 @Getter
 @Setter
@@ -16,8 +18,8 @@ public class MilestoneDTO {
     private String milestoneName;
     private Long iterationId;
     private Long classId;
-    private LocalDateTime fromDate;
-    private LocalDateTime toDate;
+    private Date fromDate;
+    private Date toDate;
     private String status;
 
 }
