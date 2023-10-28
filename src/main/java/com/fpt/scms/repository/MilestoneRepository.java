@@ -9,6 +9,6 @@ import java.sql.Date;
 
 public interface MilestoneRepository extends JpaRepository<Milestone, Long> {
 
-    @Query("select m from Milestone m where m.classId.classId=:classId and m.fromDate<=CURRENT_DATE()and m.toDate>=CURRENT_DATE()")
+    @Query(nativeQuery = true,value = "select * from milestone where class_id=1 and (from_date<=CURDATE()and to_date>=CURDATE())")
     Milestone getMilestoneByClassId(@Param("classId") long classId);
 }

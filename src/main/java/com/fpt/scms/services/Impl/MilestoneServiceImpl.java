@@ -8,7 +8,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -29,11 +28,8 @@ public class MilestoneServiceImpl implements MilestoneService {
     }
 
     @Override
-    public MilestoneDTO createMilestone(MilestoneDTO milestoneDTO) {
-        Milestone milestone = modelMapper.map(milestoneDTO, Milestone.class);
-        Milestone savedMilestone = milestoneRepository.save(milestone);
-
-        return modelMapper.map(savedMilestone, MilestoneDTO.class);
+    public Milestone createMilestone(Milestone milestone) {
+        return milestoneRepository.save(milestone);
     }
 
     @Override
@@ -56,6 +52,6 @@ public class MilestoneServiceImpl implements MilestoneService {
     @Override
     public MilestoneDTO getMilestoneByClassId(long classId) {
         Milestone milestone=milestoneRepository.getMilestoneByClassId(classId);
-        return modelMapper.map(milestone,MilestoneDTO.class);
+       return new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus());
     }
 }
