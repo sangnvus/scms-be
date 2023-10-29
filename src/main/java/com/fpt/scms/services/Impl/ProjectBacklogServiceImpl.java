@@ -1,8 +1,8 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.Enum.Complexity;
+import com.fpt.scms.model.dto.ProjectBacklog4UpdateDTO;
 import com.fpt.scms.model.dto.ProjectBacklogDTO;
-import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.model.dto.ProjectWBS_DTO;
 import com.fpt.scms.model.entity.*;
 import com.fpt.scms.repository.*;
@@ -20,10 +20,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.transaction.Transactional;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -40,6 +39,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     private ProjectRepository projectRepository;
     @Autowired
     private TeamRepository teamRepository;
+
     private final ModelMapper modelMapper = new ModelMapper();
 
     private static final Logger log = LoggerFactory.getLogger(ProjectBacklogServiceImpl.class);
@@ -56,8 +56,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     }
 
     public List<String> create(List<ProjectBacklogDTO> projectBacklogDTOs) {
-        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
 
         List<String> feedback = new ArrayList<>();
@@ -66,7 +66,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         for (ProjectBacklogDTO dto : projectBacklogDTOs) {
             ProjectBacklog projectBacklog = modelMapper.map(dto, ProjectBacklog.class);
             if (isDuplicate(dto)) {
-                feedback.add("Duplicate Function: " + "'"+ dto.getFunctionName()+"'"+" of "+dto.getTeam().getTeamName()+"("+dto.getTeam().getClassEntity().getClassCode()+")");
+                feedback.add("Duplicate Function: " + "'"+ dto.getFunctionName());
                 continue;
             }
             projectBacklog.setCreatedBy(currentUser);
@@ -75,7 +75,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
         Iterable<ProjectBacklog> savedBacklogs = backlogRepository.saveAll(projectBacklogs);
         long savedCount = StreamSupport.stream(savedBacklogs.spliterator(), false).count();
-        feedback.add("Import Successfully "+savedCount+" backlog Item for ");
+        feedback.add("Import Successfully "+savedCount+"!");
 
         return feedback;
     }
@@ -156,7 +156,42 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                     backlog.setLoc(loc);
                     backlog.setProject(project);
                     backlog.setTeam(team);
+                    backlogBatch.add(backlog);
+                }
+            }
+            if (teams.isEmpty()){
+                for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
+                    Row row = sheet.getRow(i);
+                    if (row == null) {
+                        continue;
+                    }
+                    Cell functionCell = row.getCell(0);
+                    Cell featureCell = row.getCell(1);
+                    Cell actorCell = row.getCell(2);
+                    Cell complexityCell = row.getCell(3);
+                    Cell locCell = row.getCell(4);
 
+                    String function = functionCell.getStringCellValue();
+                    String featureName = featureCell.getStringCellValue();
+                    String actor = actorCell.getStringCellValue();
+                    String complexity = complexityCell.getStringCellValue();
+                    int loc = (int) locCell.getNumericCellValue();
+
+                    // Check if feature exists, create if not
+                    Feature feature = featureRepository.findFeatureByFeatureName(featureName);
+                    if (feature == null) {
+                        feature = new Feature();
+                        feature.setFeatureName(featureName);
+                        featureRepository.save(feature);
+                    }
+
+                    ProjectBacklogDTO backlog = new ProjectBacklogDTO();
+                    backlog.setFunctionName(function);
+                    backlog.setFeature(feature);
+                    backlog.setActor(actor);
+                    backlog.setComplexity(Complexity.valueOf(complexity.toUpperCase()));
+                    backlog.setLoc(loc);
+                    backlog.setProject(project);
                     backlogBatch.add(backlog);
                 }
             }
@@ -173,4 +208,55 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         return feedback;
 
     }
+    public List<String> updateProjectBacklogs(
+            Long projectId,
+            Long featureId,
+            String functionName,
+            List<ProjectBacklog4UpdateDTO> backlog4UpdateDTOS) {
+
+        List<String> feedback = new ArrayList<>();
+        try {
+            ProjectBacklog4UpdateDTO firstDto = backlog4UpdateDTOS.get(0);
+
+            // The projectId, featureId, and functionName are now passed as arguments.
+log.error(firstDto.toString());
+            List<ProjectBacklog> existingBacklogs = backlogRepository.findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(
+                    projectId, featureId, functionName);
+            List<ProjectBacklog> updatedBacklogs = existingBacklogs.stream()
+                    .peek(existingBacklog -> {
+                        mapDtoToEntity(firstDto, existingBacklog);
+                    })
+                    .collect(Collectors.toList());
+
+            backlogRepository.saveAll(updatedBacklogs);
+            feedback.add("Successfully updated " + updatedBacklogs.size() + " backlogs for project ID " + projectId);
+        } catch (RuntimeException e) {
+            log.error("Error updating backlogs", e);
+            feedback.add(e.toString());
+        }
+        return feedback;
+
+
+}
+    @Transactional
+    @Override
+    public void deleteProjectBacklogs(String functionName, Long featureId, Long projectId) {
+
+        backlogRepository.deleteProjectBacklogsByFunctionNameAndFeature_FeatureIdAndProjectProjectId(functionName, featureId, projectId );
+    }
+
+
+    private void mapDtoToEntity(ProjectBacklog4UpdateDTO dto, ProjectBacklog entity) {
+        Long featureId = dto.getFeatureId();
+        if (featureId == null) {
+            throw new IllegalArgumentException("Feature ID cannot be null");
+        }
+        Feature feature = featureRepository.getReferenceById(featureId);
+        entity.setFunctionName(dto.getFunctionName());
+        entity.setFeature(feature);
+        entity.setActor(dto.getActor());
+        entity.setComplexity(dto.getComplexity());
+        entity.setLoc(dto.getLoc());
+    }
+
 }

@@ -103,12 +103,10 @@ public class ProjectServiceImpl implements ProjectService {
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
         Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(), projectDTO.getTopicName(), currentUser.getUserId());
-
-        Project project = projectRepository.findById(projectDTO.getProjectId()).orElseThrow(() -> new RuntimeException("Project not found"));
-
         if(existingProject.isPresent() && !existingProject.get().getProjectId().equals(projectDTO.getProjectId())) {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
+        Project project = projectRepository.findById(projectDTO.getProjectId()).orElseThrow(() -> new RuntimeException("Project not found"));
 
         project.setTopicCode(projectDTO.getTopicCode());
         project.setTopicName(projectDTO.getTopicName());

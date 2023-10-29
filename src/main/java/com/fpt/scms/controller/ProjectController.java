@@ -43,8 +43,13 @@ public class ProjectController {
     }
     @DeleteMapping("teacher/delete")
     public ResponseEntity<Void> deleteProject(@RequestBody ProjectDTO projectDTO) {
+        try {
+
         projectService.delete(projectDTO.getProjectId());
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().build();
+        }catch (RuntimeException e){
+            return ResponseEntity.badRequest().build();
+        }
     }
     @PostMapping("/teacher/import-project")
     public ResponseEntity<?> importProjects(@RequestParam("file") MultipartFile file) {

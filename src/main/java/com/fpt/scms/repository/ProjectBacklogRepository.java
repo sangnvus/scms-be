@@ -20,11 +20,12 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             "AND (?2 IS NULL OR c.classId = ?2) " +
             "AND (?3 IS NULL OR t.teamId = ?3)")
     Page<ProjectBacklog> findAllByFilters( Long semesterId, Long classId, Long teamId, Pageable pageable);
-    @Query("SELECT DISTINCT new com.fpt.scms.model.dto.ProjectWBS_DTO(pb.feature, pb.functionName, pb.actor, pb.complexity, pb.loc) " +
+    @Query("SELECT DISTINCT new com.fpt.scms.model.dto.ProjectWBS_DTO(  pb.feature.featureId, pb.functionName, pb.actor, pb.complexity, pb.loc) " +
             "FROM ProjectBacklog pb " +
             "WHERE pb.project.projectId = :projectId")
     Page<ProjectWBS_DTO> findAllByProjectID(Long projectId, Pageable pageable);
 
+    void deleteProjectBacklogsByFunctionNameAndFeature_FeatureIdAndProjectProjectId(String functionName, Long featureId, Long projectId);
     List<ProjectBacklog> findByFunctionNameAndFeatureAndActorAndProjectAndTeam(
             String functionName,
             Feature feature,
@@ -32,4 +33,5 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             Project project,
             Team team
     );
+    List<ProjectBacklog> findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(Long projectId, Long featureId, String functionName);
 }

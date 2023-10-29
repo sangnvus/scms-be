@@ -4,16 +4,15 @@ import com.fpt.scms.model.Enum.Complexity;
 import com.fpt.scms.model.Enum.PackageStatus;
 import com.fpt.scms.model.Enum.Priority;
 import com.fpt.scms.model.entity.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
 import java.time.LocalDateTime;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class ProjectBacklogDTO {
     private Long projectBacklogId;
     private User assignee;

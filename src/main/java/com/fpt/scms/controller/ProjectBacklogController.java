@@ -1,5 +1,6 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.dto.ProjectBacklog4UpdateDTO;
 import com.fpt.scms.model.dto.ProjectBacklogDTO;
 import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.model.dto.ProjectWBS_DTO;
@@ -33,9 +34,10 @@ public class ProjectBacklogController {
         Page<ProjectBacklogDTO> projectBacklogDTOS = service.getAll(semesterId, classId, teamId, pageable);
         return ResponseEntity.ok().body(projectBacklogDTOS);
     }
- @GetMapping("/teacher/allByProject")
+
+    @GetMapping("/teacher/allByProject")
     public ResponseEntity<Page<ProjectWBS_DTO>> getAllByProject(
-            @RequestParam Long projectId,Pageable pageable) {
+            @RequestParam Long projectId, Pageable pageable) {
 
         Page<ProjectWBS_DTO> projectWBSDtos = service.getAllByProjectId(projectId, pageable);
         return ResponseEntity.ok().body(projectWBSDtos);
@@ -47,7 +49,26 @@ public class ProjectBacklogController {
             List<String> feedback = service.importFromExcel(file);
             return ResponseEntity.ok().body(feedback);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(" "+e.getMessage());
+            return ResponseEntity.badRequest().body(" " + e.getMessage());
         }
+    }
+    @PutMapping("/update-backlogs")
+    public ResponseEntity<List<String>> updateProjectBacklogs(
+            @RequestParam Long projectId,
+            @RequestParam Long featureId,
+            @RequestParam String functionName,
+            @RequestBody List<ProjectBacklog4UpdateDTO> projectBacklogDTOs) {
+
+        List<String> feedback = service.updateProjectBacklogs(projectId, featureId, functionName, projectBacklogDTOs);
+        return ResponseEntity.ok(feedback);
+    }
+    @DeleteMapping("/delete")
+    public ResponseEntity<Void> deleteProjectBacklogs(
+            @RequestParam String functionName,
+            @RequestParam Long featureId,
+            @RequestParam Long projectId)
+    {
+         service.deleteProjectBacklogs(functionName, featureId, projectId);
+        return ResponseEntity.noContent().build();
     }
 }
