@@ -34,7 +34,7 @@ public class SemesterController {
     public SemesterResponseDTO updateSemester( @RequestBody SemesterResponseDTO semesterDTO) {
         return semesterService.updateSemester( semesterDTO);
     }
-    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "hod/allActive", method = RequestMethod.GET, produces = "application/json")
     public List<SemesterResponseDTO> getAllSemesterActive(){
         return  semesterService.getAllSemesterActive();
