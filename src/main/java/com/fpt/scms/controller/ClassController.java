@@ -34,9 +34,20 @@ public class ClassController {
     public ClassResponseDTO updateClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
         return classService.updateClass(request, userPrincipal.getId());
     }
-    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @GetMapping("teacher/allByTrainer")
-    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId) {
-        return classService.getAllClassesByTrainer(trainerId);
+    public List<ClassResponseDTO> getAllClassesByTrainer(@RequestParam Long trainerId, @RequestParam Long semesterId) {
+        return classService.getAllClassesByTrainer(trainerId, semesterId);
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
+    @GetMapping("teacher/allBySemester")
+    public List<ClassResponseDTO> getAllClassBySemester(@RequestParam(required = false)  Long semesterId) {
+        return classService.getAllClassesBySemester(semesterId, "ACTIVE");
+    }
+//    @PreAuthorize("hasRole('ROLE_REVIEWER')")
+    @GetMapping("reviewer/allByReviewer")
+    public List<ClassResponseDTO> getAllClassesByReviewer(@RequestParam Long reviewerId, @RequestParam Long semesterId) {
+        return classService.getAllClassesByReviewer(reviewerId, semesterId);
+    }
+
 }

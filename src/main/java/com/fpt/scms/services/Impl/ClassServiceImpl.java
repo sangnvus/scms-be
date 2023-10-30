@@ -137,12 +137,21 @@ public class ClassServiceImpl implements ClassService {
         return modelMapper.map(updatedClass, ClassResponseDTO.class);
     }
     @Override
-    public List<ClassResponseDTO> getAllClassesByTrainer(Long id) {
-        return classRepository.findAllByTrainerId( id)
-                .stream()
-                .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
-                .collect(Collectors.toList());
+    public List<ClassResponseDTO> getAllClassesByTrainer(Long id, Long semesterId) {
+        if(semesterId == 0L) {
+            return classRepository.findAllByTrainerId(id)
+                    .stream()
+                    .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
+                    .collect(Collectors.toList());
+        }
+        else {
+            return classRepository.findAllByTrainerAndSemester(id, semesterId)
+                    .stream()
+                    .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
+                    .collect(Collectors.toList());
+        }
     }
+
 
     @Override
     public List<ClassResponseDTO> getAllClassesBySemester(Long semesterId, String status) {
@@ -152,5 +161,20 @@ public class ClassServiceImpl implements ClassService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<ClassResponseDTO> getAllClassesByReviewer(Long id, Long semesterId) {
+        if(semesterId == 0L) {
+            return classRepository.findAllByReviewerId(id)
+                    .stream()
+                    .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
+                    .collect(Collectors.toList());
+        }
+        else {
+            return classRepository.findAllByReviewerAndSemester(id, semesterId)
+                    .stream()
+                    .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
+                    .collect(Collectors.toList());
+        }
+    }
 
 }

@@ -17,12 +17,12 @@ import java.util.List;
 public class ClassUserController {
     @Autowired
     ClassUserService classUserService;
-    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "teacher/all/", method = RequestMethod.GET, produces = "application/json")
     public List<ClassUserDTO> getAllClassUser(@RequestParam Long classId) {
         return  classUserService.getAllClassUser(classId);
     }
-    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "teacher/totalUser/", method = RequestMethod.GET, produces = "application/json")
     public List<Integer> getTotalUserBuClass(@RequestParam Long classId) {
         return Collections.singletonList(classUserService.getCountTotalUser(classId));

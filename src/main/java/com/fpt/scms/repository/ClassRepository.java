@@ -27,4 +27,12 @@ public interface ClassRepository extends JpaRepository<Class,Long> {
 
     List<Class> findBySemester_SemesterIdAndStatus(Long semester_semesterId, String status);
 
+    @Query("SELECT c FROM Class c WHERE  c.trainer.userId = :trainerId AND c.semester.semesterId = :semesterId AND c.status LIKE  'ACTIVE'")
+    List<Class> findAllByTrainerAndSemester(@Param("trainerId") Long trainerId, @Param("semesterId") Long semesterId);
+
+    @Query("SELECT c FROM Class c WHERE  c.reviewer1.userId = :reviewerId OR c.reviewer2.userId = :reviewerId AND c.status LIKE  'ACTIVE'")
+    List<Class> findAllByReviewerId(@Param("reviewerId") Long reviewerId);
+
+    @Query("SELECT c FROM Class c WHERE  c.reviewer1.userId = :reviewerId OR c.reviewer2.userId = :reviewerId AND c.semester.semesterId = :semesterId AND c.status LIKE  'ACTIVE'")
+    List<Class> findAllByReviewerAndSemester(@Param("reviewerId") Long reviewerId, @Param("semesterId") Long semesterId);
 }
