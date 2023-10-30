@@ -2,6 +2,7 @@ package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.dto.MilestoneDTO;
 import com.fpt.scms.model.entity.Milestone;
+import com.fpt.scms.repository.IterationRepository;
 import com.fpt.scms.repository.MilestoneRepository;
 import com.fpt.scms.services.MilestoneService;
 import org.modelmapper.ModelMapper;
@@ -17,6 +18,9 @@ import java.util.stream.Collectors;
 public class MilestoneServiceImpl implements MilestoneService {
     @Autowired
     private MilestoneRepository milestoneRepository;
+
+    @Autowired
+    private IterationRepository iterationRepository;
 
     private final ModelMapper modelMapper = new ModelMapper();
 
@@ -50,7 +54,8 @@ public class MilestoneServiceImpl implements MilestoneService {
         List<Milestone> milestones=milestoneRepository.getAllMilestonesByClassId(classId);
         List<MilestoneDTO> milestoneDTOS=new ArrayList<>();
         for(Milestone milestone: milestones){
-            milestoneDTOS.add(new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus()));
+            String iterationName=iterationRepository.getIterationNameById(milestone.getIterationId().getIterationId());
+            milestoneDTOS.add(new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus(),iterationName));
         }
         return milestoneDTOS;
     }
@@ -58,8 +63,12 @@ public class MilestoneServiceImpl implements MilestoneService {
     @Override
     public MilestoneDTO getMilestoneByClassId(long classId) {
         Milestone milestone=milestoneRepository.getMilestoneByClassId(classId);
-        if(milestone!=null) {
-            return new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus());
+        if(milestone==null){
+            milestone=milestoneRepository.getMilestoneNearest(classId);
+        }
+        if(milestone !=null) {
+            String iterationName = iterationRepository.getIterationNameById(milestone.getIterationId().getIterationId());
+            return new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(), milestone.getClassId().getClassId(), milestone.getFromDate(), milestone.getToDate(), milestone.getStatus(), iterationName);
         }
         return null;
     }

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -13,4 +14,7 @@ public interface IterationRepository extends JpaRepository<Iteration, Long> {
     Page<Iteration> searchByName(String keyword, Pageable pageable);
     @Query("SELECT i FROM Iteration i WHERE i.status LIKE 'ACTIVE'")
     List<Iteration> findActiveIterations();
+
+    @Query(nativeQuery = true,value = "select iteration_name from iteration i where iteration_id=:iterationId")
+    String getIterationNameById(@Param("iterationId") long iterationId);
 }
