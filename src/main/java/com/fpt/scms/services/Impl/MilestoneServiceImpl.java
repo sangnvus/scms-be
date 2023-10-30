@@ -8,6 +8,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -45,13 +46,21 @@ public class MilestoneServiceImpl implements MilestoneService {
     }
 
     @Override
-    public List<MilestoneDTO> getAllActiveMilestone() {
-        return null;
+    public List<MilestoneDTO> getAllActiveMilestone(long classId) {
+        List<Milestone> milestones=milestoneRepository.getAllMilestonesByClassId(classId);
+        List<MilestoneDTO> milestoneDTOS=new ArrayList<>();
+        for(Milestone milestone: milestones){
+            milestoneDTOS.add(new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus()));
+        }
+        return milestoneDTOS;
     }
 
     @Override
     public MilestoneDTO getMilestoneByClassId(long classId) {
         Milestone milestone=milestoneRepository.getMilestoneByClassId(classId);
-       return new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus());
+        if(milestone!=null) {
+            return new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(),milestone.getClassId().getClassId(),milestone.getFromDate(),milestone.getToDate(), milestone.getStatus());
+        }
+        return null;
     }
 }
