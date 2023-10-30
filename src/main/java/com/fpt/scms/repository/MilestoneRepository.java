@@ -6,9 +6,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.sql.Date;
+import java.util.List;
 
 public interface MilestoneRepository extends JpaRepository<Milestone, Long> {
 
-    @Query(nativeQuery = true,value = "select * from milestone where class_id=1 and (from_date<=CURDATE()and to_date>=CURDATE())")
+    @Query(nativeQuery = true,value = "select * from milestone where class_id=:classId and (from_date<=CURDATE()and to_date>=CURDATE())")
     Milestone getMilestoneByClassId(@Param("classId") long classId);
+
+    @Query(value = "select m from Milestone m where m.classId.classId=:classId order by m.toDate desc ")
+    List<Milestone> getAllMilestonesByClassId(@Param("classId") long classId);
 }

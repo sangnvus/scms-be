@@ -10,6 +10,6 @@ public interface MilestoneService {
     List<MilestoneDTO> getAllMilestone();
     Milestone createMilestone(Milestone milestone);
     MilestoneDTO updateMilestone(MilestoneDTO milestoneDTO);
-    List<MilestoneDTO> getAllActiveMilestone();
+    List<MilestoneDTO> getAllActiveMilestone(long classId);
     MilestoneDTO getMilestoneByClassId(long classId);
 }

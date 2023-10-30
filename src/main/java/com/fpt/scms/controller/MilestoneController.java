@@ -23,9 +23,9 @@ public class MilestoneController {
         return milestoneService.createMilestone(milestone);
     }
 
-    @RequestMapping(value = "findAllMilestones",method = RequestMethod.GET,produces = "application/json")
-    public List<MilestoneDTO> findAllMilestones(){
-        return milestoneService.getAllMilestone();
+    @RequestMapping(value = "/findAllMilestonesByClassId/{classId}",method = RequestMethod.GET,produces = "application/json")
+    public List<MilestoneDTO> findAllMilestones(@PathVariable long classId){
+        return milestoneService.getAllActiveMilestone(classId);
     }
 
     @RequestMapping(value = "/getMilestoneByClassId/{classId}",method = RequestMethod.GET,produces = "application/json")
