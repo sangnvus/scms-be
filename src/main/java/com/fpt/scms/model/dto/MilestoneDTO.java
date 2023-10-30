@@ -21,5 +21,6 @@ public class MilestoneDTO {
     private Date fromDate;
     private Date toDate;
     private String status;
+    private String nameIteration;
 
 }
