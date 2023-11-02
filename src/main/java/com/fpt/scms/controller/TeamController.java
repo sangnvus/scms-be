@@ -34,6 +34,7 @@ public class TeamController {
     public List<ProjectDTO> getAllProject() {
         return projectService.getAllProject();
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @GetMapping("teacher/allByClass")
     public List<TeamDTO> getAllClassBySemester(@RequestParam(required = false)  Long classId) {
         return teamService.getTeamByClass(classId);

@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
-//@PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
 @RequestMapping("/api/class")
 public class ClassController {
 

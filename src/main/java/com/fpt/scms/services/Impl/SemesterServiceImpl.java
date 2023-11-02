@@ -1,9 +1,12 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.execption.ResourceNotFoundException;
+import com.fpt.scms.model.Enum.Setting;
 import com.fpt.scms.model.dto.SemesterResponseDTO;
+import com.fpt.scms.model.dto.SettingDTO;
 import com.fpt.scms.model.entity.Semester;
 import com.fpt.scms.repository.SemesterRepository;
+import com.fpt.scms.repository.SettingRepository;
 import com.fpt.scms.services.SemesterService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import com.fpt.scms.services.SettingService;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -20,7 +24,8 @@ public class SemesterServiceImpl implements SemesterService {
 
     @Autowired
     private SemesterRepository semesterRepository;
-
+    @Autowired
+   private SettingService settingService;
     private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -34,6 +39,22 @@ public class SemesterServiceImpl implements SemesterService {
     public SemesterResponseDTO createSemester(SemesterResponseDTO semesterDTO) {
         Semester semester = modelMapper.map(semesterDTO, Semester.class);
         Semester savedSemester = semesterRepository.save(semester);
+
+        Long semesterId = savedSemester.getSemesterId();
+
+        SettingDTO settingIterForClassBlock10 = new SettingDTO();
+        settingIterForClassBlock10.setTypeId(semesterId);
+        settingIterForClassBlock10.setSettingTitle(Setting.ITERATION_BLOCK10);
+        // make default iteration of block 10 class is 4
+        settingIterForClassBlock10.setSettingValue("4");
+        settingService.createClassSetting(settingIterForClassBlock10, semester.getSemesterId());
+
+        SettingDTO settingIterForClassBlock5 = new SettingDTO();
+        settingIterForClassBlock5.setTypeId(semesterId);
+        settingIterForClassBlock5.setSettingTitle(Setting.ITERATION_BLOCK5);
+        // make default iteration of block 5 class is 3
+        settingIterForClassBlock5.setSettingValue("3");
+        settingService.createClassSetting(settingIterForClassBlock5, semester.getSemesterId());
         return modelMapper.map(savedSemester, SemesterResponseDTO.class);
     }
 
