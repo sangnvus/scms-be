@@ -4,6 +4,7 @@ import com.fpt.scms.model.dto.IterationResponseDTO;
 import com.fpt.scms.services.IterationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,6 +38,9 @@ public class IterationController {
     public List<IterationResponseDTO> getAllActiveIterations() {
         return iterationService.getAllIterationActive();
     }
-
-
+    @RequestMapping(value = "active/first/{count}", method = RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<List<IterationResponseDTO>> getFirstNActiveIterations(@PathVariable int count) {
+        List<IterationResponseDTO> iterations = iterationService.getFirstNActiveIterations(count);
+        return ResponseEntity.ok(iterations);
+    }
 }

@@ -20,6 +20,17 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             "AND (?2 IS NULL OR c.classId = ?2) " +
             "AND (?3 IS NULL OR t.teamId = ?3)")
     Page<ProjectBacklog> findAllByFilters( Long semesterId, Long classId, Long teamId, Pageable pageable);
+    @Query("SELECT pb FROM ProjectBacklog pb " +
+            "JOIN pb.team t " +
+            "JOIN t.classEntity c " +
+            "JOIN c.semester s " +
+            "JOIN t.classUsers cu " +
+            "WHERE (?1 IS NULL OR s.semesterId = ?1) " +
+            "AND (?2 IS NULL OR c.classId = ?2) " +
+            "AND (?3 IS NULL OR t.teamId = ?3) " +
+            "AND (?4 IS NULL OR cu.userId.userId = ?4) " + // Use the userId to filter for the student
+            "AND cu.status = 'ACTIVE'") // Optional: Ensure that the class_user link is active
+    Page<ProjectBacklog> findAllByFiltersForStudent(Long semesterId, Long classId, Long teamId, Long userId, Pageable pageable);
     @Query("SELECT DISTINCT new com.fpt.scms.model.dto.ProjectWBS_DTO(  pb.feature.featureId, pb.functionName, pb.actor, pb.complexity, pb.loc) " +
             "FROM ProjectBacklog pb " +
             "WHERE pb.project.projectId = :projectId")
@@ -34,4 +45,8 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             Team team
     );
     List<ProjectBacklog> findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(Long projectId, Long featureId, String functionName);
+
+    @Query("SELECT cu.userId FROM ClassUser cu " +
+            "WHERE cu.teamId.teamId = ?1 ")
+    List<User> findAllActiveUsersByTeamId(Long teamId);
 }

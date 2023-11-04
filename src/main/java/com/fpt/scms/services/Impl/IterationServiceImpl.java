@@ -52,4 +52,13 @@ public class IterationServiceImpl implements IterationService {
                 .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<IterationResponseDTO> getFirstNActiveIterations(int count) {
+        List<Iteration> activeIterations = iterationRepository.findActiveIterations();
+        return activeIterations.stream()
+                .limit(count) // Limit the number of iterations to count
+                .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
+                .collect(Collectors.toList());
+    }
 }

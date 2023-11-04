@@ -1,6 +1,7 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.Enum.Complexity;
+import com.fpt.scms.model.Enum.PackageStatus;
 import com.fpt.scms.model.dto.ProjectBacklog4UpdateDTO;
 import com.fpt.scms.model.dto.ProjectBacklogDTO;
 import com.fpt.scms.model.dto.ProjectWBS_DTO;
@@ -20,7 +21,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.persistence.EntityNotFoundException;
 import javax.transaction.Transactional;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,6 +52,15 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         return backlogRepository.findAllByFilters(semesterId, classId, teamId, pageable)
                 .map(entity -> modelMapper.map(entity, ProjectBacklogDTO.class));
     }
+    @Override
+    public Page<ProjectBacklogDTO> getAllForStudent(Long semesterId, Long classId, Long teamId, Pageable pageable) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        return backlogRepository.findAllByFiltersForStudent(semesterId, classId, teamId,currentUser.getUserId(), pageable)
+                .map(entity -> modelMapper.map(entity, ProjectBacklogDTO.class));
+    }
+
     @Override
     public Page<ProjectWBS_DTO> getAllByProjectId(Long projectId , Pageable pageable) {
         return backlogRepository.findAllByProjectID(projectId, pageable)
@@ -219,7 +231,6 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             ProjectBacklog4UpdateDTO firstDto = backlog4UpdateDTOS.get(0);
 
             // The projectId, featureId, and functionName are now passed as arguments.
-log.error(firstDto.toString());
             List<ProjectBacklog> existingBacklogs = backlogRepository.findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(
                     projectId, featureId, functionName);
             List<ProjectBacklog> updatedBacklogs = existingBacklogs.stream()
@@ -235,8 +246,6 @@ log.error(firstDto.toString());
             feedback.add(e.toString());
         }
         return feedback;
-
-
 }
     @Transactional
     @Override
@@ -258,5 +267,28 @@ log.error(firstDto.toString());
         entity.setComplexity(dto.getComplexity());
         entity.setLoc(dto.getLoc());
     }
+    @Override
+    public List<User> getAllUsersByTeamId(Long teamId) {
+        return backlogRepository.findAllActiveUsersByTeamId(teamId);
+    }
 
+    public String updateProjectBacklog(ProjectBacklogDTO dto) {
+        ProjectBacklog backlog = modelMapper.map(dto, ProjectBacklog.class);
+
+        backlogRepository.save(backlog);
+        return "Backlog updated successfully";
+    }
+    public   String updatePkgStatus(Long projectBacklogId, PackageStatus srsStatus, PackageStatus sdsStatus, PackageStatus codingStatus, PackageStatus testingStatus){
+        ProjectBacklog backlog = backlogRepository.findById(projectBacklogId)
+                .orElseThrow(() -> new EntityNotFoundException("ProjectBacklog not found with id: " + projectBacklogId));
+
+        backlog.setSrsStatus(srsStatus);
+        backlog.setSdsStatus(sdsStatus);
+        backlog.setCodingStatus(codingStatus);
+        backlog.setTestingStatus(testingStatus);
+        backlog.setUpdatedAt(LocalDateTime.now());
+
+        backlogRepository.save(backlog);
+        return "Package status updated successfully";
+    }
 }

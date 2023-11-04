@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.Enum.IsBlock5;
 import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.entity.Class;
@@ -82,7 +83,7 @@ public class ClassServiceImpl implements ClassService {
         savedClass.setStatus("ACTIVE");
         savedClass.setCreatedBy(currentUser);
         savedClass.setUpdatedBy(currentUser);
-        savedClass.setIsBlock5(true);
+        savedClass.setIsBlock5(IsBlock5.NO);
         classRepository.save(savedClass);
         return modelMapper.map(savedClass, ClassResponseDTO.class);
     }
@@ -131,7 +132,7 @@ public class ClassServiceImpl implements ClassService {
             savedClass.setStatus(request.getStatus());
 
         savedClass.setUpdatedBy(currentUser);
-        savedClass.setIsBlock5(true);
+        savedClass.setIsBlock5(IsBlock5.NO);
         classRepository.save(savedClass);
         Class updatedClass = classRepository.save(savedClass);
         return modelMapper.map(updatedClass, ClassResponseDTO.class);

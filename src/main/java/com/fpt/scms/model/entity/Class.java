@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+import com.fpt.scms.model.Enum.IsBlock5;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -41,9 +42,9 @@ public class Class {
     @ManyToOne
     @JoinColumn(name = "semester_id", nullable = false)
     private Semester semester;
-
-    @Column(name = "is_block5", nullable = false)
-    private Boolean isBlock5;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "is_block5", columnDefinition = "VARCHAR(50) default 'NO'")
+    private IsBlock5 isBlock5;
 
     @Column(name = "status", nullable = false, columnDefinition = "VARCHAR(50) default 'ACTIVE'")
     private String status;

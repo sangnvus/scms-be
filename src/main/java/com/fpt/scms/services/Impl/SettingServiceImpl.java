@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityNotFoundException;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SettingServiceImpl implements SettingService{
@@ -63,4 +65,14 @@ public class SettingServiceImpl implements SettingService{
         }
         settingRepository.save(setting);
     }
+
+    @Override
+    public List<SettingDTO> findIterationSettingsBySemesterId(Long semesterId) {
+        List<Setting> settings = settingRepository.findByTypeId(semesterId);
+        // Convert the Setting entities to SettingDTOs
+        return settings.stream()
+                .map(setting -> modelMapper.map(setting, SettingDTO.class))
+                .collect(Collectors.toList());
+    }
+
 }

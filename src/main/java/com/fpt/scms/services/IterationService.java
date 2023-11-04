@@ -13,4 +13,5 @@ public interface IterationService {
 
     IterationResponseDTO updateIteration(IterationResponseDTO iterationDTO);
     List<IterationResponseDTO> getAllIterationActive();
+    List<IterationResponseDTO> getFirstNActiveIterations(int count);
 }

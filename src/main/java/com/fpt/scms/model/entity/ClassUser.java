@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,6 +27,7 @@ public class ClassUser {
 
     @ManyToOne
     @JoinColumn(name = "team_id", referencedColumnName = "team_id")
+    @JsonBackReference
     private Team teamId;
 
     @ManyToOne
