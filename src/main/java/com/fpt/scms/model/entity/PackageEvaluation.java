@@ -1,0 +1,75 @@
+package com.fpt.scms.model.entity;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import javax.persistence.*;
+
+@Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Table(name = "package_evaluation")
+public class PackageEvaluation {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "package_evaluation_id")
+    private Long packageEvaluationId;
+
+    @ManyToOne
+    @JoinColumn(name = "class_user_id", referencedColumnName = "class_user_id")
+    private ClassUser classUserId;
+
+    @Column(name = "Tracking_grade")
+    private Long trackingGrade;
+
+    @Column(name = "SRS_grade")
+    private Double srsGrade;
+
+    @Column(name = "SDS_grade")
+    private Double sdsGrade;
+
+    @Column(name = "Issue_grade")
+    private Double issueGrade;
+
+    @Column(name = "Team_grade")
+    private Double teamGrade;
+
+    @Column(name = "LOC")
+    private Double loc;
+
+    @Column(name = "Loc_grade")
+    private Double locGrade;
+
+    @Column(name = "Final_tracking_grade")
+    private Long finalTrackingGrade;
+
+    @Column(name = "Final_SRS_grade")
+    private Double finalSrsGrade;
+
+    @Column(name = "Final_SDS_grade")
+    private Double finalSdsGrade;
+
+    @Column(name = "Final_issue_grade")
+    private Double finalIssueGrade;
+
+    @Column(name = "Final_team_grade")
+    private Double finalTeamGrade;
+
+    @Column(name = "Final_LOC")
+    private Double finalLoc;
+
+    @Column(name = "Final_Loc_grade")
+    private Double finalLocGrade;
+
+    @Column(name = "presentation1")
+    private Double presentation1;
+
+    @Column(name = "presentation2")
+    private Double presentation2;
+
+}

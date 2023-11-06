@@ -12,4 +12,5 @@ public interface SettingService {
     void updateClassSetting(SettingDTO block5SettingDTO, SettingDTO block10SettingDTO, Long semesterId);
     void updateSetting(SettingDTO settingDTO, Long typeId, com.fpt.scms.model.Enum.Setting settingTitle);
     List<SettingDTO> findIterationSettingsBySemesterId(Long semesterId);
+    int getNumberIteration(Long semesterId, com.fpt.scms.model.Enum.Setting classType);
 }

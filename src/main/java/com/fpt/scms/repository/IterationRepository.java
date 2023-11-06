@@ -12,9 +12,11 @@ import java.util.List;
 public interface IterationRepository extends JpaRepository<Iteration, Long> {
     @Query("SELECT i FROM Iteration i WHERE i.iterationName LIKE %?1% ")
     Page<Iteration> searchByName(String keyword, Pageable pageable);
-    @Query("SELECT i FROM Iteration i WHERE i.status LIKE 'ACTIVE'")
+    @Query("SELECT DISTINCT i FROM Iteration i WHERE i.status = 'ACTIVE' ORDER BY i.iterationId ASC")
     List<Iteration> findActiveIterations();
 
     @Query(nativeQuery = true,value = "select iteration_name from iteration i where iteration_id=:iterationId")
     String getIterationNameById(@Param("iterationId") long iterationId);
+    @Query("SELECT i FROM  Iteration i WHERE i.iterationId = :iterationId")
+    Iteration findBy(Long iterationId);
 }

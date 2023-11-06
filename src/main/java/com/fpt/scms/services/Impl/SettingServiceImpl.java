@@ -74,5 +74,8 @@ public class SettingServiceImpl implements SettingService{
                 .map(setting -> modelMapper.map(setting, SettingDTO.class))
                 .collect(Collectors.toList());
     }
-
+    @Override
+    public int getNumberIteration(Long semesterId, com.fpt.scms.model.Enum.Setting classType) {
+        return settingRepository.findBySettingType(semesterId, classType);
+    }
 }

@@ -5,6 +5,7 @@ import com.fpt.scms.model.dto.IterationResponseDTO;
 import com.fpt.scms.model.entity.Iteration;
 import com.fpt.scms.repository.IterationRepository;
 import com.fpt.scms.services.IterationService;
+import com.fpt.scms.services.SettingService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,7 +21,8 @@ public class IterationServiceImpl implements IterationService {
 
     @Autowired
     private IterationRepository iterationRepository;
-
+    @Autowired
+    private SettingService settingService;
     private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -55,10 +57,17 @@ public class IterationServiceImpl implements IterationService {
 
     @Override
     public List<IterationResponseDTO> getFirstNActiveIterations(int count) {
-        List<Iteration> activeIterations = iterationRepository.findActiveIterations();
+        return null;
+    }
+
+    @Override
+    public List<IterationResponseDTO> getAllIterationActive(Long semesterId, com.fpt.scms.model.Enum.Setting classType) {
+        int number = settingService.getNumberIteration(semesterId, classType);
+        List<Iteration> allActiveIterations = iterationRepository.findActiveIterations();
+        List<Iteration> activeIterations = allActiveIterations.subList(0, Math.min(number, allActiveIterations.size()));
         return activeIterations.stream()
-                .limit(count) // Limit the number of iterations to count
                 .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
                 .collect(Collectors.toList());
     }
+
 }
