@@ -14,4 +14,5 @@ public interface IterationService {
     IterationResponseDTO updateIteration(IterationResponseDTO iterationDTO);
     List<IterationResponseDTO> getAllIterationActive();
     List<IterationResponseDTO> getFirstNActiveIterations(int count);
+    List<IterationResponseDTO> getAllIterationActive(Long semesterId, com.fpt.scms.model.Enum.Setting classType);
 }

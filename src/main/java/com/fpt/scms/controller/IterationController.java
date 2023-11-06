@@ -34,13 +34,14 @@ public class IterationController {
     public IterationResponseDTO updateIteration(@RequestBody IterationResponseDTO iterationDTO) {
         return iterationService.updateIteration(iterationDTO);
     }
-    @RequestMapping(value = "active", method = RequestMethod.GET, produces = "application/json")
-    public List<IterationResponseDTO> getAllActiveIterations() {
-        return iterationService.getAllIterationActive();
-    }
+
     @RequestMapping(value = "active/first/{count}", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<List<IterationResponseDTO>> getFirstNActiveIterations(@PathVariable int count) {
         List<IterationResponseDTO> iterations = iterationService.getFirstNActiveIterations(count);
         return ResponseEntity.ok(iterations);
+    }
+    @RequestMapping(value = "active", method = RequestMethod.GET, produces = "application/json")
+    public List<IterationResponseDTO> getAllActiveIterations(@RequestParam Long semesterId, @RequestParam com.fpt.scms.model.Enum.Setting classType) {
+        return iterationService.getAllIterationActive( semesterId,classType);
     }
 }

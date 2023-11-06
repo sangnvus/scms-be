@@ -1,7 +1,10 @@
 package com.fpt.scms.controller;
 
 import com.fpt.scms.model.dto.ClassSettingDTO;
+import com.fpt.scms.model.dto.EvaluationCriteriaDTO;
 import com.fpt.scms.model.dto.SettingDTO;
+import com.fpt.scms.services.EvaluationCriteriaService;
+import com.fpt.scms.services.PackageEvaluationService;
 import com.fpt.scms.services.SettingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,6 +21,10 @@ import java.util.List;
 public class SettingController {
     @Autowired
     private SettingService settingService;
+    @Autowired
+    private PackageEvaluationService packageEvaluationService;
+    @Autowired
+    private EvaluationCriteriaService evaluationCriteriaService;
     @RequestMapping(value = "class-block5-setting/{semesterId}", method = RequestMethod.GET, produces = "application/json")
     public SettingDTO ClassBlock5Setting( @PathVariable Long semesterId) {
         return settingService.findSettingForClassBlock5(semesterId );
@@ -41,5 +48,59 @@ public class SettingController {
     public ResponseEntity<List<SettingDTO>> getIterationSettingsBySemesterId(@PathVariable(required = false) Long semesterId) {
         List<SettingDTO> iterationSettings = settingService.findIterationSettingsBySemesterId(semesterId);
         return ResponseEntity.ok(iterationSettings);
+    }
+    @RequestMapping(value = "/iteration", method = RequestMethod.GET, produces = "application/json")
+    public List<EvaluationCriteriaDTO> getAllEvaluationCriteria(
+            @RequestParam Long semesterId,
+            @RequestParam String classType)
+    {
+        return  evaluationCriteriaService.getAllEvaluationCriteria(semesterId, classType);
+    }
+
+    @RequestMapping(value = "/iterationEachIter", method = RequestMethod.GET, produces = "application/json")
+    public EvaluationCriteriaDTO getAllEvaluationCriteriaEachIter(
+            @RequestParam Long semesterId,
+            @RequestParam String classType,
+            @RequestParam Long iterationId)
+    {
+        return  evaluationCriteriaService.getAllEvaluationCriteriaEachIter(semesterId, classType, iterationId);
+    }
+    @RequestMapping(value = "/iteration/update", method = RequestMethod.POST, produces = "application/json")
+    public ResponseEntity<?> updateEvaluationCriteria(@RequestBody List<EvaluationCriteriaDTO> evaluationCriteriaDTOS) {
+        try {
+            evaluationCriteriaService.updateIterationWeights(evaluationCriteriaDTOS);
+            return ResponseEntity.ok("Evaluation criteria updated successfully");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
+        }
+    }
+    @RequestMapping(value = "/iterationFinal", method = RequestMethod.GET, produces = "application/json")
+    public List<EvaluationCriteriaDTO> getAllEvaluationCriteriaFinal(
+            @RequestParam Long semesterId)
+    {
+        return  evaluationCriteriaService.getAllEvaluationCriteriaFinal(semesterId);
+    }
+
+
+    @RequestMapping(value = "/criteria/updateOngoing", method = RequestMethod.POST, produces = "application/json")
+    public ResponseEntity<?> updateEvaluationCriteriaOngoing(@RequestBody EvaluationCriteriaDTO evaluationCriteriaDTO) {
+        try {
+            evaluationCriteriaService.updateIterationCriteriaOngoing(evaluationCriteriaDTO);
+            return ResponseEntity.ok("Evaluation criteria updated successfully");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
+        }
+    }
+    @RequestMapping(value = "/criteria/updateFinal", method = RequestMethod.POST, produces = "application/json")
+    public ResponseEntity<?> updateEvaluationCriteriaFinal(@RequestBody List<EvaluationCriteriaDTO> evaluationCriteriaDTOS) {
+        try {
+            evaluationCriteriaService.updateEvaluationCriteriaFinal(evaluationCriteriaDTOS);
+            return ResponseEntity.ok("Evaluation criteria updated successfully");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
+        }
     }
 }
