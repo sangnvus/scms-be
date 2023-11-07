@@ -9,7 +9,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@CrossOrigin("http://localhost:3000")
 @PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/features")
 public class FeatureController {

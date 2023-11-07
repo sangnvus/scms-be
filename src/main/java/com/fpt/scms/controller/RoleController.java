@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
 @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
 @RequestMapping("/api/role")
 public class RoleController {

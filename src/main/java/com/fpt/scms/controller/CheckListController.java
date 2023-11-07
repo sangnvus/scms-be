@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "httpl//localhost:3000")
 @PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/checklist")
 public class CheckListController {

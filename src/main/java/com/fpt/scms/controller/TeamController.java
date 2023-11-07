@@ -1,8 +1,10 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.dto.CheckListResponseDTO;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.model.dto.TeamDTO;
+import com.fpt.scms.services.CheckListService;
 import com.fpt.scms.services.ProjectService;
 import com.fpt.scms.services.TeamService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
 @PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/team")
 public class TeamController {
@@ -21,6 +22,8 @@ public class TeamController {
     private TeamService teamService;
     @Autowired
     private ProjectService projectService;
+    @Autowired
+    private CheckListService checkListService;
     @GetMapping("student")
     public TeamDTO getTeamByStudent(@RequestParam Long studentId){
     return teamService.getTeamByStudentId(studentId);
@@ -33,6 +36,10 @@ public class TeamController {
     @RequestMapping(value = "/getAllProject", method = RequestMethod.GET, produces = "application/json")
     public List<ProjectDTO> getAllProject() {
         return projectService.getAllProject();
+    }
+    @RequestMapping(value = "/getAllChecklist", method = RequestMethod.GET, produces = "application/json")
+    public List<CheckListResponseDTO> getAllChecklist() {
+        return checkListService.getAllCheckLists();
     }
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @GetMapping("teacher/allByClass")
