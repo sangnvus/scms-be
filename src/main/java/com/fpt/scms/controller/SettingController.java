@@ -16,7 +16,6 @@ import java.util.List;
 
 @RestController
 @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
-@CrossOrigin(origins = "http://localhost:3000")
 @RequestMapping("/api/setting")
 public class SettingController {
     @Autowired

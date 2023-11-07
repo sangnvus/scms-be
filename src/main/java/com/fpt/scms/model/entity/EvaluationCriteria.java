@@ -49,7 +49,7 @@ public class EvaluationCriteria {
     @Column(name = "max_loc")
     private Double maxLoc;
 
-    @Column(name = "project_implimentation")
+    @Column(name = "project_implementation")
     private Double projectImplementation;
 
     @Column(name = "final_SRS_weight")

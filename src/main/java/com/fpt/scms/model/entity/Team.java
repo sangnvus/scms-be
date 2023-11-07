@@ -34,8 +34,27 @@ public class Team {
     @JoinColumn(name = "project_id", referencedColumnName = "project_id")
     private Project project;
 
+    @ManyToOne
+    @JoinColumn(name = "check_list_id", referencedColumnName = "check_list_id")
+    private CheckList checkList;
+
     @Column(name = "gitlab_url", length = 255)
     private String gitlabUrl;
+
+    @Column(name = "document_url_1")
+    private String documentUrl1;
+
+    @Column(name = "document_url_2")
+    private String documentUrl2;
+
+    @Column(name = "document_url_3")
+    private String documentUrl3;
+
+    @Column(name = "document_url_4")
+    private String documentUrl4;
+
+    @Column(name = "document_url_5")
+    private String documentUrl5;
 
     @Column(name = "status")
     private String status;
@@ -45,6 +64,10 @@ public class Team {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Column(name = "use_technology")
+    private String technology;
+
     @OneToMany(mappedBy = "teamId")
     @JsonManagedReference
     private Set<ClassUser> classUsers;

@@ -1,5 +1,6 @@
 package com.fpt.scms.model.dto;
 
+import com.fpt.scms.model.entity.CheckList;
 import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.model.entity.Project;
 import lombok.AllArgsConstructor;
@@ -16,8 +17,15 @@ public class TeamDTO {
     private String teamName;
     private Class classEntity;
     private Project project;
+    private CheckList checkList;
     private String gitlabUrl;
+    private String documentUrl1;
+    private String documentUrl2;
+    private String documentUrl3;
+    private String documentUrl4;
+    private String documentUrl5;
     private String status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String technology;
 }
