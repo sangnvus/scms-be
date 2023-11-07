@@ -10,6 +10,7 @@ import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.services.ClassService;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -176,6 +177,14 @@ public class ClassServiceImpl implements ClassService {
                     .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
                     .collect(Collectors.toList());
         }
+    }
+
+
+    @Override
+    public ClassResponseDTO getDetailClass(Long id) {
+        var cl = classRepository.findById(id).orElseThrow(() ->
+                new UsernameNotFoundException("Class not found with id : " + id));
+        return modelMapper.map(cl,ClassResponseDTO.class) ;
     }
 
 }

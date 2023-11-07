@@ -13,4 +13,5 @@ public interface ClassService {
     List<ClassResponseDTO> getAllClassesByTrainer(Long trainerId, Long semesterId);
     List<ClassResponseDTO> getAllClassesBySemester(Long semesterId, String status);
     List<ClassResponseDTO> getAllClassesByReviewer(Long reviewerId, Long semesterId);
+    ClassResponseDTO getDetailClass(Long id);
 }

@@ -42,4 +42,15 @@ public class ClassUserController {
     public List<ClassUserDTO> getClassForStudent(@RequestParam Long studentId) {
         return  classUserService.getClassForStudent(studentId);
     }
+
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
+    @PostMapping("/hod/import-classUser/")
+    public ResponseEntity<?> importClassUserForHOD(@RequestParam("file") MultipartFile file,@RequestParam Long classId) {
+        try {
+            classUserService.importFromExcel(file, classId);
+            return ResponseEntity.ok().body("Import user to class successfully!");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error importing: " + e.getMessage());
+        }
+    }
 }
