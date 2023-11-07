@@ -155,6 +155,16 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
         evaluationCriteriaRepository.saveAll(updatedCriteriaList);
     }
 
+    @Override
+    public EvaluationCriteriaDTO getEvaluationCriteriaCalculate(Long semesterId, String classType, String iterationName) {
+        EvaluationCriteria evaluationCriteria = evaluationCriteriaRepository.findByIterationNameAndSemesterId(semesterId, classType, iterationName);
+        if (evaluationCriteria != null) {
+            return modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class);
+        } else {
+            return null;
+        }
+    }
+
     public List<EvaluationCriteriaDTO>getAllEvaluationCriteriaFinal(Long semesterId){
         List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterIdFinal(semesterId);
         return evaluationCriterias.stream()

@@ -102,4 +102,12 @@ public class SettingController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
         }
     }
+    @RequestMapping(value = "/getEvaluationCriteriaCalculate", method = RequestMethod.GET, produces = "application/json")
+    public EvaluationCriteriaDTO getEvaluationCriteriaCalculate(
+            @RequestParam Long semesterId,
+            @RequestParam String classType,
+            @RequestParam String iterationName)
+    {
+        return  evaluationCriteriaService.getEvaluationCriteriaCalculate(semesterId, classType, iterationName);
+    }
 }
