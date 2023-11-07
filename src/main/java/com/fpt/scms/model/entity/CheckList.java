@@ -20,7 +20,6 @@ public class CheckList {
     private Long id;
     @Column(name = "check_list_name", nullable = false)
     private String name;
-    @Column(name = "description")
-    private String description;
+    
 
 }
