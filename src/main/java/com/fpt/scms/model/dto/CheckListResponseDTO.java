@@ -13,6 +13,6 @@ public class CheckListResponseDTO {
 
     private Long id;
     private String name;
-    private String description;
+    
 
 }
