@@ -48,4 +48,9 @@ public class ClassController {
         return classService.getAllClassesByReviewer(reviewerId, semesterId);
     }
 
+    @GetMapping("/hod/detail/{id}")
+    public ClassResponseDTO detailClass(@PathVariable Long id) {
+        return classService.getDetailClass(id);
+    }
+
 }

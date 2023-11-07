@@ -13,6 +13,8 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +25,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class ClassUserServiceImpl implements ClassUserService {
+    private static final Logger log = LoggerFactory.getLogger(ClassUserServiceImpl.class);
     @Autowired
     private ClassUserRepository classUserRepository;
 
@@ -59,15 +62,19 @@ public class ClassUserServiceImpl implements ClassUserService {
             Sheet sheet = workbook.getSheetAt(0);
             Row firstRow = sheet.getRow(0);
             String formatFile = firstRow.getCell(0).getStringCellValue() +" "+ firstRow.getCell(1).getStringCellValue()+ " "+firstRow.getCell(2).getStringCellValue()+" "+firstRow.getCell(3).getStringCellValue();
+            log.error(formatFile);
             if (!"No Student_roll_number Student_name Team".equals(formatFile)) {
+
                 throw new RuntimeException("Your file uploaded has the wrong format");
             }
+            System.out.println(formatFile);
+
 
             int firstDataRowIndex = 1;
             for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
-                if (row == null) {
-                    continue;
+                if (row.getCell(1).getStringCellValue() == "") {
+                    break;
                 }
                 Cell cellStudent_roll_number = row.getCell(1);
                 Cell cellStudent_Name = row.getCell(2);
@@ -88,9 +95,12 @@ public class ClassUserServiceImpl implements ClassUserService {
     private ClassUserDTO getClassUserDTO(Cell cellStudent_roll_number, Cell cellStudent_Name, Cell cellTeam, Long classId) {
         String rollNumber = cellStudent_roll_number.getStringCellValue();
         String studentName = cellStudent_Name.getStringCellValue();
-        String teamName = cellTeam.getStringCellValue();
+        Double teamName = cellTeam.getNumericCellValue();
 
-        Long teamId = teamService.createTeamForImport(teamName, classId);
+
+
+
+        Long teamId = teamService.createTeamForImport(String.valueOf(teamName), classId);
 
         Long userId = userService.getUserIdByRollNumber(rollNumber);
         ClassUserDTO classUserDTO = new ClassUserDTO();
@@ -99,6 +109,7 @@ public class ClassUserServiceImpl implements ClassUserService {
         classUserDTO.setStudentName(studentName);
         classUserDTO.setTeamId(teamId);
         classUserDTO.setClassId(classId);
+        log.error(rollNumber +" "+ studentName +" " + teamName );
         return classUserDTO;
     }
 
