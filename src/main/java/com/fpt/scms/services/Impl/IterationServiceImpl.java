@@ -1,9 +1,16 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.execption.ResourceNotFoundException;
+import com.fpt.scms.model.Enum.IsBlock5;
+import com.fpt.scms.model.Enum.Setting;
 import com.fpt.scms.model.dto.IterationResponseDTO;
+import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.model.entity.Iteration;
+import com.fpt.scms.model.entity.Semester;
+import com.fpt.scms.repository.ClassRepository;
 import com.fpt.scms.repository.IterationRepository;
+import com.fpt.scms.repository.SemesterRepository;
+import com.fpt.scms.repository.SettingRepository;
 import com.fpt.scms.services.IterationService;
 import com.fpt.scms.services.SettingService;
 import org.modelmapper.ModelMapper;
@@ -11,8 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,6 +34,12 @@ public class IterationServiceImpl implements IterationService {
     private IterationRepository iterationRepository;
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private ClassRepository classRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
     private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -70,4 +87,23 @@ public class IterationServiceImpl implements IterationService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<IterationResponseDTO> getAllIterationBySemesterAndClass(Long semesterId,Long classId) {
+        var clazz=classRepository.findById(classId).orElseThrow(() ->
+                new UsernameNotFoundException("Class not found with id : " + classId));
+        IsBlock5 isBlock5=clazz.getIsBlock5();
+        int number;
+        if(isBlock5.name().equals("YES")) {
+            number = settingService.getNumberIteration(semesterId, Setting.ITERATION_BLOCK5);
+        }else{
+            number=settingService.getNumberIteration(semesterId,Setting.ITERATION_BLOCK10);
+        }
+        TypedQuery<Iteration> query = entityManager.createQuery("SELECT i FROM Iteration i WHERE i.status = 'ACTIVE' ORDER BY i.iterationId ASC", Iteration.class);
+        query.setMaxResults(number);
+        List<Iteration> iterations=query.getResultList();
+        List<Iteration> activeIterations = iterations.subList(0, Math.min(number, iterations.size()));
+        return activeIterations.stream()
+                .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
+                .collect(Collectors.toList());
+    }
 }

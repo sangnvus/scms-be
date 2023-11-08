@@ -43,4 +43,9 @@ public class IterationController {
     public List<IterationResponseDTO> getAllActiveIterations(@RequestParam Long semesterId, @RequestParam com.fpt.scms.model.Enum.Setting classType) {
         return iterationService.getAllIterationActive( semesterId,classType);
     }
+
+    @RequestMapping(value = "getAllIterationBySettingClass/{semesterId}/{classId}", method = RequestMethod.GET, produces = "application/json")
+    public List<IterationResponseDTO> getAllIterationBySemesterAndClass(@PathVariable Long semesterId,@PathVariable Long classId) {
+        return iterationService.getAllIterationBySemesterAndClass( semesterId,classId);
+    }
 }
