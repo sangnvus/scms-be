@@ -18,7 +18,7 @@ public class MilestoneController {
     MilestoneService milestoneService;
 
     @RequestMapping(value = "add", method = RequestMethod.POST, produces = "application/json")
-    public Milestone createMilestone(@RequestBody Milestone milestone) {
+    public MilestoneDTO createMilestone(@RequestBody Milestone milestone) {
         return milestoneService.createMilestone(milestone);
     }
 
