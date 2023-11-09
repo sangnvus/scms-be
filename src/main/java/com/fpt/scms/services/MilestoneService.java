@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface MilestoneService {
     List<MilestoneDTO> getAllMilestone();
-    Milestone createMilestone(Milestone milestone);
+    MilestoneDTO createMilestone(Milestone milestone);
     MilestoneDTO updateMilestone(MilestoneDTO milestoneDTO);
     List<MilestoneDTO> getAllActiveMilestone(long classId);
     MilestoneDTO getMilestoneByClassId(long classId);
