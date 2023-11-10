@@ -25,4 +25,9 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
     public void updateIterationWeights(List<PackageEvaluationDTO> packageEvaluationDTOS) {
 
     }
+
+    @Override
+    public List<PackageEvaluation> getPackageEvaluationByClassUserId(Long classUserId) {
+        return packageEvaluationRepository.getPackageEvaluationByClassUserId(classUserId);
+    }
 }

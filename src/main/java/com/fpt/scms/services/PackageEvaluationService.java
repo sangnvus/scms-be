@@ -8,4 +8,6 @@ import java.util.List;
 public interface PackageEvaluationService {
     List<PackageEvaluation> getAllEvaluationCriteria(Long semesterId);
     void updateIterationWeights(List<PackageEvaluationDTO> packageEvaluationDTOS);
+
+    List<PackageEvaluation> getPackageEvaluationByClassUserId(Long classUserId);
 }
