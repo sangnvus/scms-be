@@ -22,7 +22,10 @@ public class CheckListItemsController {
     public List<CheckListItemsDTO> getAllCheckList(){
         return checkListItemsService.getAllCheckListItems();
     }
-
+    @GetMapping("teacher/getById")
+    public List<CheckListItemsDTO> getCheckListById(@RequestParam(required = false)  Long id){
+        return checkListItemsService.getCheckListItemsByCheckListId(id);
+    }
     @PostMapping("teacher/create")
     public CheckListItemsDTO createCheckList(@RequestBody CheckListItemsDTO responseDTO){
         return checkListItemsService.createCheckListItems(responseDTO);

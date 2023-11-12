@@ -72,18 +72,21 @@ public class ProjectBacklog {
     @Column(name = "complete_percent_loc")
     private Float completePercentLoc;
 
-    @Column(name = "loc_iter")
-    private Integer locIter;
+    @Column(name = "loc_iter1")
+    private Integer locIter1;
+    @Column(name = "loc_iter2")
+    private Integer locIter2;
+    @Column(name = "loc_iter3")
+    private Integer locIter3;
 
-    @Column(name = "loc_grade")
-    private Float locGrade;
+    @Column(name = "loc_iter4")
+    private Integer locIter4;
 
-    @Column(name = "comment_iter")
-    private String commentIter;
+    @Column(name = "loc_iter5")
+    private Integer locIter5;
 
-    @Column(name = "percent_add_iter")
-    private Float percentAddIter;
-
+    @Column(name = "loc_iter6")
+    private Integer locIter6;
     @Column(name = "srs_status")
     @Enumerated(EnumType.STRING)
     private PackageStatus srsStatus;
@@ -99,9 +102,6 @@ public class ProjectBacklog {
     @Column(name = "testing_status")
     @Enumerated(EnumType.STRING)
     private PackageStatus testingStatus;
-
-    @Column(name = "document_grade_iter")
-    private Float documentGradeIter;
 
     @ManyToOne
     @JoinColumn(name = "created_by")

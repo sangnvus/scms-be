@@ -29,4 +29,6 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
             "LEFT JOIN cu.classId c " +
             "WHERE cu.userId.userId = :studentId")
     List<ClassUserDTO> findClassByStudentId(@Param("studentId") Long studentId);
+
+    void deleteAllByClassUserIdIn(List<Long> ids);
 }

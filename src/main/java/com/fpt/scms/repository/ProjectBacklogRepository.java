@@ -1,11 +1,14 @@
 package com.fpt.scms.repository;
 
+import com.fpt.scms.model.Enum.FunctionChecklistStatus;
 import com.fpt.scms.model.dto.ProjectWBS_DTO;
 import com.fpt.scms.model.entity.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 
 import java.util.List;
@@ -44,9 +47,21 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             Project project,
             Team team
     );
+    ProjectBacklog findByFunctionNameAndFeature_FeatureIdAndActorAndTeam_TeamId(
+            String functionName,
+            Long feature,
+            String actor,
+            Long team
+    );
     List<ProjectBacklog> findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(Long projectId, Long featureId, String functionName);
 
     @Query("SELECT cu.userId FROM ClassUser cu " +
             "WHERE cu.teamId.teamId = ?1 ")
     List<User> findAllActiveUsersByTeamId(Long teamId);
+    @Query("UPDATE FunctionChecklist f SET f.status = :status WHERE f.id = :checklistItemId AND f.projectBacklog.projectBacklogId = :projectBacklogId")
+    @Modifying
+    int updateChecklistItemStatus(@Param("checklistItemId") Long checklistItemId,
+                                  @Param("status") FunctionChecklistStatus status,
+                                  @Param("projectBacklogId") Long projectBacklogId);
+
 }

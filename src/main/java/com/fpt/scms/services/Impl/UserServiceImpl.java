@@ -9,18 +9,22 @@ import com.fpt.scms.model.entity.*;
 import com.fpt.scms.repository.RoleRepository;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.services.UserService;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.io.InputStream;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,13 +41,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email)
                 .map(this::mapToDTOForProfile);
     }
-//    @Override
-//    public List<UserResponseDTO> getAllUser() {
-//        return userRepository.findAll().stream()
-//                .map(this::mapToDTO)
-//                .collect(Collectors.toList());
-//    }
-
     @Override
     public UserProfileDTO updateUser(Long userId, UserUpdateDTO userUpdateDTO) {
         User user = userRepository.findById(userId)
@@ -79,10 +76,6 @@ public class UserServiceImpl implements UserService {
     public void updateUserStatus(UserResponseDTO userResponseDTO,  String status) {
         User user = userRepository.findById(userResponseDTO.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
         status = String.valueOf(userResponseDTO.getStatus());
-//        if (!Arrays.stream(Status.values()).anyMatch(e -> e.name().equals(status))) {
-//            throw new IllegalArgumentException("Invalid status value: " + status);
-//        }
-
         user.setStatus( Status.valueOf(status));
         userRepository.save(user);
     }
@@ -128,6 +121,63 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByRollNumber(rollNumber)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "rollNumber", rollNumber));
         return user.getUserId();
+    }
+
+
+
+
+    @Override
+    public List<String> importTeachersFromExcel(MultipartFile file) {
+        List<String> feedbackMessages = new ArrayList<>();
+        int successCount = 0;
+
+        try (InputStream inputStream = file.getInputStream();
+             Workbook workbook = new XSSFWorkbook(inputStream)) {
+            Sheet sheet = workbook.getSheetAt(0);
+            Iterator<Row> rows = sheet.iterator();
+            // Check header
+            if (rows.hasNext()) {
+                Row headerRow = rows.next();
+                String header1 = StringUtils.isEmpty(headerRow.getCell(0)) ? "" : headerRow.getCell(0).getStringCellValue();
+                String header2 = StringUtils.isEmpty(headerRow.getCell(1)) ? "" : headerRow.getCell(1).getStringCellValue();
+                String header3 = StringUtils.isEmpty(headerRow.getCell(2)) ? "" : headerRow.getCell(2).getStringCellValue();
+
+                if (!(header1.equalsIgnoreCase("Name") && header2.equalsIgnoreCase("Email") && header3.equalsIgnoreCase("Phone"))) {
+                    throw new RuntimeException("Your file is in the wrong format");
+                }
+            }
+
+            Role teacherRole = roleRepository.findRoleByRoleName("TEACHER")
+                    .orElseThrow(() -> new RuntimeException("Teacher role not found"));
+
+            while (rows.hasNext()) {
+                Row currentRow = rows.next();
+                String name = currentRow.getCell(0).getStringCellValue();
+                String email = currentRow.getCell(1).getStringCellValue();
+                String phone = currentRow.getCell(2) != null ? currentRow.getCell(2).getStringCellValue() : "";
+
+                // Check if email already exists
+                if (StringUtils.hasText(email) && userRepository.findByEmail(email).isPresent()) {
+                    feedbackMessages.add("The email \"" + email + "\" already exists.");
+                } else {
+                    // Proceed to create a new teacher user
+                    User newUser = new User();
+                    newUser.setFullName(name);
+                    newUser.setEmail(email);
+                    newUser.setPhoneNumber(phone);
+                    newUser.setRoles(new HashSet<>(Set.of(teacherRole)));
+                    newUser.setStatus(Status.ACTIVE);
+
+                    userRepository.save(newUser);
+                    feedbackMessages.add("Added teacher: " + name + " (" + email + ")");
+                }
+            }
+        } catch (Exception e) {
+            feedbackMessages.add("Failed to parse Excel file: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return feedbackMessages;
     }
 
 }

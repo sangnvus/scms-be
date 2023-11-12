@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.transaction.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -120,6 +121,14 @@ public class ClassUserServiceImpl implements ClassUserService {
                 .map(classUserDTO -> modelMapper.map(classUserDTO, ClassUserDTO.class))
                 .collect(Collectors.toList());
 
+    }
+
+    @Override
+    @Transactional
+    public void deleteSelectedClassUsers(List<Long> classUserIds) {
+        if (classUserIds != null && !classUserIds.isEmpty()) {
+            classUserRepository.deleteAllByClassUserIdIn(classUserIds);
+        }
     }
 
 

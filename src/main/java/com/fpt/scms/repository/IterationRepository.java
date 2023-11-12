@@ -19,4 +19,11 @@ public interface IterationRepository extends JpaRepository<Iteration, Long> {
     String getIterationNameById(@Param("iterationId") long iterationId);
     @Query("SELECT i FROM  Iteration i WHERE i.iterationId = :iterationId")
     Iteration findBy(Long iterationId);
+    @Query("SELECT i FROM Iteration i WHERE i.iterationName > :currentIterationName ORDER BY i.iterationName ASC")
+    List<Iteration> findNextIterations(@Param("currentIterationName") String currentIterationName, Pageable pageable);
+
+    default Iteration findNextIteration(Iteration currentIteration) {
+        List<Iteration> nextIterations = findNextIterations(currentIteration.getIterationName(), Pageable.ofSize(1));
+        return nextIterations.isEmpty() ? null : nextIterations.get(0);
+    }
 }

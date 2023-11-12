@@ -53,4 +53,14 @@ public class ClassUserController {
             return ResponseEntity.badRequest().body("Error importing: " + e.getMessage());
         }
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @DeleteMapping("/teacher/deleteSelected")
+    public ResponseEntity<?> deleteSelectedClassUsers(@RequestBody List<Long> classUserIds) {
+        try {
+            classUserService.deleteSelectedClassUsers(classUserIds);
+            return ResponseEntity.ok("Selected Student deleted successfully!");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error during deletion: " + e.getMessage());
+        }
+    }
 }

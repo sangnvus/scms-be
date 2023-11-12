@@ -1,10 +1,7 @@
 package com.fpt.scms.services;
 
 import com.fpt.scms.model.Enum.PackageStatus;
-import com.fpt.scms.model.dto.ProjectBacklog4UpdateDTO;
-import com.fpt.scms.model.dto.ProjectBacklogDTO;
-import com.fpt.scms.model.dto.ProjectDTO;
-import com.fpt.scms.model.dto.ProjectWBS_DTO;
+import com.fpt.scms.model.dto.*;
 import com.fpt.scms.model.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,12 +15,15 @@ public interface ProjectBacklogService {
     Page<ProjectBacklogDTO> getAllForStudent(Long semesterId, Long classId, Long teamId, Pageable pageable);
     Page<ProjectWBS_DTO> getAllByProjectId(Long projectId, Pageable pageable);
     List<String> create(List<ProjectBacklogDTO> projectBacklogDTOs);
+    String create (ProjectBacklogAddDTO projectBacklogAddDTO);
     List<String> importFromExcel(MultipartFile file) throws Exception;
     List<String> updateProjectBacklogs(Long projectId, Long featureId, String functionName, List<ProjectBacklog4UpdateDTO> projectBacklog4UpdateDTOS);
     @Transactional
     void deleteProjectBacklogs(String functionName, Long featureId, Long projectId);
+    void deleteProjectBacklog(Long id);
     List<User> getAllUsersByTeamId(Long teamId);
     String updateProjectBacklog(ProjectBacklogDTO dto);
     String updatePkgStatus(Long projectBacklogId, PackageStatus srsStatus, PackageStatus sdsStatus, PackageStatus codingStatus, PackageStatus testingStatus);
-
+    void evaluateChecklist(Long projectBacklogId, List<ChecklistEvaluationDTO> checklistEvaluationDTOS, boolean isEdit);
+    List<FunctionChecklistDTO> getChecklistEvaluationsByProjectBacklogIdAndIterationId(Long projectBacklogId, Long iterationId);
 }

@@ -2,20 +2,25 @@ package com.fpt.scms.controller;
 
 
 import com.fpt.scms.execption.ResourceNotFoundException;
-import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
-import com.fpt.scms.model.entity.User;
 import com.fpt.scms.security.CurrentUser;
 import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.services.UserService;
+import org.apache.commons.compress.utils.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,10 +53,11 @@ public class UserController {
     public ResponseEntity<?> updateUserRoles(@RequestBody UserResponseDTO userResponseDTO) {
         try {
             userService.updateUserRoles(userResponseDTO, userResponseDTO.getRole());
-            System.out.println("Role names: " + userResponseDTO.getRole());
+
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            e.printStackTrace();
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", e.getMessage());
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
@@ -65,6 +71,31 @@ public class UserController {
         } catch (Exception e) {
             e.printStackTrace();
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+    @PostMapping("/hod/import-teachers")
+    public ResponseEntity<?> importTeachers(@RequestParam("file") MultipartFile file) {
+        try {
+            List<String> feedback = userService.importTeachersFromExcel(file);
+            return ResponseEntity.ok().body(feedback);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonList(e.getMessage()));
+        }
+    }
+    @GetMapping("/hod/import-teachers/download-template")
+    public void downloadTemplate(HttpServletResponse response) {
+        String resourcePath = "Template/ImportTeacher.xlsx"; // Note: No leading slash for relative paths
+
+        try (InputStream templateStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {
+            if (templateStream == null) {
+                throw new RuntimeException("Template file not found");
+            }
+            response.addHeader("Content-disposition", "attachment;filename=teacher-template.xlsx");
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            IOUtils.copy(templateStream, response.getOutputStream());
+            response.flushBuffer();
+        } catch (IOException ex) {
+            throw new RuntimeException("IOError writing file to output stream", ex);
         }
     }
 }

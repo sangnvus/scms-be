@@ -2,6 +2,7 @@ package com.fpt.scms.controller;
 
 import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.services.ProjectService;
+import org.apache.commons.compress.utils.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 @RestController
@@ -67,6 +72,22 @@ public class ProjectController {
             return ResponseEntity.ok(projectDTO);
         } else {
             return ResponseEntity.notFound().build();
+        }
+    }
+    @GetMapping("/hod/import-project/download-template")
+    public void downloadTemplate(HttpServletResponse response) {
+        String resourcePath = "Template/Import_Project.xlsx";
+
+        try (InputStream templateStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {
+            if (templateStream == null) {
+                throw new RuntimeException("Template file not found");
+            }
+            response.addHeader("Content-disposition", "attachment;filename=project-template.xlsx");
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            IOUtils.copy(templateStream, response.getOutputStream());
+            response.flushBuffer();
+        } catch (IOException ex) {
+            throw new RuntimeException("IOError writing file to output stream", ex);
         }
     }
 }

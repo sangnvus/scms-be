@@ -1,22 +1,27 @@
 package com.fpt.scms.controller;
 
-import com.fpt.scms.model.dto.ProjectBacklog4UpdateDTO;
-import com.fpt.scms.model.dto.ProjectBacklogDTO;
-import com.fpt.scms.model.dto.ProjectWBS_DTO;
+import com.fpt.scms.model.dto.*;
 import com.fpt.scms.services.ProjectBacklogService;
+import org.apache.commons.compress.utils.IOUtils;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.fpt.scms.model.entity.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
-
+@CrossOrigin(origins = "http://localhost:3000")
 @RequestMapping("/api/project-backlog")
 public class ProjectBacklogController {
 
@@ -76,6 +81,12 @@ public class ProjectBacklogController {
         String feedback = service.updateProjectBacklog(projectBacklogDTO);
         return ResponseEntity.ok(feedback);
     }
+    @PostMapping("/add-backlog")
+    public ResponseEntity<String> addBacklog(
+            @RequestBody ProjectBacklogAddDTO projectBacklogDTO) {
+        String feedback = service.create(projectBacklogDTO);
+        return ResponseEntity.ok(feedback);
+    }
     @DeleteMapping("/delete")
     public ResponseEntity<Void> deleteProjectBacklogs(
             @RequestParam String functionName,
@@ -85,6 +96,18 @@ public class ProjectBacklogController {
          service.deleteProjectBacklogs(functionName, featureId, projectId);
         return ResponseEntity.noContent().build();
     }
+    @DeleteMapping("student/delete")
+    public ResponseEntity<?> deleteProject(@RequestBody ProjectBacklogDTO dto) {
+        try {
+            service.deleteProjectBacklog(dto.getProjectBacklogId());
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
     @GetMapping("/{teamId}/users")
     public ResponseEntity<List<User>> getUsersByTeamId(@PathVariable Long teamId) {
         List<User> users = service.getAllUsersByTeamId(teamId);
@@ -102,5 +125,38 @@ public class ProjectBacklogController {
                 backlogDTO.getTestingStatus()
         );
         return ResponseEntity.ok(response);
+    }
+    @GetMapping("/hod/import-projectWBS/download-template")
+    public void downloadTemplate(HttpServletResponse response) {
+        String resourcePath = "Template/ProjectWBS_Template.xlsx";
+
+        try (InputStream templateStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {
+            if (templateStream == null) {
+                throw new RuntimeException("Template file not found");
+            }
+            response.addHeader("Content-disposition", "attachment;filename=projectWBS-template.xlsx");
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            IOUtils.copy(templateStream, response.getOutputStream());
+            response.flushBuffer();
+        } catch (IOException ex) {
+            throw new RuntimeException("IOError writing file to output stream", ex);
+        }
+    }
+    @PostMapping("/{projectBacklogId}/evaluate-checklist")
+    public ResponseEntity<?> evaluateChecklist(@PathVariable Long projectBacklogId,
+                                               @RequestBody List<ChecklistEvaluationDTO> checklistEvaluationDTOS,
+                                               @RequestParam(required = false, defaultValue = "true") boolean isEdit) {
+        service.evaluateChecklist(projectBacklogId, checklistEvaluationDTOS, isEdit);
+        return ResponseEntity.ok().build();
+    }
+    @GetMapping("/evaluation/{projectBacklogId}/{iterationId}")
+    public ResponseEntity<List<FunctionChecklistDTO>> getChecklistEvaluations(@PathVariable Long projectBacklogId, @PathVariable Long iterationId) {
+        try {
+            List<FunctionChecklistDTO> evaluations = service.getChecklistEvaluationsByProjectBacklogIdAndIterationId(projectBacklogId, iterationId);
+            return new ResponseEntity<>(evaluations, HttpStatus.OK);
+        } catch (Exception e) {
+            e.printStackTrace(); // Add this to log the exception
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }

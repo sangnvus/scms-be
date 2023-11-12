@@ -4,6 +4,7 @@ import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
 import org.springframework.data.domain.Page;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,4 +17,5 @@ public interface UserService {
     public void updateUserRoles( UserResponseDTO  userResponseDTO, List<String> roleNames) ;
     public void updateUserStatus(UserResponseDTO userResponseDTO, String status);
     Long getUserIdByRollNumber(String rollNumber);
+    List<String> importTeachersFromExcel(MultipartFile file);
 }

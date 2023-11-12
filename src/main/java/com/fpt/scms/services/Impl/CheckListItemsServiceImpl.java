@@ -25,6 +25,13 @@ public class CheckListItemsServiceImpl implements CheckListItemsService {
     }
 
     @Override
+    public List<CheckListItemsDTO> getCheckListItemsByCheckListId(Long id) {
+        List<CheckListItems> checkListItems = checkListItemsRepository.getCheckListItemsByCheckList_Id(id);
+        return checkListItems.stream().map(checkListItems1 -> modelMapper.map(checkListItems1, CheckListItemsDTO.class)).collect(Collectors.toList());
+    }
+
+
+    @Override
     public CheckListItemsDTO createCheckListItems(CheckListItemsDTO checkListItemsDTO) {
             CheckListItems checkListItems = modelMapper.map(checkListItemsDTO, CheckListItems.class);
             CheckListItems saveCheckListItems = checkListItemsRepository.save(checkListItems);

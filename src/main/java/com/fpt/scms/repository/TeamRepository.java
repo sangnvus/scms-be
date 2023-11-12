@@ -13,6 +13,6 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
     Team findByTeamName(String teamName, Long classId);
     List<Team> findAllByClassEntity_ClassIdAndStatusIs (Long classId, String status);
     List<Team> findAllByProject_ProjectIdIs (Long projectId);
-
+    Team findTeamByTeamId(Long teamId);
 
 }

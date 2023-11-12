@@ -1,10 +1,9 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.Enum.Complexity;
+import com.fpt.scms.model.Enum.FunctionChecklistStatus;
 import com.fpt.scms.model.Enum.PackageStatus;
-import com.fpt.scms.model.dto.ProjectBacklog4UpdateDTO;
-import com.fpt.scms.model.dto.ProjectBacklogDTO;
-import com.fpt.scms.model.dto.ProjectWBS_DTO;
+import com.fpt.scms.model.dto.*;
 import com.fpt.scms.model.entity.*;
 import com.fpt.scms.repository.*;
 import com.fpt.scms.security.UserPrincipal;
@@ -26,6 +25,7 @@ import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -42,7 +42,12 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     private ProjectRepository projectRepository;
     @Autowired
     private TeamRepository teamRepository;
-
+    @Autowired
+    private IterationRepository iterationRepository;
+    @Autowired
+    private FunctionChecklistRepository functionChecklistRepository;
+    @Autowired
+    private CheckListItemsRepository checkListItemsRepository;
     private final ModelMapper modelMapper = new ModelMapper();
 
     private static final Logger log = LoggerFactory.getLogger(ProjectBacklogServiceImpl.class);
@@ -52,24 +57,25 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         return backlogRepository.findAllByFilters(semesterId, classId, teamId, pageable)
                 .map(entity -> modelMapper.map(entity, ProjectBacklogDTO.class));
     }
+
     @Override
     public Page<ProjectBacklogDTO> getAllForStudent(Long semesterId, Long classId, Long teamId, Pageable pageable) {
         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
-        return backlogRepository.findAllByFiltersForStudent(semesterId, classId, teamId,currentUser.getUserId(), pageable)
+        return backlogRepository.findAllByFiltersForStudent(semesterId, classId, teamId, currentUser.getUserId(), pageable)
                 .map(entity -> modelMapper.map(entity, ProjectBacklogDTO.class));
     }
 
     @Override
-    public Page<ProjectWBS_DTO> getAllByProjectId(Long projectId , Pageable pageable) {
+    public Page<ProjectWBS_DTO> getAllByProjectId(Long projectId, Pageable pageable) {
         return backlogRepository.findAllByProjectID(projectId, pageable)
                 .map(entity -> modelMapper.map(entity, ProjectWBS_DTO.class));
     }
 
     public List<String> create(List<ProjectBacklogDTO> projectBacklogDTOs) {
-         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-         User currentUser = userRepository.findById(currentUserPrincipal.getId())
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
 
         List<String> feedback = new ArrayList<>();
@@ -78,7 +84,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         for (ProjectBacklogDTO dto : projectBacklogDTOs) {
             ProjectBacklog projectBacklog = modelMapper.map(dto, ProjectBacklog.class);
             if (isDuplicate(dto)) {
-                feedback.add("Duplicate Function: " + "'"+ dto.getFunctionName());
+                feedback.add("Duplicate Function: " + "'" + dto.getFunctionName());
                 continue;
             }
             projectBacklog.setCreatedBy(currentUser);
@@ -87,11 +93,53 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
         Iterable<ProjectBacklog> savedBacklogs = backlogRepository.saveAll(projectBacklogs);
         long savedCount = StreamSupport.stream(savedBacklogs.spliterator(), false).count();
-        feedback.add("Import Successfully "+savedCount+"!");
+        feedback.add("Import Successfully " + savedCount + "!");
 
         return feedback;
     }
 
+    @Override
+    public String create(ProjectBacklogAddDTO projectBacklogDTOs) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        String feedback = "";
+
+        // Check if the project backlog already exists
+        Feature feature = featureRepository.findFeatureByFeatureName(projectBacklogDTOs.getFeatureName());
+        if (feature == null) {
+            feature = new Feature();
+            feature.setFeatureName(projectBacklogDTOs.getFeatureName());
+            featureRepository.save(feature);
+        }
+
+        Team team = teamRepository.findTeamByTeamId(projectBacklogDTOs.getTeamId());
+        ProjectBacklog existingBacklog = backlogRepository.findByFunctionNameAndFeature_FeatureIdAndActorAndTeam_TeamId(
+                projectBacklogDTOs.getFunctionName(),
+                feature.getFeatureId(),
+                projectBacklogDTOs.getActor(),
+                team.getTeamId()
+        );
+
+        if (existingBacklog != null) {
+            throw  new IllegalArgumentException("Backlog already exists") ;
+
+        }
+        ProjectBacklog projectBacklog = modelMapper.map(projectBacklogDTOs, ProjectBacklog.class);
+        projectBacklog.setCreatedBy(currentUser);
+        projectBacklog.setFeature(feature);
+        projectBacklog.setTeam(team);
+        projectBacklog.setProject(null);
+
+        try {
+            backlogRepository.save(projectBacklog);
+            feedback = "Add backlog successfully";
+            return feedback;
+        } catch (RuntimeException e) {
+            feedback = "Add backlog Fail: " + e;
+            return feedback;
+        }
+    }
 
     public boolean isDuplicate(ProjectBacklogDTO backlogDTO) {
         List<ProjectBacklog> existingEntries = backlogRepository.findByFunctionNameAndFeatureAndActorAndProjectAndTeam(
@@ -103,6 +151,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         );
         return !existingEntries.isEmpty();
     }
+
 
     @Override
     public List<String> importFromExcel(MultipartFile file) throws Exception {
@@ -119,8 +168,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             User currentUser = userRepository.findById(currentUserPrincipal.getId())
                     .orElseThrow(() -> new RuntimeException("Current User not found"));
             Project project = projectRepository.findByUserAndProjectName(projectName, currentUser.getUserId());
-            if (project == null ) {
-                throw new IllegalArgumentException("Not found project with name "+"'"+projectName+"'"+". Please create first!");
+            if (project == null) {
+                throw new IllegalArgumentException("Not found project with name " + "'" + projectName + "'" + ". Please create first!");
             }
             Row headerRow = sheet.getRow(3);
             String header = headerRow.getCell(0).getStringCellValue()
@@ -171,7 +220,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                     backlogBatch.add(backlog);
                 }
             }
-            if (teams.isEmpty()){
+            if (teams.isEmpty()) {
                 for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
                     Row row = sheet.getRow(i);
                     if (row == null) {
@@ -220,6 +269,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         return feedback;
 
     }
+
     public List<String> updateProjectBacklogs(
             Long projectId,
             Long featureId,
@@ -246,12 +296,27 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             feedback.add(e.toString());
         }
         return feedback;
-}
+    }
+
     @Transactional
     @Override
     public void deleteProjectBacklogs(String functionName, Long featureId, Long projectId) {
 
-        backlogRepository.deleteProjectBacklogsByFunctionNameAndFeature_FeatureIdAndProjectProjectId(functionName, featureId, projectId );
+        backlogRepository.deleteProjectBacklogsByFunctionNameAndFeature_FeatureIdAndProjectProjectId(functionName, featureId, projectId);
+    }
+
+    @Override
+    public void deleteProjectBacklog(Long id) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        ProjectBacklog projectBacklog = backlogRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Backlog not found"));
+        if (currentUser!= projectBacklog.getCreatedBy()){
+            throw  new IllegalArgumentException("You don't have permission to delete this backlog! please contact your trainer or person who created this");
+        }else {
+            backlogRepository.deleteById(id);
+        }
     }
 
 
@@ -267,6 +332,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         entity.setComplexity(dto.getComplexity());
         entity.setLoc(dto.getLoc());
     }
+
     @Override
     public List<User> getAllUsersByTeamId(Long teamId) {
         return backlogRepository.findAllActiveUsersByTeamId(teamId);
@@ -278,7 +344,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         backlogRepository.save(backlog);
         return "Backlog updated successfully";
     }
-    public   String updatePkgStatus(Long projectBacklogId, PackageStatus srsStatus, PackageStatus sdsStatus, PackageStatus codingStatus, PackageStatus testingStatus){
+
+    public String updatePkgStatus(Long projectBacklogId, PackageStatus srsStatus, PackageStatus sdsStatus, PackageStatus codingStatus, PackageStatus testingStatus) {
         ProjectBacklog backlog = backlogRepository.findById(projectBacklogId)
                 .orElseThrow(() -> new EntityNotFoundException("ProjectBacklog not found with id: " + projectBacklogId));
 
@@ -290,5 +357,194 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
         backlogRepository.save(backlog);
         return "Package status updated successfully";
+    }
+    public void evaluateChecklist(Long projectBacklogId, List<ChecklistEvaluationDTO> checklistEvaluationDTOS, boolean isEdit) {
+        ProjectBacklog backlog = backlogRepository.findById(projectBacklogId)
+                .orElseThrow(() -> new EntityNotFoundException("Project backlog not found"));
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
+        int passedCount = 0;
+        int totalEvaluatedCount = 0;
+
+        for (ChecklistEvaluationDTO checklistEvaluationDTO : checklistEvaluationDTOS) {
+            for (FunctionChecklistDTO functionChecklistDTO : checklistEvaluationDTO.getFunctionChecklistDTOS()) {
+                if (!FunctionChecklistStatus.NOT_USE.equals(functionChecklistDTO.getStatus())) {
+                    totalEvaluatedCount++;
+                    if (FunctionChecklistStatus.PASSED.equals(functionChecklistDTO.getStatus())) {
+                        passedCount++;
+                    }
+                }
+
+                CheckListItems checkListItems = checkListItemsRepository.findById(functionChecklistDTO.getCheckListItemId())
+                        .orElseThrow(() -> new EntityNotFoundException("CheckList Item not found"));
+
+                // Check if FunctionChecklist already exists
+                Optional<FunctionChecklist> existingChecklist = functionChecklistRepository.findByCheckListItems_IdAndIteration_IterationIdAndProjectBacklog_ProjectBacklogId(
+                        checkListItems.getId(), functionChecklistDTO.getIterationId(), projectBacklogId);
+
+                FunctionChecklist functionChecklist;
+
+                if (existingChecklist.isPresent()) {
+                    // Update existing FunctionChecklist
+                    functionChecklist = existingChecklist.get();
+                    functionChecklist.setStatus(functionChecklistDTO.getStatus());
+                } else {
+                    // Create new FunctionChecklist
+                    functionChecklist = modelMapper.map(functionChecklistDTO, FunctionChecklist.class);
+                    functionChecklist.setProjectBacklog(backlog);
+                    functionChecklist.setTeacher(currentUser);
+                    functionChecklist.setCheckListItems(checkListItems);
+                    functionChecklist.setStatus(functionChecklistDTO.getStatus());
+                }
+
+                functionChecklistRepository.save(functionChecklist);
+            }
+        }
+        updateBacklog(backlog, passedCount, totalEvaluatedCount, isEdit);
+        backlogRepository.save(backlog);
+    }
+    private void updateBacklog(ProjectBacklog backlog, int passedCount, int totalEvaluatedCount, boolean isEdit) {
+        if (totalEvaluatedCount > 0) {
+            boolean allNotPassed = passedCount == 0;
+            float completionPercent;
+            int locIter;
+
+            if (allNotPassed) {
+                completionPercent = 0;
+                locIter = 0;
+            } else {
+                completionPercent = ((float) passedCount / totalEvaluatedCount) * 100;
+                locIter = Math.round(completionPercent * backlog.getLoc() / 100);
+            }
+
+            backlog.setCompletePercentLoc(completionPercent);
+
+            Iteration currentIteration ;
+            if (!isEdit){
+                currentIteration = getCurrentIteration(backlog);
+                int additionalLocIter = calculateAdditionalLocIter(backlog, currentIteration, locIter);
+                setLocIterForIteration(backlog, currentIteration, additionalLocIter);
+                updateIterationStatus(backlog, completionPercent, currentIteration, isEdit);
+            }else{
+                Long currentIterationID =getCurrentIteration(backlog).getIterationId();
+                if (currentIterationID ==1 ){
+                    currentIteration = getCurrentIteration(backlog);
+                }else{
+                    currentIteration = iterationRepository.findBy(getCurrentIteration(backlog).getIterationId() -1);
+                }
+                setLocIterForIteration(backlog, currentIteration, locIter);
+                updateIterationStatus(backlog, completionPercent, currentIteration, isEdit);
+
+            }
+        }
+    }
+
+    private int calculateAdditionalLocIter(ProjectBacklog backlog, Iteration currentIteration, int locIter) {
+        int cumulativeLoc = 0;
+
+        // Sum the LOC from previous iterations
+        cumulativeLoc += backlog.getLocIter1() != null ? backlog.getLocIter1() : 0;
+        cumulativeLoc += backlog.getLocIter2() != null ? backlog.getLocIter2() : 0;
+        cumulativeLoc += backlog.getLocIter3() != null ? backlog.getLocIter3() : 0;
+        cumulativeLoc += backlog.getLocIter4() != null ? backlog.getLocIter4() : 0;
+        cumulativeLoc += backlog.getLocIter5() != null ? backlog.getLocIter5() : 0;
+        cumulativeLoc += backlog.getLocIter6() != null ? backlog.getLocIter6() : 0;
+
+        // Subtract cumulative LOC from current locIter to get additional LOC for this iteration
+        int additionalLocIter = locIter - cumulativeLoc;
+
+        // Ensure the additional LOC is not negative
+        return Math.max(additionalLocIter, 0);
+    }
+
+    private void updateIterationStatus(ProjectBacklog backlog, float completionPercent, Iteration currentIteration, boolean isEdit) {
+        if (!isEdit) {
+            if (completionPercent == 100) {
+                backlog.setCompleted_iteration(currentIteration);
+                backlog.setActualCodeIteration(currentIteration);
+            } else {
+                Iteration nextIteration = getNextIteration(currentIteration);
+                backlog.setActualCodeIteration(nextIteration);
+                backlog.setCompleted_iteration(null);
+            }
+        } else {
+            if (completionPercent == 100) {
+                backlog.setCompleted_iteration(currentIteration);
+                backlog.setActualCodeIteration(currentIteration);
+            } else {
+                backlog.setCompleted_iteration(null);
+                if (backlog.getActualCodeIteration() == backlog.getPlannedCodeIteration()){
+                    currentIteration = iterationRepository.findBy(backlog.getActualCodeIteration().getIterationId() +1);
+                    backlog.setActualCodeIteration(currentIteration);
+                }else{
+                    currentIteration = iterationRepository.findBy(backlog.getActualCodeIteration().getIterationId());
+                    backlog.setActualCodeIteration(currentIteration);
+                }
+
+            }
+        }
+    }
+
+    private void setLocIterForIteration(ProjectBacklog backlog, Iteration iteration, int locIter) {
+        // Map the iteration to the correct locIter field
+        if (iteration != null) {
+            switch (iteration.getIterationName()) { // Assuming Iteration has a getName method
+                case "Iteration 1":
+                    backlog.setLocIter1(locIter);
+                    break;
+                case "Iteration 2":
+                    backlog.setLocIter2(locIter);
+                    break;
+                 case "Iteration 3":
+                    backlog.setLocIter3(locIter);
+                    break;
+                 case "Iteration 4":
+                    backlog.setLocIter4(locIter);
+                    break;
+                 case "Iteration 5":
+                    backlog.setLocIter5(locIter);
+                    break;
+                 case "Iteration 6":
+                    backlog.setLocIter6(locIter);
+                    break;
+
+                default:
+                    throw new IllegalArgumentException("Unknown iteration: " + iteration.getIterationName());
+            }
+        }
+    }
+
+    private Iteration getNextIteration(Iteration currentIteration) {
+        // Implement logic to find the next iteration
+        // This could involve fetching the next iteration from the database
+        return iterationRepository.findNextIteration(currentIteration);
+    }
+    private Iteration getCurrentIteration(ProjectBacklog backlog) {
+        if (backlog.getActualCodeIteration() != null) {
+            return backlog.getActualCodeIteration();
+        } else {
+            return backlog.getPlannedCodeIteration();
+        }
+    }
+
+
+    public List<FunctionChecklistDTO> getChecklistEvaluationsByProjectBacklogIdAndIterationId(Long projectBacklogId, Long iterationId) {
+        List<FunctionChecklist> functionChecklists = functionChecklistRepository.findByProjectBacklog_ProjectBacklogIdAndIteration_IterationId(projectBacklogId, iterationId);
+
+        List<FunctionChecklistDTO> functionChecklistDTOS = new ArrayList<>();
+        for (FunctionChecklist checklist : functionChecklists) {
+            FunctionChecklistDTO dto = new FunctionChecklistDTO();
+            dto.setId(checklist.getId());
+            dto.setProjectBacklogId(checklist.getProjectBacklog() != null ? checklist.getProjectBacklog().getProjectBacklogId() : null);
+            dto.setCheckListItemId(checklist.getCheckListItems() != null ? checklist.getCheckListItems().getId() : null);
+            dto.setTeacher(checklist.getTeacher()); // Make sure User entity is what you want to send back
+            dto.setStatus(checklist.getStatus());
+            dto.setIterationId(checklist.getIteration() != null ? checklist.getIteration().getIterationId() : null);
+            functionChecklistDTOS.add(dto);
+        }
+
+        return functionChecklistDTOS;
     }
 }
