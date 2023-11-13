@@ -1,9 +1,6 @@
 package com.fpt.scms.model.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import javax.persistence.*;
 
@@ -12,6 +9,7 @@ import javax.persistence.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 @Table(name = "package_evaluation")
 public class PackageEvaluation {
 
@@ -23,6 +21,10 @@ public class PackageEvaluation {
     @ManyToOne
     @JoinColumn(name = "class_user_id", referencedColumnName = "class_user_id")
     private ClassUser classUserId;
+
+    @ManyToOne
+    @JoinColumn(name = "criteria_id", referencedColumnName = "criteria_id")
+    private EvaluationCriteria evaluationCriteria;
 
     @Column(name = "Tracking_grade")
     private Long trackingGrade;

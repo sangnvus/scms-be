@@ -10,7 +10,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ClassUserDTO {
-
     private Long classUserId;
     private Long classId;
     private Long teamId;
@@ -20,6 +19,9 @@ public class ClassUserDTO {
     private Double ongoingEval1;
     private Double ongoingEval2;
     private Double ongoingEval3;
+    private Double ongoingEval4;
+    private Double ongoingEval5;
+    private Double ongoingEval6;
     private Double totalOngoingEval;
     private Double finalPresEval;
     private Double finalGrade;

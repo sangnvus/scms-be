@@ -1,6 +1,7 @@
 package com.fpt.scms.services;
 
 import com.fpt.scms.model.dto.EvaluationCriteriaDTO;
+import com.fpt.scms.model.entity.EvaluationCriteria;
 
 import java.util.List;
 
@@ -11,5 +12,5 @@ public interface EvaluationCriteriaService {
     EvaluationCriteriaDTO getAllEvaluationCriteriaEachIter(Long semesterId, String classType, Long iterationId);
     void updateIterationCriteriaOngoing(EvaluationCriteriaDTO evaluationCriteriaDTO);
     void updateEvaluationCriteriaFinal(List<EvaluationCriteriaDTO> evaluationCriteriaDTOS);
-    EvaluationCriteriaDTO getEvaluationCriteriaCalculate(Long semesterId, String classType, String iterationName);
+    EvaluationCriteria getEvaluationCriteriaCalculate(Long semesterId, String classType, String iterationName);
 }
