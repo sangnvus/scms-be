@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,7 +31,7 @@ public class UserController {
 
     @Autowired
     UserService userService;
-
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @RequestMapping(value= "hod/all", method = RequestMethod.GET, produces = "application/json")
     public Page<UserResponseDTO> getAllUserForAdmin(
             @RequestParam(defaultValue = "0") int page,
@@ -38,17 +39,19 @@ public class UserController {
             @RequestParam(defaultValue = "") String keyword) {
         return userService.getAllUser(page, size, keyword);
     }
-
+    @PreAuthorize("hasAnyRole('ROLE_HEADOFDEPARTMENT','ROLE_TEACHER','ROLE_STUDENT', 'ROLE_REVIEWER')")
     @RequestMapping("/me")
     public UserProfileDTO getCurrentUser(@CurrentUser UserPrincipal userPrincipal) {
         return userService.findByEmail(userPrincipal.getEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userPrincipal.getId()));
     }
+    @PreAuthorize("hasAnyRole('ROLE_HEADOFDEPARTMENT','ROLE_TEACHER','ROLE_STUDENT', 'ROLE_REVIEWER')")
     @PutMapping("/me")
     public ResponseEntity<?> updateCurrentUser(@CurrentUser UserPrincipal userPrincipal, @RequestBody UserUpdateDTO userUpdateDTO) {
         UserProfileDTO updatedUser = userService.updateUser(userPrincipal.getId(), userUpdateDTO);
         return ResponseEntity.ok().body(updatedUser);
     }
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @PostMapping("/hod/updateRoles")
     public ResponseEntity<?> updateUserRoles(@RequestBody UserResponseDTO userResponseDTO) {
         try {
@@ -61,7 +64,7 @@ public class UserController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
-
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @PutMapping("/hod/updateStatus")
     public ResponseEntity<?> updateUserStatus( @RequestBody UserResponseDTO userResponseDTO) {
 
@@ -73,6 +76,7 @@ public class UserController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @PostMapping("/hod/import-teachers")
     public ResponseEntity<?> importTeachers(@RequestParam("file") MultipartFile file) {
         try {
@@ -82,6 +86,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonList(e.getMessage()));
         }
     }
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @GetMapping("/hod/import-teachers/download-template")
     public void downloadTemplate(HttpServletResponse response) {
         String resourcePath = "Template/ImportTeacher.xlsx"; // Note: No leading slash for relative paths

@@ -45,8 +45,8 @@ public class SemesterServiceImpl implements SemesterService {
         SettingDTO settingIterForClassBlock10 = new SettingDTO();
         settingIterForClassBlock10.setTypeId(semesterId);
         settingIterForClassBlock10.setSettingTitle(Setting.ITERATION_BLOCK10);
-        // make default iteration of block 10 class is 4
-        settingIterForClassBlock10.setSettingValue("4");
+        // make default iteration of block 10 class is 3
+        settingIterForClassBlock10.setSettingValue("3");
         settingService.createClassSetting(settingIterForClassBlock10, semester.getSemesterId());
 
         SettingDTO settingIterForClassBlock5 = new SettingDTO();

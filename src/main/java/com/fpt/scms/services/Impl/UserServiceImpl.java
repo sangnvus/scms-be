@@ -1,6 +1,7 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.execption.ResourceNotFoundException;
+import com.fpt.scms.model.Enum.AuthProvider;
 import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
@@ -129,8 +130,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<String> importTeachersFromExcel(MultipartFile file) {
         List<String> feedbackMessages = new ArrayList<>();
-        int successCount = 0;
-
         try (InputStream inputStream = file.getInputStream();
              Workbook workbook = new XSSFWorkbook(inputStream)) {
             Sheet sheet = workbook.getSheetAt(0);
@@ -149,7 +148,8 @@ public class UserServiceImpl implements UserService {
 
             Role teacherRole = roleRepository.findRoleByRoleName("TEACHER")
                     .orElseThrow(() -> new RuntimeException("Teacher role not found"));
-
+            Role reviewerRole = roleRepository.findRoleByRoleName("REVIEWER")
+                    .orElseThrow(() -> new RuntimeException("Reviewer role not found"));
             while (rows.hasNext()) {
                 Row currentRow = rows.next();
                 String name = currentRow.getCell(0).getStringCellValue();
@@ -165,16 +165,15 @@ public class UserServiceImpl implements UserService {
                     newUser.setFullName(name);
                     newUser.setEmail(email);
                     newUser.setPhoneNumber(phone);
-                    newUser.setRoles(new HashSet<>(Set.of(teacherRole)));
+                    newUser.setRoles(new HashSet<>(Arrays.asList(teacherRole, reviewerRole)));
                     newUser.setStatus(Status.ACTIVE);
-
+                    newUser.setProvider(AuthProvider.google);
                     userRepository.save(newUser);
                     feedbackMessages.add("Added teacher: " + name + " (" + email + ")");
                 }
             }
-        } catch (Exception e) {
-            feedbackMessages.add("Failed to parse Excel file: " + e.getMessage());
-            e.printStackTrace();
+        } catch (Exception ignored) {
+
         }
 
         return feedbackMessages;

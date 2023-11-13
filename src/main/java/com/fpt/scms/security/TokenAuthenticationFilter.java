@@ -41,9 +41,16 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
-        } catch (Exception ex) {
-            logger.error("Could not set user authentication in security context", ex);
+        } catch (RuntimeException ex) {
+            if (ex.getMessage().contains("blocked")) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Sorry! You had been blocked!");
+                response.getWriter().flush();
+                return;
+            }
+            throw ex;
         }
+
 
         filterChain.doFilter(request, response);
     }

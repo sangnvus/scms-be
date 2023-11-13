@@ -1,6 +1,7 @@
 package com.fpt.scms.security;
 
 
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -17,13 +18,14 @@ public class UserPrincipal implements OAuth2User, UserDetails {
     private Long id;
     private String email;
     private String password;
+    private Status status;
     private final Collection<? extends GrantedAuthority> authorities;
     private Map<String, Object> attributes;
 
-    public UserPrincipal(Long id, String email, Collection<? extends GrantedAuthority> authorities) {
+    public UserPrincipal(Long id, String email, Status status, Collection<? extends GrantedAuthority> authorities) {
         this.id = id;
         this.email = email;
-//        this.password = password;
+        this.status = status;
         this.authorities = authorities;
     }
 
@@ -35,6 +37,7 @@ public class UserPrincipal implements OAuth2User, UserDetails {
         return new UserPrincipal(
                 user.getUserId(),
                 user.getEmail(),
+                user.getStatus(), // Include status
                 authorities
         );
     }
@@ -80,7 +83,7 @@ public class UserPrincipal implements OAuth2User, UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return this.status == Status.ACTIVE;  
     }
 
     @Override

@@ -132,7 +132,7 @@ public class ProjectServiceImpl implements ProjectService {
             Row firstRow = sheet.getRow(0);
             String formatFile = firstRow.getCell(0).getStringCellValue() +" "+ firstRow.getCell(1).getStringCellValue()+ " "+firstRow.getCell(2).getStringCellValue()+" "+firstRow.getCell(3).getStringCellValue();
 
-            if (!"# Project Name Project Code Description".equals(formatFile)) {
+            if (!"No Project Name Project Code Description".equals(formatFile)) {
                 throw new RuntimeException("Your file uploaded has the wrong format");
             }
             int firstDataRowIndex = 1;
@@ -143,8 +143,8 @@ public class ProjectServiceImpl implements ProjectService {
                     continue;
                 }
                 
-                Cell cellTopicCode = row.getCell(1);
-                Cell cellTopicName = row.getCell(2);
+                Cell cellTopicName = row.getCell(1);
+                Cell cellTopicCode = row.getCell(2);
                 Cell cellDescription = row.getCell(3);
 
                 ProjectDTO projectDTO = getProjectDTO(cellTopicCode, cellTopicName, cellDescription);

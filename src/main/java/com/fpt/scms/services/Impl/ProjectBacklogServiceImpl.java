@@ -182,7 +182,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             }
 
             List<Team> teams = teamRepository.findAllByProject_ProjectIdIs(project.getProjectId());
-            int firstDataRowIndex = 4;
+            int firstDataRowIndex = 5;
             for (Team team : teams) {
                 for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
                     Row row = sheet.getRow(i);

@@ -1,14 +1,16 @@
 package com.fpt.scms.model.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+        import com.fasterxml.jackson.annotation.JsonManagedReference;
+        import lombok.AllArgsConstructor;
+        import lombok.Getter;
+        import lombok.NoArgsConstructor;
+        import lombok.Setter;
+        import org.hibernate.annotations.CreationTimestamp;
+        import org.hibernate.annotations.UpdateTimestamp;
 
-import javax.persistence.*;
-import java.time.LocalDateTime;
+        import javax.persistence.*;
+        import java.time.LocalDateTime;
+        import java.util.Set;
 
 @Getter
 @Setter
@@ -48,4 +50,11 @@ public class Project {
     @JoinColumn(name = "update_by", nullable = false)
     private User updatedBy;
 
+    @OneToMany(mappedBy = "teamId", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private Set<Team> team;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private Set<ProjectBacklog> projectBacklogs;
 }

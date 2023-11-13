@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fpt.scms.model.Enum.Complexity;
 import com.fpt.scms.model.Enum.PackageStatus;
 import com.fpt.scms.model.Enum.Priority;
@@ -10,6 +11,7 @@ import lombok.Setter;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -112,5 +114,7 @@ public class ProjectBacklog {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
+    @OneToMany(mappedBy = "projectBacklog", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private Set<FunctionChecklist> functionChecklists;
 }
