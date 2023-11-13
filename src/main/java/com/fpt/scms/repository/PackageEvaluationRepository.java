@@ -11,4 +11,6 @@ public interface PackageEvaluationRepository extends JpaRepository<PackageEvalua
     @Query(value = "select p from PackageEvaluation p")
     List<PackageEvaluation> getPackageEvaluationByClassUserId(@Param("classUserId") Long classUserId);
 
+    @Query(value = "select p from PackageEvaluation p where p.classUserId.classUserId = :classUserId and p.evaluationCriteria.criteriaId = :criteriaId")
+    PackageEvaluation findByClassUserIdAndCriteriaId(Long classUserId, Long criteriaId);
 }

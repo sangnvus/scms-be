@@ -23,6 +23,14 @@ public class ClassUserController {
         return  classUserService.getAllClassUser(classId);
     }
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
+    @RequestMapping(value = "teacher/allFilter/", method = RequestMethod.GET, produces = "application/json")
+    public List<ClassUserDTO> getAllClassUserFilter(
+            @RequestParam(required = false) Long semesterId,
+            @RequestParam(required = false) Long classId,
+            @RequestParam(required = false) Long teamId) {
+        return  classUserService.getAllClassUserFilter(semesterId,classId,teamId);
+    }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "teacher/totalUser/", method = RequestMethod.GET, produces = "application/json")
     public List<Integer> getTotalUserBuClass(@RequestParam Long classId) {
         return Collections.singletonList(classUserService.getCountTotalUser(classId));

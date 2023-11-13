@@ -1,17 +1,17 @@
 package com.fpt.scms.model.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.fpt.scms.model.entity.EvaluationCriteria;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
     public class PackageEvaluationDTO {
         private Long packageEvaluationId;
         private ClassUserDTO classUser;
+        private EvaluationCriteriaDTO evaluationCriteria;
         private Long trackingGrade;
         private Double srsGrade;
         private Double sdsGrade;

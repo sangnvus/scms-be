@@ -2,15 +2,13 @@ package com.fpt.scms.model.dto;
 
 import com.fpt.scms.model.entity.Iteration;
 import com.fpt.scms.model.entity.Semester;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class EvaluationCriteriaDTO {
     private Long criteriaId;
     private Semester semester;

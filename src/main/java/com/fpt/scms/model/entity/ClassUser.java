@@ -49,6 +49,15 @@ public class ClassUser {
     @Column(name = "ongoing_eval3")
     private Double ongoingEval3;
 
+    @Column(name = "ongoing_eval4")
+    private Double ongoingEval4;
+
+    @Column(name = "ongoing_eval5")
+    private Double ongoingEval5;
+
+    @Column(name = "ongoing_eval6")
+    private Double ongoingEval6;
+
     @Column(name = "total_ongoing_eval")
     private Double totalOngoingEval;
 

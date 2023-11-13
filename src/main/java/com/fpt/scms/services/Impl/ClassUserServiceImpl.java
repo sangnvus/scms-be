@@ -38,13 +38,21 @@ public class ClassUserServiceImpl implements ClassUserService {
     ModelMapper modelMapper = new ModelMapper();
 
     @Override
-    public int getCountTotalUser( Long id) {
-        return classUserRepository.countByClassId(id);
+    public int getCountTotalUser( Long classId) {
+        return classUserRepository.countByClassId(classId);
     }
 
     @Override
-    public List<ClassUserDTO> getAllClassUser( Long id) {
-        List<ClassUserDTO> classUsers = classUserRepository.getAllByClassId(id);
+    public List<ClassUserDTO> getAllClassUser( Long classId) {
+        List<ClassUserDTO> classUsers = classUserRepository.getAllByClassId(classId);
+        return classUsers.stream()
+                .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ClassUserDTO> getAllClassUserFilter(Long semesterId, Long classId, Long teamId) {
+        List<ClassUserDTO> classUsers = classUserRepository.getAllBySemesterIdClassIdTeamId(semesterId,classId,teamId);
         return classUsers.stream()
                 .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
                 .collect(Collectors.toList());
@@ -56,7 +64,6 @@ public class ClassUserServiceImpl implements ClassUserService {
         return modelMapper.map(classUser, ClassUserDTO.class);
     }
 
-
     @Override
     public void importFromExcel(MultipartFile file, Long classId) throws Exception {
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
@@ -65,7 +72,6 @@ public class ClassUserServiceImpl implements ClassUserService {
             String formatFile = firstRow.getCell(0).getStringCellValue() +" "+ firstRow.getCell(1).getStringCellValue()+ " "+firstRow.getCell(2).getStringCellValue()+" "+firstRow.getCell(3).getStringCellValue();
             log.error(formatFile);
             if (!"No Student_roll_number Student_name Team".equals(formatFile)) {
-
                 throw new RuntimeException("Your file uploaded has the wrong format");
             }
             System.out.println(formatFile);
@@ -97,12 +103,7 @@ public class ClassUserServiceImpl implements ClassUserService {
         String rollNumber = cellStudent_roll_number.getStringCellValue();
         String studentName = cellStudent_Name.getStringCellValue();
         Double teamName = cellTeam.getNumericCellValue();
-
-
-
-
         Long teamId = teamService.createTeamForImport(String.valueOf(teamName), classId);
-
         Long userId = userService.getUserIdByRollNumber(rollNumber);
         ClassUserDTO classUserDTO = new ClassUserDTO();
         classUserDTO.setUserId(userId);
@@ -121,6 +122,10 @@ public class ClassUserServiceImpl implements ClassUserService {
                 .map(classUserDTO -> modelMapper.map(classUserDTO, ClassUserDTO.class))
                 .collect(Collectors.toList());
 
+    }
+    @Override
+    public ClassUser getClassUserById(Long classUserId) {
+        return classUserRepository.findById(classUserId).orElse(null);
     }
 
     @Override
