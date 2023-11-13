@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fpt.scms.model.Enum.Complexity;
 import com.fpt.scms.model.Enum.PackageStatus;
@@ -32,10 +33,12 @@ public class ProjectBacklog {
 
     @ManyToOne
     @JoinColumn(name = "team_id")
+    @JsonBackReference
     private Team team;
 
     @ManyToOne
     @JoinColumn(name = "project_id")
+    @JsonBackReference
     private Project project;
 
     @ManyToOne
@@ -117,4 +120,6 @@ public class ProjectBacklog {
     @OneToMany(mappedBy = "projectBacklog", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private Set<FunctionChecklist> functionChecklists;
+
+
 }

@@ -71,4 +71,7 @@ public class Team {
     @OneToMany(mappedBy = "teamId")
     @JsonManagedReference
     private Set<ClassUser> classUsers;
+    @OneToMany(mappedBy = "team")
+    @JsonManagedReference
+    private Set<ProjectBacklog> projectBacklogs;
 }

@@ -31,6 +31,7 @@ public class ClassUser {
     private Team teamId;
 
     @ManyToOne
+    @JsonBackReference
     @JoinColumn(name = "user_id", referencedColumnName = "user_id")
     private User userId;
 

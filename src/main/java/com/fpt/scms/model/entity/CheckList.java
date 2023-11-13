@@ -23,7 +23,7 @@ public class CheckList {
     @Column(name = "check_list_name", nullable = false)
     private String name;
 
-    @OneToMany(mappedBy = "id", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "checkList", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private Set<CheckListItems> checkListItems;
 
