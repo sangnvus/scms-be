@@ -24,8 +24,8 @@ public class TeamServiceImpl implements TeamService {
     private ClassRepository classRepository;
     private final ModelMapper modelMapper = new ModelMapper();
     @Override
-    public TeamDTO getTeamByStudentId(Long id) {
-        Team team = teamRepository.findByStudentId(id);
+    public TeamDTO getTeamByStudentId(Long userId, Long classId) {
+        Team team = teamRepository.findByStudentId(userId, classId);
         return modelMapper.map(team, TeamDTO.class);
     }
     public Long createTeamForImport(String teamName, Long classId) {

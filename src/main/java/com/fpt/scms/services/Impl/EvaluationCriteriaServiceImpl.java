@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.Enum.Setting;
 import com.fpt.scms.model.dto.EvaluationCriteriaDTO;
 import com.fpt.scms.model.entity.EvaluationCriteria;
 import com.fpt.scms.model.entity.Semester;
@@ -7,6 +8,7 @@ import com.fpt.scms.repository.EvaluationCriteriaRepository;
 import com.fpt.scms.repository.IterationRepository;
 import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.services.EvaluationCriteriaService;
+import com.fpt.scms.services.SettingService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,8 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
     @Autowired
     private IterationRepository iterationRepository;
     @Autowired
+    private SettingService settingService;
+    @Autowired
     private SemesterRepository semesterRepository;
     @Override
     public List<EvaluationCriteriaDTO> getAllEvaluationCriteria(Long semesterId, String classType) {
@@ -31,6 +35,16 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
             return evaluationCriterias.stream()
                     .map(evaluationCriteria -> modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class))
                     .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<EvaluationCriteriaDTO> getAllEvaluationCriteriaOG(Long semesterId, String classType) {
+        List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterId(semesterId, classType);
+        int endIndex = Math.max(0, evaluationCriterias.size() - 1);
+        List<EvaluationCriteria> subList = evaluationCriterias.subList(0, endIndex);
+        return subList.stream()
+                .map(evaluationCriteria -> modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class))
+                .collect(Collectors.toList());
     }
 
     public void updateIterationWeights(List<EvaluationCriteriaDTO> evaluationCriteriaDTOS) {

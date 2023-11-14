@@ -64,13 +64,6 @@ public class IterationServiceImpl implements IterationService {
         Iteration updatedIteration = iterationRepository.save(iteration);
         return modelMapper.map(updatedIteration, IterationResponseDTO.class);
     }
-    @Override
-    public List<IterationResponseDTO> getAllIterationActive() {
-        List<Iteration> activeIterations = iterationRepository.findActiveIterations();
-        return activeIterations.stream()
-                .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
-                .collect(Collectors.toList());
-    }
 
     @Override
     public List<IterationResponseDTO> getFirstNActiveIterations(int count) {
@@ -84,6 +77,15 @@ public class IterationServiceImpl implements IterationService {
     @Override
     public List<IterationResponseDTO> getAllIterationActive(Long semesterId, com.fpt.scms.model.Enum.Setting classType) {
         int number = settingService.getNumberIteration(semesterId, classType);
+        List<Iteration> allActiveIterations = iterationRepository.findActiveIterations();
+        List<Iteration> activeIterations = allActiveIterations.subList(0, Math.min(number, allActiveIterations.size()));
+        return activeIterations.stream()
+                .map(iteration -> modelMapper.map(iteration, IterationResponseDTO.class))
+                .collect(Collectors.toList());
+    }
+    @Override
+    public List<IterationResponseDTO> getAllIterationActiveOG(Long semesterId, com.fpt.scms.model.Enum.Setting classType) {
+        int number = settingService.getNumberIteration(semesterId, classType) -1;
         List<Iteration> allActiveIterations = iterationRepository.findActiveIterations();
         List<Iteration> activeIterations = allActiveIterations.subList(0, Math.min(number, allActiveIterations.size()));
         return activeIterations.stream()

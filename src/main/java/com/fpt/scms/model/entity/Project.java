@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+        import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
         import com.fasterxml.jackson.annotation.JsonManagedReference;
         import lombok.AllArgsConstructor;
         import lombok.Getter;
@@ -18,6 +19,7 @@ package com.fpt.scms.model.entity;
 @AllArgsConstructor
 @Entity
 @Table(name = "project")
+@JsonIgnoreProperties("team")
 public class Project {
 
     @Id
