@@ -13,7 +13,8 @@ public interface ClassUserService {
     List<ClassUserDTO> getAllClassUser(Long classId);
     List<ClassUserDTO> getAllClassUserFilter(Long semesterId, Long classId, Long teamId);
     void importFromExcel(MultipartFile file, Long classId) throws Exception;
-    List<ClassUserDTO> getClassForStudent(Long classId);
+    List<ClassUserDTO> getClassForStudent(Long id);
+    ClassUserDTO create(ClassUserDTO classUserDTO);
     ClassUser getClassUserById(Long classUserId);
     @Transactional
     void deleteSelectedClassUsers(List<Long> classUserIds);
