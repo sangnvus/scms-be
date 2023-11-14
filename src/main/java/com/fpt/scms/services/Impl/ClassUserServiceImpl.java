@@ -61,7 +61,7 @@ public class ClassUserServiceImpl implements ClassUserService {
     public ClassUserDTO create(ClassUserDTO classUserDTO) {
         ClassUser classUser = modelMapper.map(classUserDTO, ClassUser.class);
         classUser = classUserRepository.save(classUser);
-        return modelMapper.map(classUser, ClassUserDTO.class);
+        return classUserDTO;
     }
 
     @Override
@@ -118,7 +118,7 @@ public class ClassUserServiceImpl implements ClassUserService {
     @Override
     public List<ClassUserDTO> getClassForStudent(Long id) {
         return  classUserRepository.findClassByStudentId(id)
-        .stream()
+                .stream()
                 .map(classUserDTO -> modelMapper.map(classUserDTO, ClassUserDTO.class))
                 .collect(Collectors.toList());
 

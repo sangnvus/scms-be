@@ -23,14 +23,6 @@ public class ClassUserController {
         return  classUserService.getAllClassUser(classId);
     }
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
-    @RequestMapping(value = "teacher/allFilter/", method = RequestMethod.GET, produces = "application/json")
-    public List<ClassUserDTO> getAllClassUserFilter(
-            @RequestParam(required = false) Long semesterId,
-            @RequestParam(required = false) Long classId,
-            @RequestParam(required = false) Long teamId) {
-        return  classUserService.getAllClassUserFilter(semesterId,classId,teamId);
-    }
-    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "teacher/totalUser/", method = RequestMethod.GET, produces = "application/json")
     public List<Integer> getTotalUserBuClass(@RequestParam Long classId) {
         return Collections.singletonList(classUserService.getCountTotalUser(classId));
@@ -61,14 +53,10 @@ public class ClassUserController {
             return ResponseEntity.badRequest().body("Error importing: " + e.getMessage());
         }
     }
+
     @PreAuthorize("hasRole('ROLE_TEACHER')")
-    @DeleteMapping("/teacher/deleteSelected")
-    public ResponseEntity<?> deleteSelectedClassUsers(@RequestBody List<Long> classUserIds) {
-        try {
-            classUserService.deleteSelectedClassUsers(classUserIds);
-            return ResponseEntity.ok("Selected Student deleted successfully!");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error during deletion: " + e.getMessage());
-        }
+    @RequestMapping(value = "/teacher/create", method = RequestMethod.POST, produces = "application/json")
+    public ClassUserDTO getAllClassUser(@RequestBody ClassUserDTO classUserDTO) {
+        return  classUserService.create(classUserDTO);
     }
 }
