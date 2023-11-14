@@ -75,7 +75,7 @@ public class ProjectBacklogController {
         List<String> feedback = service.updateProjectBacklogs(projectId, featureId, functionName, projectBacklogDTOs);
         return ResponseEntity.ok(feedback);
     }
-    @PutMapping("/update-backlog")
+    @PutMapping(value = "/update-backlog" ,  consumes = "application/json")
     public ResponseEntity<String> updateProjectBacklog(
             @RequestBody ProjectBacklogDTO projectBacklogDTO) {
         String feedback = service.updateProjectBacklog(projectBacklogDTO);

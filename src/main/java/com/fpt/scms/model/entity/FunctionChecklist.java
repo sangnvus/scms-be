@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fpt.scms.model.Enum.FunctionChecklistStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(name = "function_checklist")
 public class FunctionChecklist {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,6 +25,7 @@ public class FunctionChecklist {
 
     @ManyToOne
     @JoinColumn(name = "project_backlog_id",  updatable = false)
+    @JsonBackReference("project_backlog_function-checklist")
     private ProjectBacklog projectBacklog;
 
     @ManyToOne

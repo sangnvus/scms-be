@@ -1,5 +1,6 @@
 package com.fpt.scms.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,6 +33,7 @@ public class Team {
 
     @ManyToOne
     @JoinColumn(name = "project_id", referencedColumnName = "project_id" )
+    @JsonBackReference
     private Project project;
 
     @ManyToOne
@@ -69,9 +71,9 @@ public class Team {
     private String technology;
 
     @OneToMany(mappedBy = "teamId")
-    @JsonManagedReference
+    @JsonManagedReference("class-user-team")
     private Set<ClassUser> classUsers;
     @OneToMany(mappedBy = "team")
-    @JsonManagedReference
+    @JsonManagedReference("projectBacklog-team")
     private Set<ProjectBacklog> projectBacklogs;
 }

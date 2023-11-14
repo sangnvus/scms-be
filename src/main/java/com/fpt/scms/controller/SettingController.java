@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
 @RequestMapping("/api/setting")
 public class SettingController {
     @Autowired
@@ -24,10 +23,13 @@ public class SettingController {
     private PackageEvaluationService packageEvaluationService;
     @Autowired
     private EvaluationCriteriaService evaluationCriteriaService;
+
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER')")
     @RequestMapping(value = "class-block5-setting/{semesterId}", method = RequestMethod.GET, produces = "application/json")
     public SettingDTO ClassBlock5Setting( @PathVariable Long semesterId) {
         return settingService.findSettingForClassBlock5(semesterId );
     }
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER')")
     @RequestMapping(value = "class-block10-setting/{semesterId}", method = RequestMethod.GET, produces = "application/json")
     public SettingDTO ClassBlock10Setting( @PathVariable Long semesterId) {
         return settingService.findSettingForClassBlock10(semesterId);
@@ -42,12 +44,13 @@ public class SettingController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update settings: " + e.getMessage());
         }
     }
-    @PreAuthorize(" hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER') or hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "iterations/{semesterId}",  method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<List<SettingDTO>> getIterationSettingsBySemesterId(@PathVariable(required = false) Long semesterId) {
         List<SettingDTO> iterationSettings = settingService.findIterationSettingsBySemesterId(semesterId);
         return ResponseEntity.ok(iterationSettings);
     }
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER')")
     @RequestMapping(value = "/iteration", method = RequestMethod.GET, produces = "application/json")
     public List<EvaluationCriteriaDTO> getAllEvaluationCriteria(
             @RequestParam Long semesterId,
@@ -55,7 +58,7 @@ public class SettingController {
     {
         return  evaluationCriteriaService.getAllEvaluationCriteria(semesterId, classType);
     }
-
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER')")
     @RequestMapping(value = "/iterationEachIter", method = RequestMethod.GET, produces = "application/json")
     public EvaluationCriteriaDTO getAllEvaluationCriteriaEachIter(
             @RequestParam Long semesterId,
