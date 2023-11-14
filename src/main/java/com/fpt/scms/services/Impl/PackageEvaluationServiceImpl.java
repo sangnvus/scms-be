@@ -18,6 +18,8 @@ import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class PackageEvaluationServiceImpl implements PackageEvaluationService {
@@ -46,10 +48,6 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                         ongoingDataDTO.getIterationName());
         PackageEvaluation existingPackageEvaluation = packageEvaluationRepository
                 .findByClassUserIdAndCriteriaId(ongoingDataDTO.getClassUserId(), evaluationCriteria.getCriteriaId());
-        com.fpt.scms.model.Enum.Setting classType = Setting.valueOf(ongoingDataDTO.getClassType());
-
-        int totalIter = iterationService.getAllIterationActive(ongoingDataDTO.getSemesterId(),classType).size();
-
         ClassUser classUser = classUserService.getClassUserById(ongoingDataDTO.getClassUserId());
         if (existingPackageEvaluation != null) {
             existingPackageEvaluation.setSrsGrade(ongoingDataDTO.getSrsGrade());
@@ -57,50 +55,77 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
             existingPackageEvaluation.setLocGrade(ongoingDataDTO.getLocGrade());
             packageEvaluationRepository.saveAndFlush(existingPackageEvaluation);
             if (ongoingDataDTO.getIterationName().equals("Iteration 1")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * existingPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * existingPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * existingPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * existingPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval1(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
-                getupdateOgGrade(ogGrade);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 2")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * existingPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * existingPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * existingPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * existingPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval2(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 3")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * existingPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * existingPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * existingPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * existingPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval3(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 4")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * existingPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * existingPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * existingPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * existingPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval4(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 5")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * existingPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * existingPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * existingPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * existingPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval5(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 6")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * existingPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * existingPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * existingPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * existingPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval6(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
+            double og1 = (classUser.getOngoingEval1() != null ? classUser.getOngoingEval1() : 0.0);
+            double og2 = (classUser.getOngoingEval2() != null ? classUser.getOngoingEval2() : 0.0);
+            double og3 = (classUser.getOngoingEval3() != null ? classUser.getOngoingEval3() : 0.0);
+            double og4 = (classUser.getOngoingEval4() != null ? classUser.getOngoingEval4() : 0.0);
+            double og5 = (classUser.getOngoingEval5() != null ? classUser.getOngoingEval5() : 0.0);
+            double og6 = (classUser.getOngoingEval6() != null ? classUser.getOngoingEval6() : 0.0);
+            double weightOg1 = Optional.ofNullable(evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 1"))
+                    .map(EvaluationCriteria::getEvaluationWeight)
+                    .orElse(0.0);
+            double weightOg2 = Optional.ofNullable(evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 2"))
+                    .map(EvaluationCriteria::getEvaluationWeight)
+                    .orElse(0.0);
+            double weightOg3 = Optional.ofNullable(evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 3"))
+                    .map(EvaluationCriteria::getEvaluationWeight)
+                    .orElse(0.0);
+            double weightOg4 = Optional.ofNullable(evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 4"))
+                    .map(EvaluationCriteria::getEvaluationWeight)
+                    .orElse(0.0);
+            double weightOg5 = Optional.ofNullable(evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 5"))
+                    .map(EvaluationCriteria::getEvaluationWeight)
+                    .orElse(0.0);
+            double weightOg6 = Optional.ofNullable(evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 6"))
+                    .map(EvaluationCriteria::getEvaluationWeight)
+                    .orElse(0.0);
+            double totalOg = og1 * weightOg1 + og2 * weightOg2 + og3 * weightOg3 + og4 * weightOg4 + og5 * weightOg5 + og6 * weightOg6;
+            classUser.setTotalOngoingEval(totalOg/100);
+            classUserRepository.saveAndFlush(classUser);
+        }
 
-        } else {
+        else {
             PackageEvaluation newPackageEvaluation = new PackageEvaluation();
             newPackageEvaluation.setClassUserId(classUser);
             newPackageEvaluation.setEvaluationCriteria(evaluationCriteria);
@@ -109,47 +134,81 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
             newPackageEvaluation.setLocGrade(ongoingDataDTO.getLocGrade());
             packageEvaluationRepository.save(newPackageEvaluation);
             if (ongoingDataDTO.getIterationName().equals("Iteration 1")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * newPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * newPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * newPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * newPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval1(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 2")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * newPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * newPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * newPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * newPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval2(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 3")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * newPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * newPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * newPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * newPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval3(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 4")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * newPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * newPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * newPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * newPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval4(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 5")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * newPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * newPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * newPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * newPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval5(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
             if (ongoingDataDTO.getIterationName().equals("Iteration 6")) {
-                double ogGrade = (evaluationCriteria.getFinalSRSWeight() * newPackageEvaluation.getSrsGrade()
+                double ogGrade = (evaluationCriteria.getOngoingSRSWeight() * newPackageEvaluation.getSrsGrade()
                         + evaluationCriteria.getOngoingSDSWeight() * newPackageEvaluation.getSdsGrade()
                         + evaluationCriteria.getOngoingCodingWeight() * newPackageEvaluation.getLocGrade()) / 100;
                 classUser.setOngoingEval6(ogGrade);
                 classUserRepository.saveAndFlush(classUser);
             }
+            double og1 = (classUser.getOngoingEval1() != null ? classUser.getOngoingEval1() : 0.0);
+            double og2 = (classUser.getOngoingEval2() != null ? classUser.getOngoingEval2() : 0.0);
+            double og3 = (classUser.getOngoingEval3() != null ? classUser.getOngoingEval3() : 0.0);
+            double og4 = (classUser.getOngoingEval4() != null ? classUser.getOngoingEval4() : 0.0);
+            double og5 = (classUser.getOngoingEval5() != null ? classUser.getOngoingEval5() : 0.0);
+            double og6 = (classUser.getOngoingEval6() != null ? classUser.getOngoingEval6() : 0.0);
+            double weightOg1 = Objects.requireNonNullElse(
+                    evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 1").getEvaluationWeight(),
+                    0.0
+            );
+            double weightOg2 = Objects.requireNonNullElse(
+                    evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 2").getEvaluationWeight(),
+                    0.0
+            );
+            double weightOg3 = Objects.requireNonNullElse(
+                    evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 3").getEvaluationWeight(),
+                    0.0
+            );
+            double weightOg4 = Objects.requireNonNullElse(
+                    evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 4").getEvaluationWeight(),
+                    0.0
+            );
+            double weightOg5 = Objects.requireNonNullElse(
+                    evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 5").getEvaluationWeight(),
+                    0.0
+            );
+            double weightOg6 = Objects.requireNonNullElse(
+                    evaluationCriteriaService.getEvaluationCriteriaCalculate(ongoingDataDTO.getSemesterId(), ongoingDataDTO.getClassType(), "Iteration 6").getEvaluationWeight(),
+                    0.0
+            );
+
+            double totalOg = og1 * weightOg1 + og2 * weightOg2 + og3 * weightOg3 + og4 * weightOg4 + og5 * weightOg5 + og6 * weightOg6;
+            classUser.setTotalOngoingEval(totalOg/100);
+            classUserRepository.saveAndFlush(classUser);
         }
     }
 

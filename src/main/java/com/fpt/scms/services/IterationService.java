@@ -12,9 +12,11 @@ public interface IterationService {
     IterationResponseDTO createIteration(IterationResponseDTO iterationDTO);
 
     IterationResponseDTO updateIteration(IterationResponseDTO iterationDTO);
-    List<IterationResponseDTO> getAllIterationActive();
+
     List<IterationResponseDTO> getFirstNActiveIterations(int count);
+
     List<IterationResponseDTO> getAllIterationActive(Long semesterId, com.fpt.scms.model.Enum.Setting classType);
+    List<IterationResponseDTO> getAllIterationActiveOG(Long semesterId, com.fpt.scms.model.Enum.Setting classType);
 
     List<IterationResponseDTO> getAllIterationBySemesterAndClass(Long semesterId,Long classId);
 }

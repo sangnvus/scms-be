@@ -25,8 +25,8 @@ public class TeamController {
     @Autowired
     private CheckListService checkListService;
     @GetMapping("student")
-    public TeamDTO getTeamByStudent(@RequestParam Long studentId){
-    return teamService.getTeamByStudentId(studentId);
+    public TeamDTO getTeamByStudent(@RequestParam Long studentId, @RequestParam Long classId){
+        return teamService.getTeamByStudentId(studentId, classId);
     }
 
     @RequestMapping(value = "/update", method = RequestMethod.POST, produces = "application/json")
