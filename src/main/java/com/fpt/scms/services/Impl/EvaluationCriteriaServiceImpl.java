@@ -132,7 +132,6 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
                 evaluationCriteriaDTO.getClassType(),
                 evaluationCriteriaDTO.getIteration().getIterationId()
         );
-
         if (iterationSetting != null) {
             iterationSetting.setOngoingSRSWeight(evaluationCriteriaDTO.getOngoingSRSWeight());
             iterationSetting.setOngoingSDSWeight(evaluationCriteriaDTO.getOngoingSDSWeight());
@@ -145,9 +144,11 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
     public void updateEvaluationCriteriaFinal(List<EvaluationCriteriaDTO> evaluationCriteriaDTOS) {
         List<EvaluationCriteria> updatedCriteriaList = new ArrayList<>();
         for (EvaluationCriteriaDTO weightDTO : evaluationCriteriaDTOS) {
+            Double projectIntroduction = weightDTO.getProjectIntroduction();
             Double projectImplementation = weightDTO.getProjectImplementation();
             Double finalSRSWeight = weightDTO.getFinalSRSWeight();
             Double finalSDSWeight = weightDTO.getFinalSDSWeight();
+            Double qAndA = weightDTO.getQAndA();
             Double teamWorkingWeight = weightDTO.getTeamWorkingWeight();
             Double finalMaxLoc = weightDTO.getFinalMaxLoc();
             Long semesterId = weightDTO.getSemester().getSemesterId();
@@ -156,10 +157,12 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
                 List<EvaluationCriteria> evaluationCriteria = evaluationCriteriaRepository.findAllBySemesterIdFinal(semesterId);
                 if (evaluationCriteria != null) {
                     for (EvaluationCriteria criteria : evaluationCriteria) {
+                        criteria.setProjectIntroduction(projectIntroduction);
                         criteria.setProjectImplementation(projectImplementation);
                         criteria.setFinalSRSWeight(finalSRSWeight);
                         criteria.setFinalSDSWeight(finalSDSWeight);
                         criteria.setTeamWorkingWeight(teamWorkingWeight);
+                        criteria.setQAndA(qAndA);
                         criteria.setFinalMaxLoc(finalMaxLoc);
                         updatedCriteriaList.add(criteria);
                     }
@@ -169,6 +172,26 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
         evaluationCriteriaRepository.saveAll(updatedCriteriaList);
     }
 
+    public void updateEvaluationCriteriaFinal2(List<EvaluationCriteriaDTO> evaluationCriteriaDTOS) {
+        List<EvaluationCriteria> updatedCriteriaList = new ArrayList<>();
+        for (EvaluationCriteriaDTO weightDTO : evaluationCriteriaDTOS) {
+            Double totalOngoingWeight = weightDTO.getTotalOngoingWeight();
+            Double finalWeight = weightDTO.getFinalWeight();
+            Long semesterId = weightDTO.getSemester().getSemesterId();
+
+            if (semesterId != null) {
+                List<EvaluationCriteria> evaluationCriteria = evaluationCriteriaRepository.findAllBySemesterIdFinal(semesterId);
+                if (evaluationCriteria != null) {
+                    for (EvaluationCriteria criteria : evaluationCriteria) {
+                        criteria.setTotalOngoingWeight(totalOngoingWeight);
+                        criteria.setFinalWeight(finalWeight);
+                        updatedCriteriaList.add(criteria);
+                    }
+                }
+            }
+        }
+        evaluationCriteriaRepository.saveAll(updatedCriteriaList);
+    }
     @Override
     public EvaluationCriteria getEvaluationCriteriaCalculate(Long semesterId, String classType, String iterationName) {
         EvaluationCriteria evaluationCriteria = evaluationCriteriaRepository.findByIterationNameAndSemesterId(semesterId, classType, iterationName);
@@ -179,6 +202,12 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
         }
     }
     public List<EvaluationCriteriaDTO>getAllEvaluationCriteriaFinal(Long semesterId){
+        List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterIdFinal(semesterId);
+        return evaluationCriterias.stream()
+                .map(evaluationCriteria -> modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class))
+                .collect(Collectors.toList());
+    }
+    public List<EvaluationCriteriaDTO>getAllEvaluationCriteriaFinal2(Long semesterId){
         List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterIdFinal(semesterId);
         return evaluationCriterias.stream()
                 .map(evaluationCriteria -> modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class))

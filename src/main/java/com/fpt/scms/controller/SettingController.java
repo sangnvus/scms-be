@@ -84,6 +84,12 @@ public class SettingController {
     {
         return  evaluationCriteriaService.getAllEvaluationCriteriaFinal(semesterId);
     }
+    @RequestMapping(value = "/iterationFinal2", method = RequestMethod.GET, produces = "application/json")
+    public List<EvaluationCriteriaDTO> getAllEvaluationCriteriaFinal2(
+            @RequestParam Long semesterId)
+    {
+        return  evaluationCriteriaService.getAllEvaluationCriteriaFinal2(semesterId);
+    }
     @RequestMapping(value = "/iterationOG", method = RequestMethod.GET, produces = "application/json")
     public List<EvaluationCriteriaDTO> getAllEvaluationCriteriaOG(
             @RequestParam Long semesterId,
@@ -112,6 +118,18 @@ public class SettingController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
         }
     }
+
+    @RequestMapping(value = "/criteria/updateFinal2", method = RequestMethod.POST, produces = "application/json")
+    public ResponseEntity<?> updateEvaluationCriteriaFinal2(@RequestBody List<EvaluationCriteriaDTO> evaluationCriteriaDTOS) {
+        try {
+            evaluationCriteriaService.updateEvaluationCriteriaFinal2(evaluationCriteriaDTOS);
+            return ResponseEntity.ok("Evaluation criteria updated successfully");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
+        }
+    }
+
     @RequestMapping(value = "/getEvaluationCriteriaCalculate", method = RequestMethod.GET, produces = "application/json")
     public EvaluationCriteria getEvaluationCriteriaCalculate(
             @RequestParam Long semesterId,

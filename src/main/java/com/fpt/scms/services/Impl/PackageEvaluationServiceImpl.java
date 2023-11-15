@@ -122,6 +122,7 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     .orElse(0.0);
             double totalOg = og1 * weightOg1 + og2 * weightOg2 + og3 * weightOg3 + og4 * weightOg4 + og5 * weightOg5 + og6 * weightOg6;
             classUser.setTotalOngoingEval(totalOg/100);
+            if(totalOg<5.0) {classUser.setUserNotes("No");}else {classUser.setUserNotes("Yes");}
             classUserRepository.saveAndFlush(classUser);
         }
 
@@ -208,6 +209,7 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
 
             double totalOg = og1 * weightOg1 + og2 * weightOg2 + og3 * weightOg3 + og4 * weightOg4 + og5 * weightOg5 + og6 * weightOg6;
             classUser.setTotalOngoingEval(totalOg/100);
+            if(totalOg<5.0) {classUser.setUserNotes("No");}else {classUser.setUserNotes("Yes");}
             classUserRepository.saveAndFlush(classUser);
         }
     }
