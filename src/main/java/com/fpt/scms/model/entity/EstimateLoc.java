@@ -8,12 +8,7 @@ import javax.persistence.*;
 @Data
 public class EstimateLoc {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
     private String language;
-    private int numberOfInputOutput;
-    private int numberLocOutput;
-    private double loc;
-    @ManyToOne
-    private Feature feature;
+    private int numberOfLocInput;
+
 }
