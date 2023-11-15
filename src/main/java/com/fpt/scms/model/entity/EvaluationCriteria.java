@@ -28,10 +28,6 @@ public class EvaluationCriteria {
     @Column(name = "class_type")
     private String classType;
 
-    @ManyToOne
-    @JoinColumn(name = "package_evaluation_id", referencedColumnName = "package_evaluation_id")
-    private PackageEvaluation packageEvaluation;
-
     @Column(name = "evaluation_weight")
     private Double evaluationWeight;
 
@@ -47,8 +43,12 @@ public class EvaluationCriteria {
     @Column(name = "max_loc")
     private Double maxLoc;
 
+    @Column(name = "project_introduction")
+    private Double projectIntroduction;
+
     @Column(name = "project_implementation")
     private Double projectImplementation;
+
 
     @Column(name = "final_SRS_weight")
     private Double finalSRSWeight;
@@ -59,8 +59,17 @@ public class EvaluationCriteria {
     @Column(name = "team_working_weight")
     private Double teamWorkingWeight;
 
+    @Column(name = "q_and_a")
+    private Double qAndA;
+
     @Column(name = "final_max_loc")
     private Double finalMaxLoc;
+
+    @Column(name = "total_ongoing_weight")
+    private Double totalOngoingWeight;
+
+    @Column(name = "final_weight")
+    private Double finalWeight;
 
     @Column(name = "status", columnDefinition = "VARCHAR(50) DEFAULT 'ACTIVE'")
     private String status;

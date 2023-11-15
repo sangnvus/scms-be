@@ -14,17 +14,20 @@ public class EvaluationCriteriaDTO {
     private Semester semester;
     private Iteration iteration;
     private String classType;
-    private PackageEvaluationDTO packageEvaluation;
     private Double evaluationWeight;
     private Double ongoingSRSWeight;
     private Double ongoingSDSWeight;
     private Double ongoingCodingWeight;
     private Double maxLoc;
+    private Double projectIntroduction;
     private Double projectImplementation;
     private Double finalSRSWeight;
     private Double finalSDSWeight;
     private Double teamWorkingWeight;
+    private Double qAndA;
     private Double finalMaxLoc;
+    private Double totalOngoingWeight;
+    private Double finalWeight;
     private String status;
     private String description;
 }
