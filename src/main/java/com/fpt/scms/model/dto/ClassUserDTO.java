@@ -30,4 +30,5 @@ public class ClassUserDTO {
     private String studentName;
     private String teamName;
     private String classCode;
+    private Double finalPresentationResit;
 }

@@ -70,4 +70,7 @@ public class ClassUser {
 
     @Column(name = "status", columnDefinition = "VARCHAR(250) DEFAULT 'ACTIVE'")
     private String status;
+
+    @Column(name = "final_presentation_resit")
+    private Double finalPresentationResit;
 }
