@@ -46,7 +46,7 @@ public class CheckListServiceImpl implements CheckListService {
             return modelMapper.map(updateCheckList, CheckListResponseDTO.class);
         }
 
-    throw new IllegalArgumentException("Role not found with ID: " + checkListResponseDTO.getId());
+    throw new IllegalArgumentException(" Checklist not found with ID: " + checkListResponseDTO.getId());
 
     }
 

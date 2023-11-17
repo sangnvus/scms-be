@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -121,6 +122,25 @@ public class ClassUserServiceImpl implements ClassUserService {
                 .map(classUserDTO -> modelMapper.map(classUserDTO, ClassUserDTO.class))
                 .collect(Collectors.toList());
 
+    }
+
+    @Override
+    public ClassUserDTO updateClassUserDTO(ClassUserDTO classUserDTO) {
+        Optional<ClassUser> optionalClassUser = classUserRepository.findById(classUserDTO.getClassUserId());
+       if(optionalClassUser.isPresent()){
+           ClassUser classUser = optionalClassUser.get();
+           modelMapper.map(classUserDTO,classUser);
+           ClassUser updateClassUser = classUserRepository.save(classUser);
+           return modelMapper.map(updateClassUser, ClassUserDTO.class);
+       }
+
+        throw new IllegalArgumentException("Class user not found with ID: " + classUserDTO.getClassUserId());    }
+
+    @Override
+    public ClassUserDTO deleteClassUserDTO(ClassUserDTO classUserDTO) {
+        ClassUser classUser = modelMapper.map(classUserDTO, ClassUser.class);
+        classUserRepository.deleteById(classUser.getClassUserId());
+   return modelMapper.map(classUser,ClassUserDTO.class);
     }
 
     @Override

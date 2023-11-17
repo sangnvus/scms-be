@@ -17,7 +17,7 @@ import java.util.List;
 public class ClassUserController {
     @Autowired
     ClassUserService classUserService;
-    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT') OR hasRole('ROLE_HEADOFDEPARTMENT')")
     @RequestMapping(value = "teacher/all/", method = RequestMethod.GET, produces = "application/json")
     public List<ClassUserDTO> getAllClassUser(@RequestParam Long classId) {
         return  classUserService.getAllClassUser(classId);
