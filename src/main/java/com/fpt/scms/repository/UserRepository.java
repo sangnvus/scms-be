@@ -27,4 +27,6 @@ public interface UserRepository  extends JpaRepository<User, Long> {
 @Query("SELECT u FROM User u WHERE u.rollNumber LIKE :rollNumber")
 Optional<User> findByRollNumber(String rollNumber);
 
+    @Query("SELECT u from User u where u.email = :email")
+    User findUserByEmail(String email);
 }
