@@ -48,6 +48,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     private FunctionChecklistRepository functionChecklistRepository;
     @Autowired
     private CheckListItemsRepository checkListItemsRepository;
+    @Autowired
+    private ClassUserRepository classUserRepository;
     private final ModelMapper modelMapper = new ModelMapper();
 
     private static final Logger log = LoggerFactory.getLogger(ProjectBacklogServiceImpl.class);
@@ -546,5 +548,15 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         }
 
         return functionChecklistDTOS;
+    }
+
+    @Override
+    public TotalLocProjectBacklogDTO getTotalLocIter(Long teamId ,Long userId) {
+        return backlogRepository.getTotalLocByUser(teamId,userId);
+    }
+    @Override
+    public TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(Long classUserId) {
+        ClassUser classUser = classUserRepository.findByClassUserId(classUserId);
+        return backlogRepository.getTotalLocByUser(classUser.getTeamId().getTeamId(),classUser.getUserId().getUserId());
     }
 }

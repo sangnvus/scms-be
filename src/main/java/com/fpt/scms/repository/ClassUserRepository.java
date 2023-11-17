@@ -28,8 +28,9 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
             "WHERE ?1 IS NULL OR c.semester.semesterId = ?1 AND ?2 IS NULL OR cu.classId.classId = ?2 AND ?3 IS NULL OR cu.teamId.teamId = ?3")
     List<ClassUserDTO> getAllBySemesterIdClassIdTeamId(@Param("semesterId")Long semesterId, @Param("classId") Long classId, @Param("teamId") Long teamId);
 
-    @Query("SELECT cu FROM ClassUser cu WHERE cu.userId = :userId AND cu.classId = :classId")
-    ClassUser findByClassIdAndUserId(Long classId,Long userId);
+    @Query("SELECT cu FROM ClassUser cu WHERE cu.classUserId = :classUserId")
+    ClassUser findByClassUserId(Long classUserId);
+
     @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
             "FROM ClassUser cu " +
             "JOIN cu.userId u " +

@@ -2,6 +2,7 @@ package com.fpt.scms.repository;
 
 import com.fpt.scms.model.Enum.FunctionChecklistStatus;
 import com.fpt.scms.model.dto.ProjectWBS_DTO;
+import com.fpt.scms.model.dto.TotalLocProjectBacklogDTO;
 import com.fpt.scms.model.entity.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -68,5 +69,8 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
     List<ProjectBacklog> getByProjectId(Long projectId);
     @Query("select pb from ProjectBacklog pb where pb.team.teamId = :teamId")
     List<ProjectBacklog> getByTeamId(Long teamId);
+
+    @Query("SELECT NEW com.fpt.scms.model.dto.TotalLocProjectBacklogDTO(pb.assignee, pb.team, SUM(pb.locIter1), SUM(pb.locIter2), SUM(pb.locIter3), SUM(pb.locIter4), SUM(pb.locIter5), SUM(pb.locIter6)) FROM ProjectBacklog pb WHERE pb.team.teamId = :teamId AND pb.assignee.userId = :userId GROUP BY pb.assignee.userId")
+    TotalLocProjectBacklogDTO getTotalLocByUser(@Param("teamId") Long teamId, @Param("userId") Long userId);
 
 }
