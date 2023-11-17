@@ -35,4 +35,14 @@ public class PackageEvaluationController {
     public double getupdateOgGrade( double ogGrade) {
         return packageEvaluationService.getupdateOgGrade(ogGrade);
     }
+
+    @RequestMapping(value = "/getPackageWeight", method = RequestMethod.GET, produces = "application/json")
+    public PackageEvaluation getPackageWeightByClassUser(
+            @RequestParam Long classUserId,
+            @RequestParam Long semesterId,
+            @RequestParam String classType,
+            @RequestParam String iterationName)
+    {
+        return packageEvaluationService.getPackageWeightByClassUser(semesterId,classType,iterationName,classUserId);
+    }
 }

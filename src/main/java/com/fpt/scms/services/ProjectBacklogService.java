@@ -26,4 +26,6 @@ public interface ProjectBacklogService {
     String updatePkgStatus(Long projectBacklogId, PackageStatus srsStatus, PackageStatus sdsStatus, PackageStatus codingStatus, PackageStatus testingStatus);
     void evaluateChecklist(Long projectBacklogId, List<ChecklistEvaluationDTO> checklistEvaluationDTOS, boolean isEdit);
     List<FunctionChecklistDTO> getChecklistEvaluationsByProjectBacklogIdAndIterationId(Long projectBacklogId, Long iterationId);
+    TotalLocProjectBacklogDTO getTotalLocIter(Long teamId, Long userId);
+    TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(Long classUserId);
 }

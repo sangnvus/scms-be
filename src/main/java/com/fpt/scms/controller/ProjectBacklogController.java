@@ -159,4 +159,12 @@ public class ProjectBacklogController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    @RequestMapping(value = "/getToalLocByClassUser", method = RequestMethod.GET, produces = "application/json")
+    public TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(
+            @RequestParam Long classUserId)
+
+    {
+        return service.getTotalLocIterForDisPlay(classUserId);
+    }
 }

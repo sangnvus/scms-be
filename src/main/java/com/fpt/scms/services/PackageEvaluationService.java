@@ -11,6 +11,7 @@ public interface PackageEvaluationService {
 
     double getupdateOgGrade(double ogGrade);
 
-    List<PackageEvaluation> getPackageEvaluationByClassUserId(Long classUserId);
+    PackageEvaluation getPackageWeightByClassUser(Long semesterId,String classType,String iterationName,Long classUserId);
 
+    List<PackageEvaluation> getPackageEvaluationByClassUserId(Long classUserId);
 }
