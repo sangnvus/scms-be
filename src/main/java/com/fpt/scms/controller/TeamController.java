@@ -33,10 +33,12 @@ public class TeamController {
     public TeamDTO updateSTeam(@RequestBody TeamDTO teamDTO) {
         return teamService.updateTeam(teamDTO);
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/getAllProject", method = RequestMethod.GET, produces = "application/json")
     public List<ProjectDTO> getAllProject() {
         return projectService.getAllProject();
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/getAllChecklist", method = RequestMethod.GET, produces = "application/json")
     public List<CheckListResponseDTO> getAllChecklist() {
         return checkListService.getAllCheckLists();
