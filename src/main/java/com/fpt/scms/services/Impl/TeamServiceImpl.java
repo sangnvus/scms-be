@@ -35,10 +35,10 @@ public class TeamServiceImpl implements TeamService {
         Team team = teamRepository.findByStudentId(userId, classId);
         return modelMapper.map(team, TeamDTO.class);
     }
-    public Long createTeamForImport(String teamName, Long classId) {
+    public Team createTeamForImport(String teamName, Long classId) {
         Team existingTeam = teamRepository.findByTeamName(teamName, classId);
         if (existingTeam != null) {
-            return existingTeam.getTeamId();
+            return existingTeam;
         } else {
             Team newTeam = new Team();
             newTeam.setTeamName(teamName);
@@ -46,7 +46,7 @@ public class TeamServiceImpl implements TeamService {
             newTeam.setClassEntity(classEntity);
             newTeam.setCreatedAt(LocalDateTime.now());
             teamRepository.save(newTeam);
-            return newTeam.getTeamId();
+            return newTeam;
         }
     }
 

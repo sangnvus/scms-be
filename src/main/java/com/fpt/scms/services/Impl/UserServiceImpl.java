@@ -7,6 +7,7 @@ import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
 import com.fpt.scms.model.entity.*;
+import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.repository.RoleRepository;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.services.UserService;
@@ -25,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
 import java.io.InputStream;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -118,13 +120,21 @@ public class UserServiceImpl implements UserService {
 
         );
     }
-    public Long getUserIdByRollNumber(String rollNumber) {
-        User user = userRepository.findByRollNumber(rollNumber)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "rollNumber", rollNumber));
-        return user.getUserId();
+    public User createUserForImport(String rollNumber, String studentName, String email) {
+        User existingUser = userRepository.findUserByEmail(email);
+        if (existingUser != null) {
+            return existingUser;
+        } else {
+            User newUser = new User();
+            newUser.setRollNumber(rollNumber);
+            newUser.setFullName(studentName);
+            newUser.setEmail(email);
+            newUser.setProvider(AuthProvider.google);
+            newUser.setStatus(Status.ACTIVE);
+            userRepository.save(newUser);
+            return newUser;
+        }
     }
-
-
 
 
     @Override

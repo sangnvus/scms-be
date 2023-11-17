@@ -77,7 +77,6 @@ public class ProjectController {
     @GetMapping("/hod/import-project/download-template")
     public void downloadTemplate(HttpServletResponse response) {
         String resourcePath = "Template/Import_Project.xlsx";
-
         try (InputStream templateStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {
             if (templateStream == null) {
                 throw new RuntimeException("Template file not found");

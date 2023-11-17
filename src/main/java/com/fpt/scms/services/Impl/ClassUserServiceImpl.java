@@ -1,8 +1,9 @@
 package com.fpt.scms.services.Impl;
 
-import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.model.entity.ClassUser;
+import com.fpt.scms.model.entity.Team;
+import com.fpt.scms.model.entity.User;
 import com.fpt.scms.repository.ClassUserRepository;
 import com.fpt.scms.services.ClassUserService;
 import com.fpt.scms.services.TeamService;
@@ -60,7 +61,7 @@ public class ClassUserServiceImpl implements ClassUserService {
 
     public ClassUserDTO create(ClassUserDTO classUserDTO) {
         ClassUser classUser = modelMapper.map(classUserDTO, ClassUser.class);
-        classUser = classUserRepository.save(classUser);
+        classUserRepository.save(classUser);
         return classUserDTO;
     }
 
@@ -68,26 +69,24 @@ public class ClassUserServiceImpl implements ClassUserService {
     public void importFromExcel(MultipartFile file, Long classId) throws Exception {
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
-            Row firstRow = sheet.getRow(0);
-            String formatFile = firstRow.getCell(0).getStringCellValue() +" "+ firstRow.getCell(1).getStringCellValue()+ " "+firstRow.getCell(2).getStringCellValue()+" "+firstRow.getCell(3).getStringCellValue();
+            Row fifthRow = sheet.getRow(4);
+            String formatFile = fifthRow.getCell(0).getStringCellValue() + " " + fifthRow.getCell(1).getStringCellValue() + " "
+                    + fifthRow.getCell(2).getStringCellValue() + " " + fifthRow.getCell(3).getStringCellValue() +" " + fifthRow.getCell(4).getStringCellValue();
             log.error(formatFile);
-            if (!"No Student_roll_number Student_name Team".equals(formatFile)) {
+            if (!"No Student_roll_number Student_name Email Team".equals(formatFile)) {
                 throw new RuntimeException("Your file uploaded has the wrong format");
             }
-            System.out.println(formatFile);
-
-
-            int firstDataRowIndex = 1;
+            int firstDataRowIndex = 5;
             for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
-                if (row.getCell(1).getStringCellValue() == "") {
+                if (row.getCell(1) == null || row.getCell(1).getStringCellValue().trim().isEmpty()) {
                     break;
                 }
                 Cell cellStudent_roll_number = row.getCell(1);
                 Cell cellStudent_Name = row.getCell(2);
-                Cell cellTeam = row.getCell(3);
-                ClassUserDTO classUserDTO = getClassUserDTO(cellStudent_roll_number,cellStudent_Name, cellTeam,classId);
-
+                Cell cellEmail = row.getCell(3);
+                Cell cellTeam = row.getCell(4);
+                ClassUserDTO classUserDTO = getClassUserDTO(cellStudent_roll_number,cellStudent_Name,cellEmail, cellTeam,classId);
                 try {
                     create(classUserDTO);
                 }catch (RuntimeException e) {
@@ -98,21 +97,35 @@ public class ClassUserServiceImpl implements ClassUserService {
             throw new RuntimeException("Failed to import data from Excel file: " + e.getMessage());
         }
     }
-
-    private ClassUserDTO getClassUserDTO(Cell cellStudent_roll_number, Cell cellStudent_Name, Cell cellTeam, Long classId) {
-        String rollNumber = cellStudent_roll_number.getStringCellValue();
-        String studentName = cellStudent_Name.getStringCellValue();
-        Double teamName = cellTeam.getNumericCellValue();
-        Long teamId = teamService.createTeamForImport(String.valueOf(teamName), classId);
-        Long userId = userService.getUserIdByRollNumber(rollNumber);
+    private ClassUserDTO getClassUserDTO(Cell cellStudent_roll_number, Cell cellStudent_Name, Cell cellEmail, Cell cellTeam, Long classId) {
+        String rollNumber = getStringValue(cellStudent_roll_number);
+        String studentName = getStringValue(cellStudent_Name);
+        String email = getStringValue(cellEmail);
+        String teamName = getStringValue(cellTeam);
+        Team team = teamService.createTeamForImport(teamName, classId);
+        User user = userService.createUserForImport(rollNumber, studentName, email);
         ClassUserDTO classUserDTO = new ClassUserDTO();
-        classUserDTO.setUserId(userId);
+        classUserDTO.setUserId(user.getUserId());
         classUserDTO.setRollNumber(rollNumber);
         classUserDTO.setStudentName(studentName);
-        classUserDTO.setTeamId(teamId);
+        classUserDTO.setTeamId(team.getTeamId());
         classUserDTO.setClassId(classId);
-        log.error(rollNumber +" "+ studentName +" " + teamName );
+
+        log.error(rollNumber + " " + studentName + " " + teamName);
         return classUserDTO;
+    }
+    private String getStringValue(Cell cell) {
+        if (cell == null) {
+            return "";
+        }
+        switch (cell.getCellType()) {
+            case STRING:
+                return cell.getStringCellValue().trim();
+            case NUMERIC:
+                return String.valueOf((int) cell.getNumericCellValue());
+            default:
+                return "";
+        }
     }
 
     @Override
@@ -135,6 +148,4 @@ public class ClassUserServiceImpl implements ClassUserService {
             classUserRepository.deleteAllByClassUserIdIn(classUserIds);
         }
     }
-
-
 }
