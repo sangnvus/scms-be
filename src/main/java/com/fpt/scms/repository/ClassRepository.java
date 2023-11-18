@@ -2,6 +2,8 @@ package com.fpt.scms.repository;
 
 import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.entity.Class;
+import com.fpt.scms.model.entity.User;
+import com.fpt.scms.services.UserService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,7 +27,7 @@ public interface ClassRepository extends JpaRepository<Class,Long> {
     @Query("SELECT c FROM Class c WHERE  c.trainer.userId = :trainerId AND c.status LIKE  'ACTIVE'")
     List<Class> findAllByTrainerId(@Param("trainerId") Long trainerId);
 
-    List<Class> findBySemester_SemesterIdAndStatus(Long semester_semesterId, String status);
+    List<Class> findBySemester_SemesterIdAndStatusAndTrainer(Long semester_semesterId, String status, User user);
 
     @Query("SELECT c FROM Class c WHERE  c.trainer.userId = :trainerId AND c.semester.semesterId = :semesterId AND c.status LIKE  'ACTIVE'")
     List<Class> findAllByTrainerAndSemester(@Param("trainerId") Long trainerId, @Param("semesterId") Long semesterId);

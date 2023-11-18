@@ -5,11 +5,14 @@ import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.model.dto.ClassRequestDTO;
+import com.fpt.scms.model.entity.User;
 import com.fpt.scms.repository.ClassRepository;
 import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.repository.UserRepository;
+import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.services.ClassService;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -157,7 +160,10 @@ public class ClassServiceImpl implements ClassService {
 
     @Override
     public List<ClassResponseDTO> getAllClassesBySemester(Long semesterId, String status) {
-        return classRepository.findBySemester_SemesterIdAndStatus(semesterId, "ACTIVE")
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        return classRepository.findBySemester_SemesterIdAndStatusAndTrainer(semesterId, "ACTIVE",currentUser)
                 .stream()
                 .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
                 .collect(Collectors.toList());

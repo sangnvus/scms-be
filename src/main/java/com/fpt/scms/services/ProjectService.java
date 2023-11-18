@@ -11,12 +11,15 @@ import java.util.List;
 public interface ProjectService  {
     ProjectDTO findById(Long id);
 
-    public Page<ProjectDTO> findAll(Pageable pageable, String searchText);
+     Page<ProjectDTO> findAll(Pageable pageable, String searchText);
+     Page<ProjectDTO> findAllForStudent(Pageable pageable, String searchText);
 
     ProjectDTO create(ProjectDTO projectDTO);
 
     ProjectDTO update(  ProjectDTO projectDTO);
+    ProjectDTO updateForStudent(  ProjectDTO projectDTO);
     void delete(Long id);
+    void deleteForStudent(Long id);
      List<String> importFromExcel(MultipartFile file) throws Exception;
     List<ProjectDTO> getAllProject();
 }

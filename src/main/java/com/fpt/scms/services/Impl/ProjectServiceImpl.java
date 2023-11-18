@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -57,6 +58,26 @@ public class ProjectServiceImpl implements ProjectService {
             projects = projectRepository.findByCreatedBy(currentUser.getUserId(), pageable);
         } else {
             projects = projectRepository.findByCreatedByWithParams(currentUser.getUserId(), searchText, pageable);
+        }
+
+        return projects.map(project -> {
+            ProjectDTO dto = modelMapper.map(project, ProjectDTO.class);
+            dto.setCreatedBy(createUserResponseFromUser(project.getCreatedBy()));
+            dto.setUpdatedBy(createUserResponseFromUser(project.getUpdatedBy()));
+            return dto;
+        });
+    }
+    @Override
+    public Page<ProjectDTO> findAllForStudent(Pageable pageable, String searchText) {
+        Page<Project> projects;
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
+        if (searchText == null || searchText.trim().isEmpty()) {
+            projects = projectRepository.findProjectsByUserOrTeachers(currentUser.getUserId(), pageable);
+        } else {
+            projects = projectRepository.findProjectsByCreatorOrTeachersAndSearchText(currentUser.getUserId(), searchText, pageable);
         }
 
         return projects.map(project -> {
@@ -116,10 +137,46 @@ public class ProjectServiceImpl implements ProjectService {
         project = projectRepository.save(project);
         return modelMapper.map(project, ProjectDTO.class);
     }
+    @Override
+    public ProjectDTO updateForStudent(ProjectDTO projectDTO) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
 
+
+        Project project = projectRepository.findById(projectDTO.getProjectId()).orElseThrow(() -> new RuntimeException("Project not found"));
+        Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(), projectDTO.getTopicName(), currentUser.getUserId());
+        if (!Objects.equals(project.getCreatedBy().getUserId(), currentUser.getUserId())){
+            throw new RuntimeException("You dont have permission to update this project!");
+        }
+        if(existingProject.isPresent() && !existingProject.get().getProjectId().equals(projectDTO.getProjectId())) {
+            throw new RuntimeException("Project with this topicCode or topicName already exists!");
+        }
+        project.setTopicCode(projectDTO.getTopicCode());
+        project.setTopicName(projectDTO.getTopicName());
+        project.setDescription(projectDTO.getDescription());
+        project.setCreatedBy(currentUser);
+        project.setUpdatedBy(currentUser);
+        project = projectRepository.save(project);
+        return modelMapper.map(project, ProjectDTO.class);
+    }
 
     @Override
     public void delete(Long id) {
+        projectRepository.deleteById(id);
+    }
+    @Override
+    public void deleteForStudent(Long id) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
+
+        Project project = projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
+
+        if (!Objects.equals(project.getCreatedBy().getUserId(), currentUser.getUserId())){
+            throw new RuntimeException("You dont have permission to delete this project!");
+        }
         projectRepository.deleteById(id);
     }
 

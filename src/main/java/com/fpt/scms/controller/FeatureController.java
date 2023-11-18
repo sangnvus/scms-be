@@ -9,7 +9,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@PreAuthorize("hasRole('ROLE_TEACHER')")
+@PreAuthorize("hasRole('ROLE_TEACHER') or hasRole(('STUDENT'))")
 @RequestMapping("/api/features")
 public class FeatureController {
     @Autowired

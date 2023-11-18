@@ -17,19 +17,27 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
-
+import java.util.HashMap;
+import java.util.Map;
 @RestController
-@PreAuthorize("hasRole('ROLE_TEACHER')")
 @RequestMapping("/api/projects")
 public class ProjectController {
     @Autowired
     private ProjectService projectService;
     @GetMapping("/teacher/all")
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
     public ResponseEntity<Page<ProjectDTO>> getAllProjects(
             Pageable pageable,
             @RequestParam(name = "search", required = false) String searchText) {
         return ResponseEntity.ok(projectService.findAll(pageable, searchText));
     }
+    @GetMapping("/student/all")
+    public ResponseEntity<Page<ProjectDTO>> getAllProjectsForStudent(
+            Pageable pageable,
+            @RequestParam(name = "search", required = false) String searchText) {
+        return ResponseEntity.ok(projectService.findAllForStudent(pageable, searchText));
+    }
+    @PreAuthorize("hasRole('ROLE_TEACHER') or hasRole('ROLE_STUDENT')")
     @PostMapping("teacher/create")
     public ResponseEntity<?> createProject(@RequestBody ProjectDTO projectDTO) {
         try {
@@ -38,6 +46,7 @@ public class ProjectController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
     @PutMapping("teacher/update")
     public ResponseEntity<?> updateProject(@RequestBody ProjectDTO projectDTO) {
         try {
@@ -46,6 +55,16 @@ public class ProjectController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @PutMapping("student/update")
+    public ResponseEntity<?> updateProjectForStudent(@RequestBody ProjectDTO projectDTO) {
+        try {
+            return ResponseEntity.ok(projectService.updateForStudent(projectDTO));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
     @DeleteMapping("teacher/delete")
     public ResponseEntity<Void> deleteProject(@RequestBody ProjectDTO projectDTO) {
         try {
@@ -56,6 +75,19 @@ public class ProjectController {
             return ResponseEntity.badRequest().build();
         }
     }
+    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @DeleteMapping("student/delete")
+    public ResponseEntity<?> deleteProjectForStudent(@RequestBody ProjectDTO projectDTO) {
+        try {
+            projectService.deleteForStudent(projectDTO.getProjectId());
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
     @PostMapping("/teacher/import-project")
     public ResponseEntity<?> importProjects(@RequestParam("file") MultipartFile file) {
         try {
@@ -65,6 +97,7 @@ public class ProjectController {
             return ResponseEntity.badRequest().body(" "+e.getMessage());
         }
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
     @GetMapping("/details")
     public ResponseEntity<ProjectDTO> getProjectById(@RequestParam("id") Long projectId) {
         ProjectDTO projectDTO = projectService.findById(projectId);
@@ -74,6 +107,7 @@ public class ProjectController {
             return ResponseEntity.notFound().build();
         }
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') or hasRole('ROLE_STUDENT')")
     @GetMapping("/hod/import-project/download-template")
     public void downloadTemplate(HttpServletResponse response) {
         String resourcePath = "Template/Import_Project.xlsx";

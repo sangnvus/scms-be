@@ -25,6 +25,7 @@ import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -303,6 +304,17 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     @Transactional
     @Override
     public void deleteProjectBacklogs(String functionName, Long featureId, Long projectId) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+
+        List<ProjectBacklog> projectBacklogs = backlogRepository.findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(projectId, featureId, functionName);
+        for (ProjectBacklog projectBacklog : projectBacklogs
+        ) {
+            if (!Objects.equals(projectBacklog.getCreatedBy().getUserId(), currentUser.getUserId())){
+                throw new RuntimeException("You dont have permission to delete this project WBS!");
+            }
+        }
 
         backlogRepository.deleteProjectBacklogsByFunctionNameAndFeature_FeatureIdAndProjectProjectId(functionName, featureId, projectId);
     }

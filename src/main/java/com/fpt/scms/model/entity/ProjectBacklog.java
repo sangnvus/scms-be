@@ -123,5 +123,7 @@ public class ProjectBacklog {
     @JsonManagedReference("project_backlog_function-checklist")
     private Set<FunctionChecklist> functionChecklists;
 
-
+    @OneToMany(mappedBy = "projectBacklog", cascade = CascadeType.ALL)
+    @JsonManagedReference("project_backlog_function_comment")
+    private Set<FunctionComment> functionComments;
 }
