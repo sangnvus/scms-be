@@ -58,7 +58,7 @@ public class ClassUserServiceImpl implements ClassUserService {
                 .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
                 .collect(Collectors.toList());
     }
-
+    @Override
     public ClassUserDTO create(ClassUserDTO classUserDTO) {
         ClassUser classUser = modelMapper.map(classUserDTO, ClassUser.class);
         classUserRepository.save(classUser);
@@ -147,5 +147,15 @@ public class ClassUserServiceImpl implements ClassUserService {
         if (classUserIds != null && !classUserIds.isEmpty()) {
             classUserRepository.deleteAllByClassUserIdIn(classUserIds);
         }
+    }
+
+    @Override
+    public int updateFinalPresEvalByTeamId(double finalPresEval, Long teamId) {
+        return classUserRepository.updateFinalPresEvalByTeamId(finalPresEval, teamId);
+    }
+
+    @Override
+    public int updateFinalPresentationResitByTeamId(double finalPresentationResit, Long teamId) {
+        return classUserRepository.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
     }
 }

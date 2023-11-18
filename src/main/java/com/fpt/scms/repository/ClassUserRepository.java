@@ -3,8 +3,10 @@ package com.fpt.scms.repository;
 import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.model.entity.ClassUser;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +30,8 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
             "WHERE ?1 IS NULL OR c.semester.semesterId = ?1 AND ?2 IS NULL OR cu.classId.classId = ?2 AND ?3 IS NULL OR cu.teamId.teamId = ?3")
     List<ClassUserDTO> getAllBySemesterIdClassIdTeamId(@Param("semesterId")Long semesterId, @Param("classId") Long classId, @Param("teamId") Long teamId);
 
+    @Query("SELECT cu FROM ClassUser cu WHERE cu.userId = :userId AND cu.classId = :classId")
+    ClassUser findByClassIdAndUserId(Long classId,Long userId);
     @Query("SELECT cu FROM ClassUser cu WHERE cu.classUserId = :classUserId")
     ClassUser findByClassUserId(Long classUserId);
 
@@ -40,4 +44,14 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     List<ClassUserDTO> findClassByStudentId(@Param("studentId") Long studentId);
 
     void deleteAllByClassUserIdIn(List<Long> ids);
+
+    @Transactional
+    @Modifying
+    @Query("update ClassUser c set c.finalPresEval=:finalPresEval where c.teamId.teamId=:teamId")
+    int updateFinalPresEvalByTeamId( @Param("finalPresEval") double finalPresEval,@Param("teamId") Long teamId);
+
+    @Transactional
+    @Modifying
+    @Query("update ClassUser c set c.finalPresentationResit=:finalPresentationResit where c.teamId.teamId=:teamId")
+    int updateFinalPresentationResitByTeamId(@Param("finalPresentationResit") double finalPresentationResit,@Param("teamId") Long teamId);
 }

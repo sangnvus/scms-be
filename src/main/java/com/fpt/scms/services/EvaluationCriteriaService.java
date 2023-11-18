@@ -16,4 +16,5 @@ public interface EvaluationCriteriaService {
     void updateEvaluationCriteriaFinal(List<EvaluationCriteriaDTO> evaluationCriteriaDTOS);
     void updateEvaluationCriteriaFinal2(List<EvaluationCriteriaDTO> evaluationCriteriaDTOS);
     EvaluationCriteria getEvaluationCriteriaCalculate(Long semesterId, String classType, String iterationName);
+    EvaluationCriteriaDTO findEvaluationCriteriaBySemesterId(Long semesterId);
 }

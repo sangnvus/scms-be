@@ -10,6 +10,7 @@ import com.fpt.scms.services.SettingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.method.P;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -138,5 +139,10 @@ public class SettingController {
 
     {
         return  evaluationCriteriaService.getEvaluationCriteriaCalculate(semesterId, classType, iterationName);
+    }
+
+    @RequestMapping(value ="/findEvaluationCriteriaBySemesterId/{semesterId}",method = RequestMethod.GET, produces = "application/json")
+    public EvaluationCriteriaDTO findEvaluationCriteriaBySemesterId(@PathVariable  Long semesterId){
+        return evaluationCriteriaService.findEvaluationCriteriaBySemesterId(semesterId);
     }
 }
