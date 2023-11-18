@@ -31,10 +31,10 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
     private SemesterRepository semesterRepository;
     @Override
     public List<EvaluationCriteriaDTO> getAllEvaluationCriteria(Long semesterId, String classType) {
-            List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterId(semesterId, classType);
-            return evaluationCriterias.stream()
-                    .map(evaluationCriteria -> modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class))
-                    .collect(Collectors.toList());
+        List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterId(semesterId, classType);
+        return evaluationCriterias.stream()
+                .map(evaluationCriteria -> modelMapper.map(evaluationCriteria, EvaluationCriteriaDTO.class))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -201,6 +201,13 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
             return null;
         }
     }
+
+    @Override
+    public EvaluationCriteriaDTO findEvaluationCriteriaBySemesterId(Long semesterId) {
+        EvaluationCriteria evaluationCriteria=evaluationCriteriaRepository.findEvaluationCriteriaBySemesterId(semesterId);
+        return modelMapper.map(evaluationCriteria,EvaluationCriteriaDTO.class);
+    }
+
     public List<EvaluationCriteriaDTO>getAllEvaluationCriteriaFinal(Long semesterId){
         List<EvaluationCriteria> evaluationCriterias = evaluationCriteriaRepository.findAllBySemesterIdFinal(semesterId);
         return evaluationCriterias.stream()

@@ -3,6 +3,7 @@ package com.fpt.scms.repository;
 import com.fpt.scms.model.entity.EvaluationCriteria;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -14,7 +15,11 @@ public interface EvaluationCriteriaRepository extends JpaRepository<EvaluationCr
     List<EvaluationCriteria> findAllBySemesterIdFinal(Long semesterId);
 
     @Query("SELECT ec from EvaluationCriteria ec where ec.semester.semesterId = :semesterId and ec.iteration.iterationId = :iterationId and  ec.classType = :classType")
-    EvaluationCriteria findByIterationIdAndSemesterId(Long semesterId, String classType,Long iterationId);
+    EvaluationCriteria findByIterationIdAndSemesterId(Long semesterId, String classType, Long iterationId);
+
     @Query("SELECT ec from EvaluationCriteria ec where ec.semester.semesterId = :semesterId and ec.iteration.iterationName = :iterationName and  ec.classType = :classType")
-    EvaluationCriteria findByIterationNameAndSemesterId(Long semesterId, String classType,String iterationName);
+    EvaluationCriteria findByIterationNameAndSemesterId(Long semesterId, String classType, String iterationName);
+
+    @Query(nativeQuery = true,value = "select * from evaluation_criteria ec where ec.semester_id=:semesterId order by ec.criteria_id desc limit 1")
+    EvaluationCriteria findEvaluationCriteriaBySemesterId(@Param("semesterId") Long semesterId);
 }

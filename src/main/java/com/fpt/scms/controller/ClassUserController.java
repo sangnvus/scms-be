@@ -2,16 +2,12 @@ package com.fpt.scms.controller;
 
 import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.services.ClassUserService;
-import org.apache.commons.compress.utils.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
 
@@ -70,23 +66,17 @@ public class ClassUserController {
 
     @PreAuthorize("hasRole('ROLE_TEACHER')")
     @RequestMapping(value = "/teacher/create", method = RequestMethod.POST, produces = "application/json")
-    public ClassUserDTO getAllClassUser(@RequestBody ClassUserDTO classUserDTO) {
-        return  classUserService.create(classUserDTO);
+    public ClassUserDTO create(@RequestBody ClassUserDTO classUserDTO) {
+        return classUserService.create(classUserDTO);
     }
 
-    @GetMapping("/teacher/import-student/download-template")
-    public void downloadTemplate(HttpServletResponse response) {
-        String resourcePath = "Template/Import_Student.xlsx";
-        try (InputStream templateStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {
-            if (templateStream == null) {
-                throw new RuntimeException("Template file not found");
-            }
-            response.addHeader("Content-disposition", "attachment;filename=student-template.xlsx");
-            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            IOUtils.copy(templateStream, response.getOutputStream());
-            response.flushBuffer();
-        } catch (IOException ex) {
-            throw new RuntimeException("IOError writing file to output stream", ex);
-        }
+    @RequestMapping(value = "/updateFinalPresEvalByTeamId/{finalPresEval}/{teamId}",method = RequestMethod.PUT,produces = "application/json")
+    public  int updateFinalPresEvalByTeamId(@PathVariable double finalPresEval,@PathVariable long teamId){
+        return classUserService.updateFinalPresEvalByTeamId(finalPresEval, teamId);
+    }
+
+    @RequestMapping(value = "/updateFinalPresentationResitByTeamId/{finalPresentationResit}/{teamId}",method = RequestMethod.PUT,produces = "application/json")
+    public  int updateFinalPresentationResitByTeamId(@PathVariable double finalPresentationResit,@PathVariable long teamId){
+        return classUserService.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
     }
 }

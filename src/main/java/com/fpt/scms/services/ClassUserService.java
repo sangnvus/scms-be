@@ -3,6 +3,7 @@ package com.fpt.scms.services;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.model.entity.ClassUser;
+import org.springframework.data.repository.query.Param;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
@@ -18,4 +19,7 @@ public interface ClassUserService {
     ClassUser getClassUserById(Long classUserId);
     @Transactional
     void deleteSelectedClassUsers(List<Long> classUserIds);
+    int updateFinalPresEvalByTeamId(double finalPresEval,Long teamId);
+    int updateFinalPresentationResitByTeamId(double finalPresentationResit, Long teamId);
+
 }
