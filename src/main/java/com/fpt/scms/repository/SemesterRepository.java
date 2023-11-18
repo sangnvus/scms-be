@@ -12,7 +12,7 @@ import java.util.List;
 public interface SemesterRepository  extends JpaRepository<Semester, Long> {
     @Query("SELECT s FROM Semester s WHERE s.semesterName LIKE %?1% ")
     Page<Semester> searchByName(String keyword, Pageable pageable);
-    @Query("SELECT s FROM Semester s WHERE (s.semesterName LIKE %?1% AND YEAR(s.startDate) = ?2 OR  YEAR (s.endDate) = ?2) ORDER BY CASE WHEN s.status = 'ACTIVE' THEN 1 ELSE 2 END, s.semesterId DESC")
+    @Query("SELECT s FROM Semester s WHERE (s.semesterName LIKE %?1% OR YEAR(s.startDate) = ?2 OR  YEAR (s.endDate) = ?2) ORDER BY CASE WHEN s.status = 'ACTIVE' THEN 1 ELSE 2 END, s.semesterId DESC")
     Page<Semester> searchByNameAndYear(String keyword, Integer year, Pageable pageable);
 
     @Query("SELECT s FROM  Semester s WHERE s.status like 'ACTIVE' ORDER BY s.semesterId DESC")

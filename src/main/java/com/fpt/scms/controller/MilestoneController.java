@@ -21,12 +21,12 @@ public class MilestoneController {
     public MilestoneDTO createMilestone(@RequestBody Milestone milestone) {
         return milestoneService.createMilestone(milestone);
     }
-
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/findAllMilestonesByClassId/{classId}",method = RequestMethod.GET,produces = "application/json")
     public List<MilestoneDTO> findAllMilestones(@PathVariable long classId){
         return milestoneService.getAllActiveMilestone(classId);
     }
-
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/getMilestoneByClassId/{classId}",method = RequestMethod.GET,produces = "application/json")
     public MilestoneDTO getMilestoneByClassId(@PathVariable long classId){
         return milestoneService.getMilestoneByClassId(classId);

@@ -24,25 +24,31 @@ public class TeamController {
     private ProjectService projectService;
     @Autowired
     private CheckListService checkListService;
+
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @GetMapping("student")
     public TeamDTO getTeamByStudent(@RequestParam Long studentId, @RequestParam Long classId){
         return teamService.getTeamByStudentId(studentId, classId);
     }
 
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/update", method = RequestMethod.POST, produces = "application/json")
     public TeamDTO updateSTeam(@RequestBody TeamDTO teamDTO) {
         return teamService.updateTeam(teamDTO);
     }
+
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/getAllProject", method = RequestMethod.GET, produces = "application/json")
     public List<ProjectDTO> getAllProject() {
         return projectService.getAllProject();
     }
+
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @RequestMapping(value = "/getAllChecklist", method = RequestMethod.GET, produces = "application/json")
     public List<CheckListResponseDTO> getAllChecklist() {
         return checkListService.getAllCheckLists();
     }
+
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
     @GetMapping("teacher/allByClass")
     public List<TeamDTO> getAllClassBySemester(@RequestParam(required = false)  Long classId) {

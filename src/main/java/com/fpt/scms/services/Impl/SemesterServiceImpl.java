@@ -29,9 +29,9 @@ public class SemesterServiceImpl implements SemesterService {
     private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
-    public Page<SemesterResponseDTO> getAllSemester(int page, int size, String keyword) {
+    public Page<SemesterResponseDTO> getAllSemester(int page, int size, String keyword , Integer year) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<Semester> semestersPage = semesterRepository.searchByName(keyword, pageable);
+        Page<Semester> semestersPage = semesterRepository.searchByNameAndYear(keyword, year, pageable);
         return semestersPage.map(semester -> modelMapper.map(semester, SemesterResponseDTO.class));
     }
 
