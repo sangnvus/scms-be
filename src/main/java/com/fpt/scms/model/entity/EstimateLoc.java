@@ -8,7 +8,6 @@ import javax.persistence.*;
 @Data
 public class EstimateLoc {
     @Id
-    private String language;
+    private String functionType;
     private int numberOfLocInput;
-
 }
