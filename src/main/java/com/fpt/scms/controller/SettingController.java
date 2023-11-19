@@ -52,7 +52,7 @@ public class SettingController {
         List<SettingDTO> iterationSettings = settingService.findIterationSettingsBySemesterId(semesterId);
         return ResponseEntity.ok(iterationSettings);
     }
-    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER')")
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER') or hasRole('ROLE_STUDENT') or hasRole('ROLE_REVIEWER')")
     @RequestMapping(value = "/iteration", method = RequestMethod.GET, produces = "application/json")
     public List<EvaluationCriteriaDTO> getAllEvaluationCriteria(
             @RequestParam Long semesterId,
@@ -60,7 +60,7 @@ public class SettingController {
     {
         return  evaluationCriteriaService.getAllEvaluationCriteria(semesterId, classType);
     }
-    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER')")
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER') or hasRole('ROLE_STUDENT') or hasRole('ROLE_REVIEWER')")
     @RequestMapping(value = "/iterationEachIter", method = RequestMethod.GET, produces = "application/json")
     public EvaluationCriteriaDTO getAllEvaluationCriteriaEachIter(
             @RequestParam Long semesterId,
