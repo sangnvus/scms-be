@@ -39,6 +39,7 @@ public class IterationController {
         List<IterationResponseDTO> iterations = iterationService.getFirstNActiveIterations(count);
         return ResponseEntity.ok(iterations);
     }
+
     @RequestMapping(value = "active", method = RequestMethod.GET, produces = "application/json")
     public List<IterationResponseDTO> getAllActiveIterations(@RequestParam Long semesterId, @RequestParam com.fpt.scms.model.Enum.Setting classType) {
         return iterationService.getAllIterationActive( semesterId,classType);

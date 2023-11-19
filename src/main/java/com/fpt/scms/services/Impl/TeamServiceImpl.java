@@ -45,6 +45,7 @@ public class TeamServiceImpl implements TeamService {
             Class classEntity = classRepository.findById(classId).orElse(null);
             newTeam.setClassEntity(classEntity);
             newTeam.setCreatedAt(LocalDateTime.now());
+            newTeam.setStatus("ACTIVE");
             teamRepository.save(newTeam);
             return newTeam;
         }
@@ -74,6 +75,8 @@ public class TeamServiceImpl implements TeamService {
                 copyBacklog.setCreatedBy(backlog.getCreatedBy());
                 copyBacklog.setCreatedAt(backlog.getCreatedAt());
                 copyBacklog.setUpdatedAt(backlog.getUpdatedAt());
+                System.err.println(">>>>>>>>>>"+ copyBacklog.getTeam());
+                System.err.println("pppppppppppp"+ copyBacklog.getFeature());
                 backlogRepository.save(copyBacklog);
             }
         }

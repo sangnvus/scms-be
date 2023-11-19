@@ -110,6 +110,7 @@ public class ClassUserServiceImpl implements ClassUserService {
         classUserDTO.setStudentName(studentName);
         classUserDTO.setTeamId(team.getTeamId());
         classUserDTO.setClassId(classId);
+        classUserDTO.setStatus("ACTIVE");
 
         log.error(rollNumber + " " + studentName + " " + teamName);
         return classUserDTO;
