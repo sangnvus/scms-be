@@ -93,4 +93,11 @@ public class SemesterServiceImpl implements SemesterService {
                 .map(semester -> modelMapper.map(semester, SemesterResponseDTO.class))
                 .collect(Collectors.toList());
     }
+    @Override
+    public SemesterResponseDTO findCurrentSemester() {
+        Semester currentSemester = semesterRepository.findActiveSemester()
+                .orElseThrow(() -> new ResourceNotFoundException("Semester", "Current", "No active semester found"));
+
+        return modelMapper.map(currentSemester, SemesterResponseDTO.class);
+    }
 }

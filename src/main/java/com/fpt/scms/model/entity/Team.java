@@ -33,7 +33,6 @@ public class Team {
 
     @ManyToOne
     @JoinColumn(name = "project_id", referencedColumnName = "project_id" )
-    @JsonBackReference
     private Project project;
 
     @ManyToOne

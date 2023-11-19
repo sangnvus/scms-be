@@ -16,6 +16,6 @@ public interface MilestoneRepository extends JpaRepository<Milestone, Long> {
     @Query(value = "select m from Milestone m where m.classId.classId=:classId order by m.fromDate asc ")
     List<Milestone> getAllMilestonesByClassId(@Param("classId") long classId);
 
-    @Query(nativeQuery = true,value = "select * from milestone where class_id=:classId and from_date>=CURDATE() order by from_date asc limit 1")
+    @Query(nativeQuery = true,value = "select * from milestone where class_id=:classId and from_date<=CURDATE() and to_date >= CURDATE() order by from_date asc limit 1")
     Milestone getMilestoneNearest(@Param("classId") long classId);
 }

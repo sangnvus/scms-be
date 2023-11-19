@@ -38,6 +38,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     @Autowired
     private UserRepository userRepository;
     @Autowired
+    private MilestoneRepository milestoneRepository;
+    @Autowired
     private FeatureRepository featureRepository;
     @Autowired
     private ProjectRepository projectRepository;
@@ -435,25 +437,46 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
             backlog.setCompletePercentLoc(completionPercent);
 
-            Iteration currentIteration ;
-            if (!isEdit){
-                currentIteration = getCurrentIteration(backlog);
+            Iteration currentIteration = getCurrentIteration(backlog);
+            if (isEdit) {
+                int locIterForPreviousIterations = calculateLocForPreviousIterations(backlog, currentIteration);
+                int correctedLocIter = locIter - locIterForPreviousIterations;
+                setLocIterForIteration(backlog, currentIteration, correctedLocIter);
+                updateIterationStatus(backlog, completionPercent, currentIteration, true);
+            } else {
                 int additionalLocIter = calculateAdditionalLocIter(backlog, currentIteration, locIter);
                 setLocIterForIteration(backlog, currentIteration, additionalLocIter);
-                updateIterationStatus(backlog, completionPercent, currentIteration, isEdit);
-            }else{
-                Long currentIterationID =getCurrentIteration(backlog).getIterationId();
-                if (currentIterationID ==1 ){
-                    currentIteration = getCurrentIteration(backlog);
-                }else{
-                    currentIteration = iterationRepository.findBy(getCurrentIteration(backlog).getIterationId() -1);
-                }
-                setLocIterForIteration(backlog, currentIteration, locIter);
-                updateIterationStatus(backlog, completionPercent, currentIteration, isEdit);
-
+                updateIterationStatus(backlog, completionPercent, currentIteration, false);
             }
         }
     }
+    private int calculateLocForPreviousIterations(ProjectBacklog backlog, Iteration currentIteration) {
+        int cumulativeLoc = 0;
+        long currentIterationId = currentIteration.getIterationId();
+
+        // Assuming you have a method to get the iteration ID for each locIter
+        if (backlog.getLocIter1() != null && currentIterationId != 1) {
+            cumulativeLoc += backlog.getLocIter1();
+        }
+        if (backlog.getLocIter2() != null && currentIterationId != 2) {
+            cumulativeLoc += backlog.getLocIter2();
+        }
+        if (backlog.getLocIter3() != null && currentIterationId != 3) {
+            cumulativeLoc += backlog.getLocIter3();
+        }
+        if (backlog.getLocIter4() != null && currentIterationId != 4) {
+            cumulativeLoc += backlog.getLocIter4();
+        }
+        if (backlog.getLocIter5() != null && currentIterationId != 5) {
+            cumulativeLoc += backlog.getLocIter5();
+        }
+        if (backlog.getLocIter6() != null && currentIterationId != 6) {
+            cumulativeLoc += backlog.getLocIter6();
+        }
+
+        return cumulativeLoc;
+    }
+
 
     private int calculateAdditionalLocIter(ProjectBacklog backlog, Iteration currentIteration, int locIter) {
         int cumulativeLoc = 0;
@@ -479,9 +502,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                 backlog.setCompleted_iteration(currentIteration);
                 backlog.setActualCodeIteration(currentIteration);
             } else {
-                Iteration nextIteration = getNextIteration(currentIteration);
-                backlog.setActualCodeIteration(nextIteration);
                 backlog.setCompleted_iteration(null);
+                backlog.setActualCodeIteration(currentIteration);
             }
         } else {
             if (completionPercent == 100) {
@@ -490,10 +512,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             } else {
                 backlog.setCompleted_iteration(null);
                 if (backlog.getActualCodeIteration() == backlog.getPlannedCodeIteration()){
-                    currentIteration = iterationRepository.findBy(backlog.getActualCodeIteration().getIterationId() +1);
                     backlog.setActualCodeIteration(currentIteration);
                 }else{
-                    currentIteration = iterationRepository.findBy(backlog.getActualCodeIteration().getIterationId());
                     backlog.setActualCodeIteration(currentIteration);
                 }
 
@@ -502,9 +522,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     }
 
     private void setLocIterForIteration(ProjectBacklog backlog, Iteration iteration, int locIter) {
-        // Map the iteration to the correct locIter field
         if (iteration != null) {
-            switch (iteration.getIterationName()) { // Assuming Iteration has a getName method
+            switch (iteration.getIterationName()) {
                 case "Iteration 1":
                     backlog.setLocIter1(locIter);
                     break;
@@ -523,24 +542,16 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                  case "Iteration 6":
                     backlog.setLocIter6(locIter);
                     break;
-
                 default:
                     throw new IllegalArgumentException("Unknown iteration: " + iteration.getIterationName());
             }
         }
     }
 
-    private Iteration getNextIteration(Iteration currentIteration) {
-        // Implement logic to find the next iteration
-        // This could involve fetching the next iteration from the database
-        return iterationRepository.findNextIteration(currentIteration);
-    }
     private Iteration getCurrentIteration(ProjectBacklog backlog) {
-        if (backlog.getActualCodeIteration() != null) {
-            return backlog.getActualCodeIteration();
-        } else {
-            return backlog.getPlannedCodeIteration();
-        }
+        Milestone milestone=  milestoneRepository.getMilestoneNearest(backlog.getTeam().getClassEntity().getClassId());
+        log.error(milestone.getIterationId().toString());
+        return milestone.getIterationId();
     }
 
 
@@ -553,7 +564,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             dto.setId(checklist.getId());
             dto.setProjectBacklogId(checklist.getProjectBacklog() != null ? checklist.getProjectBacklog().getProjectBacklogId() : null);
             dto.setCheckListItemId(checklist.getCheckListItems() != null ? checklist.getCheckListItems().getId() : null);
-            dto.setTeacher(checklist.getTeacher()); // Make sure User entity is what you want to send back
+            dto.setTeacher(checklist.getTeacher());
             dto.setStatus(checklist.getStatus());
             dto.setIterationId(checklist.getIteration() != null ? checklist.getIteration().getIterationId() : null);
             functionChecklistDTOS.add(dto);

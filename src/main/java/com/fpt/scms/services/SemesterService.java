@@ -12,4 +12,5 @@ public interface SemesterService {
     List<String> getAllSemesterYear();
     List<Integer> findAllDistinctYears();
     List<SemesterResponseDTO> getAllSemesterActive();
+    SemesterResponseDTO findCurrentSemester();
 }

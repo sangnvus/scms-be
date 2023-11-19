@@ -12,7 +12,6 @@ import java.util.Optional;
 
 public interface UserService {
     Optional<UserProfileDTO> findByEmail(String email);
-//    List<UserResponseDTO> getAllUser();
     UserProfileDTO  updateUser(Long userId, UserUpdateDTO userUpdateDTO);
     Page<UserResponseDTO> getAllUser(int page, int size, String keyword);
     public void updateUserRoles( UserResponseDTO  userResponseDTO, List<String> roleNames) ;

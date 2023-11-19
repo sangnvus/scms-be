@@ -45,4 +45,10 @@ public class SemesterController {
         return semesterService.getAllSemesterYear();
     }
 
+    @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT') or hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
+    @RequestMapping(value = "currentSemester", method = RequestMethod.GET, produces = "application/json")
+    public SemesterResponseDTO getCurrentSemester() {
+        return semesterService.findCurrentSemester();
+    }
+
 }

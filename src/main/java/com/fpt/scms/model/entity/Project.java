@@ -52,10 +52,6 @@ public class Project {
     @JoinColumn(name = "update_by", nullable = false)
     private User updatedBy;
 
-    @OneToMany(mappedBy = "teamId", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
-    private Set<Team> team;
-
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private Set<ProjectBacklog> projectBacklogs;
