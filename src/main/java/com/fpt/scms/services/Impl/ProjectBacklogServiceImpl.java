@@ -146,6 +146,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         }
     }
 
+
     public boolean isDuplicate(ProjectBacklogDTO backlogDTO) {
         List<ProjectBacklog> existingEntries = backlogRepository.findByFunctionNameAndFeatureAndActorAndProjectAndTeam(
                 backlogDTO.getFunctionName(),

@@ -19,7 +19,7 @@ package com.fpt.scms.model.entity;
 @AllArgsConstructor
 @Entity
 @Table(name = "project")
-@JsonIgnoreProperties("team")
+@JsonIgnoreProperties("projectBacklogs")
 public class Project {
 
     @Id
