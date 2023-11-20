@@ -10,4 +10,6 @@ public interface EstimateLocService {
     List<EstimateLoc> getAllEstimateLocs();
 
     void deleteEstimateLocById(int estimateId);
+
+    List<EstimateLoc> findEstimateLocByLanguage(String language);
 }

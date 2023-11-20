@@ -8,6 +8,9 @@ import javax.persistence.*;
 @Data
 public class EstimateLoc {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int estimateLocId;
     private String functionType;
+    private String language;
     private int numberOfLocInput;
 }

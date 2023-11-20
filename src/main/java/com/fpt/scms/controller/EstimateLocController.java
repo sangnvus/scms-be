@@ -28,6 +28,11 @@ public class EstimateLocController {
     public void addEstimateLoc(@PathVariable int estimateLocId){
         estimateLocService.deleteEstimateLocById(estimateLocId);
     }
+
+    @RequestMapping(value = "/findEstimateLocByLanguage/{language}",method = RequestMethod.GET,produces = "application/json")
+    public List<EstimateLoc> findEstimateLocByLanguage(@PathVariable String language){
+        return estimateLocService.findEstimateLocByLanguage(language);
+    }
 }
 
 

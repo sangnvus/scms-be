@@ -15,7 +15,12 @@ public class EstimateServiceImpl implements EstimateLocService {
 
     @Override
     public EstimateLoc addEstimateLoc(EstimateLoc estimateLoc) {
-        return estimateLocRepository.save(estimateLoc);
+        if(estimateLocRepository.findEstimateLocByFunctionTypeAndLanguage(estimateLoc.getFunctionType(), estimateLoc.getLanguage())==null) {
+            return estimateLocRepository.save(estimateLoc);
+        }else{
+            estimateLocRepository.updateEstimateLoc(estimateLoc.getNumberOfLocInput(), estimateLoc.getFunctionType(), estimateLoc.getLanguage());
+            return estimateLoc;
+        }
     }
 
     @Override
@@ -26,5 +31,10 @@ public class EstimateServiceImpl implements EstimateLocService {
     @Override
     public void deleteEstimateLocById(int estimateId) {
         estimateLocRepository.deleteById(estimateId);
+    }
+
+    @Override
+    public List<EstimateLoc> findEstimateLocByLanguage(String language) {
+        return estimateLocRepository.findEstimateLocByLanguage(language);
     }
 }
