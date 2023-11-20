@@ -10,12 +10,15 @@ import com.fpt.scms.repository.ProjectBacklogRepository;
 import com.fpt.scms.repository.TeamRepository;
 import com.fpt.scms.services.TeamService;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -53,64 +56,42 @@ public class TeamServiceImpl implements TeamService {
     public TeamDTO updateTeam(TeamDTO teamDTO) {
         Team team = teamRepository.findById(teamDTO.getTeamId())
                 .orElseThrow(() -> new ResourceNotFoundException("team", String.valueOf(teamDTO.getTeamId()), ""));
+
+        if (team.getProject() != null) {
+            List<ProjectBacklog> teamProjectBacklogs = backlogRepository.getByProjectId(team.getProject().getProjectId());
+            for (ProjectBacklog pb : teamProjectBacklogs) {
+                if (!Objects.equals(pb.getProject().getProjectId(), teamDTO.getProject().getProjectId())) {
+                    List<ProjectBacklog> oldBacklogs = backlogRepository.getByTeamId(team.getTeamId());
+                    backlogRepository.deleteAll(oldBacklogs);
+                }
+            }
+        }
+
         modelMapper.map(teamDTO, team);
         team.setUpdatedAt(LocalDateTime.now());
 
         if (team.getProject() != null) {
             List<ProjectBacklog> projectBacklogs = backlogRepository.getByProjectId(team.getProject().getProjectId());
-            Team newTeam = teamRepository.findTeamByTeamId(team.getTeamId());
+            List<ProjectBacklog> newBacklogs = new ArrayList<>();
             for (ProjectBacklog backlog : projectBacklogs) {
-                if (backlog.getTeam() == null) {
-                    backlog.setTeam(team);
-                    backlog.setProject(team.getProject());
-                    backlogRepository.save(backlog);
-                } else if (!team.equals(backlog.getTeam())) {
-                    ProjectBacklog copyBacklog = new ProjectBacklog();
-                    copyBacklog.setTeam(newTeam);
-                    copyBacklog.setProject(backlog.getProject());
-                    copyBacklog.setFeature(backlog.getFeature());
-                    copyBacklog.setFunctionName(backlog.getFunctionName());
-                    copyBacklog.setActor(backlog.getActor());
-                    copyBacklog.setComplexity(backlog.getComplexity());
-                    copyBacklog.setLoc(backlog.getLoc());
-                    copyBacklog.setCreatedBy(backlog.getCreatedBy());
-                    copyBacklog.setCreatedAt(backlog.getCreatedAt());
-                    copyBacklog.setUpdatedAt(backlog.getUpdatedAt());
-
-                    System.err.println("teamId: " + newTeam.getTeamId());
-                    System.err.println("teamId in project backlog: " + copyBacklog.getTeam().getTeamId());
-                    backlogRepository.save(copyBacklog);
-
-                    List<ProjectBacklog> pb = backlogRepository.getByTeamId(copyBacklog.getTeam().getTeamId());
-                    System.err.println(pb.toString());
-                }
+                ProjectBacklog newBacklog = new ProjectBacklog();
+                BeanUtils.copyProperties(backlog, newBacklog);
+                newBacklog.setTeam(team);
+                backlog.getFunctionChecklists().clear();
+                backlog.getFunctionComments().clear();
+                newBacklog.setFunctionChecklists(null);
+                newBacklog.setFunctionComments(null);
+                newBacklog.setProjectBacklogId(null);
+                newBacklogs.add(newBacklog);
             }
-
-            List<ProjectBacklog> teamProjectBacklogs = backlogRepository.getByTeamId(team.getTeamId());
-            for (ProjectBacklog backlog : teamProjectBacklogs) {
-                if (backlog.getProject() != null && !backlog.getProject().equals(team.getProject())) {
-                    backlog.setTeam(null);
-                    backlog.setAssignee(null);
-                    backlog.setPlannedCodeIteration(null);
-                    backlog.setActualCodeIteration(null);
-                    backlog.setCompleted_iteration(null);
-                    backlog.setSdsStatus(null);
-                    backlog.setCodingStatus(null);
-                    backlog.setCompletePercentLoc(null);
-                    backlog.setLocIter1(null);
-                    backlog.setLocIter2(null);
-                    backlog.setLocIter3(null);
-                    backlog.setLocIter4(null);
-                    backlog.setLocIter5(null);
-                    backlog.setLocIter6(null);
-                    backlogRepository.save(backlog);
-                }
-            }
+            backlogRepository.saveAll(newBacklogs);
         }
 
         Team updatedTeam = teamRepository.save(team);
         return modelMapper.map(updatedTeam, TeamDTO.class);
     }
+
+
 
 
     @Override

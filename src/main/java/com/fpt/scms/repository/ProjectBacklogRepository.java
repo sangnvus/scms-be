@@ -65,7 +65,7 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
                                   @Param("status") FunctionChecklistStatus status,
                                   @Param("projectBacklogId") Long projectBacklogId);
 
-    @Query("select pb from ProjectBacklog pb where pb.project.projectId = :projectId")
+    @Query("select pb from ProjectBacklog pb where pb.project.projectId = :projectId and  pb.team.teamId = null ")
     List<ProjectBacklog> getByProjectId(Long projectId);
     @Query("select pb from ProjectBacklog pb where pb.team.teamId = :teamId")
     List<ProjectBacklog> getByTeamId(Long teamId);

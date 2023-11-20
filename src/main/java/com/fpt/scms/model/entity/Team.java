@@ -1,11 +1,14 @@
 package com.fpt.scms.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import lombok.*;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -15,6 +18,7 @@ import java.util.Set;
 @AllArgsConstructor
 @ToString
 @Table(name = "team")
+@JsonIgnoreProperties({"projectBacklogs","classUser"})
 public class Team {
 
     @Id
@@ -68,9 +72,6 @@ public class Team {
     private String technology;
 
     @OneToMany(mappedBy = "teamId")
-    @JsonManagedReference("class-user-team")
     private Set<ClassUser> classUsers;
-    @OneToMany(mappedBy = "team")
-    @JsonManagedReference("projectBacklog-team")
-    private Set<ProjectBacklog> projectBacklogs;
+
 }
