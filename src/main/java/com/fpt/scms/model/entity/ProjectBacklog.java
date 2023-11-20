@@ -31,6 +31,7 @@ public class ProjectBacklog {
     private User assignee;
 
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "team_id")
     private Team team;
 

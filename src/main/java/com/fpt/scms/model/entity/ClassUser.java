@@ -26,7 +26,8 @@ public class ClassUser {
     private Class classId;
 
     @ManyToOne
-    @JoinColumn(name = "team_id", referencedColumnName = "team_id")
+    @JoinColumn(name = "team_id")
+    @JsonBackReference
     private Team teamId;
 
     @ManyToOne

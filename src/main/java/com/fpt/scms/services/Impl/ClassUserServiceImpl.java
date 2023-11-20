@@ -159,4 +159,5 @@ public class ClassUserServiceImpl implements ClassUserService {
     public int updateFinalPresentationResitByTeamId(double finalPresentationResit, Long teamId) {
         return classUserRepository.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
     }
+
 }

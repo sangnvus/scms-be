@@ -72,6 +72,7 @@ public class Team {
     private String technology;
 
     @OneToMany(mappedBy = "teamId")
+    @JsonIgnore
     private Set<ClassUser> classUsers;
 
 }
