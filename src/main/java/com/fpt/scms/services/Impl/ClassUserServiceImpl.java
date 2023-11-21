@@ -151,13 +151,12 @@ public class ClassUserServiceImpl implements ClassUserService {
     }
 
     @Override
-    public int updateFinalPresEvalByTeamId(double finalPresEval, Long teamId) {
+    public int updateFinalPresEvalByTeamId(float finalPresEval, Long teamId) {
         return classUserRepository.updateFinalPresEvalByTeamId(finalPresEval, teamId);
     }
 
     @Override
-    public int updateFinalPresentationResitByTeamId(double finalPresentationResit, Long teamId) {
+    public int updateFinalPresentationResitByTeamId(float finalPresentationResit, Long teamId) {
         return classUserRepository.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
     }
-
 }

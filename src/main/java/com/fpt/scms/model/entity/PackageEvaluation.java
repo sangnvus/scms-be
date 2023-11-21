@@ -69,9 +69,27 @@ public class PackageEvaluation {
     private Double finalLocGrade;
 
     @Column(name = "presentation1")
-    private Double presentation1;
+    private Float presentation1;
 
     @Column(name = "presentation2")
-    private Double presentation2;
+    private Float presentation2;
+
+    @Column(name = "presentation3")
+    private Float presentation3;
+
+    @Column(name = "presentation4")
+    private Float presentation4;
+
+    @Column(name = "presentation_resit1")
+    private Float presentationResit1;
+
+    @Column(name = "presentation_resit2")
+    private Float presentationResit2;
+
+    @Column(name = "presentation_resit3")
+    private Float presentationResit3;
+
+    @Column(name = "presentation_resit4")
+    private Float presentationResit4;
 
 }
