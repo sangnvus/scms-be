@@ -1,10 +1,9 @@
 package com.fpt.scms.controller;
 
-import com.fpt.scms.model.dto.OngoingDataDTO;
-import com.fpt.scms.model.dto.PackageEvaluationDTO;
 import com.fpt.scms.model.entity.PackageEvaluation;
 import com.fpt.scms.services.PackageEvaluationService;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.fpt.scms.model.dto.OngoingDataDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +15,7 @@ import java.util.List;
 public class PackageEvaluationController {
     @Autowired
     PackageEvaluationService packageEvaluationService;
+
     @RequestMapping(value = "/getPackageEvaluationByClassUserId/{classUserId}", method = RequestMethod.GET, produces ="application/json")
     public List<PackageEvaluation> getPackageEvaluationByClassUserId(@PathVariable Long classUserId) {
         return packageEvaluationService.getPackageEvaluationByClassUserId(classUserId);
@@ -44,5 +44,19 @@ public class PackageEvaluationController {
             @RequestParam String iterationName)
     {
         return packageEvaluationService.getPackageWeightByClassUser(semesterId,classType,iterationName,classUserId);
+    }
+
+    @RequestMapping(value = "/savePresentation", method = RequestMethod.GET, produces = "application/json")
+    public void savePresentation(@RequestParam float presentation,@RequestParam Long classUserId,@RequestParam Long userId) {
+        packageEvaluationService.savePresentation(presentation,classUserId,userId);
+    }
+
+    @RequestMapping(value = "/savePresentationResit", method = RequestMethod.GET, produces = "application/json")
+    public void savePresentationResit(@RequestParam float presentation,@RequestParam Long classUserId,@RequestParam Long userId) {
+        packageEvaluationService.savePresentationResit(presentation,classUserId,userId);
+    }
+    @RequestMapping(value = "/calculatePresentationByClassUserId", method = RequestMethod.GET, produces = "application/json")
+    public float calculatePresentationByClassUserId(@RequestParam Long classUserId,@RequestParam boolean isPresentation,@RequestParam Long teamId) {
+        return packageEvaluationService.calculatePresentationByClassUserId(classUserId,isPresentation,teamId);
     }
 }

@@ -40,6 +40,14 @@ public class Class {
     private User reviewer2;
 
     @ManyToOne
+    @JoinColumn(name = "reviewer3")
+    private User reviewer3;
+
+    @ManyToOne
+    @JoinColumn(name = "reviewer4")
+    private User reviewer4;
+
+    @ManyToOne
     @JoinColumn(name = "semester_id", nullable = false)
     private Semester semester;
     @Enumerated(EnumType.STRING)

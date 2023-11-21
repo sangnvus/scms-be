@@ -71,12 +71,12 @@ public class ClassUserController {
     }
 
     @RequestMapping(value = "/updateFinalPresEvalByTeamId/{finalPresEval}/{teamId}",method = RequestMethod.PUT,produces = "application/json")
-    public  int updateFinalPresEvalByTeamId(@PathVariable double finalPresEval,@PathVariable long teamId){
+    public  int updateFinalPresEvalByTeamId(@PathVariable float finalPresEval,@PathVariable long teamId){
         return classUserService.updateFinalPresEvalByTeamId(finalPresEval, teamId);
     }
 
     @RequestMapping(value = "/updateFinalPresentationResitByTeamId/{finalPresentationResit}/{teamId}",method = RequestMethod.PUT,produces = "application/json")
-    public  int updateFinalPresentationResitByTeamId(@PathVariable double finalPresentationResit,@PathVariable long teamId){
+    public  int updateFinalPresentationResitByTeamId(@PathVariable float finalPresentationResit,@PathVariable long teamId){
         return classUserService.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
     }
 }

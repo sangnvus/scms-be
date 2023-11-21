@@ -19,7 +19,7 @@ public interface ClassUserService {
     ClassUser getClassUserById(Long classUserId);
     @Transactional
     void deleteSelectedClassUsers(List<Long> classUserIds);
-    int updateFinalPresEvalByTeamId(double finalPresEval,Long teamId);
-    int updateFinalPresentationResitByTeamId(double finalPresentationResit, Long teamId);
+    int updateFinalPresEvalByTeamId(float finalPresEval,Long teamId);
+    int updateFinalPresentationResitByTeamId(float finalPresentationResit, Long teamId);
 
 }

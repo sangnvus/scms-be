@@ -1,12 +1,16 @@
 package com.fpt.scms.services;
 
 import com.fpt.scms.model.dto.OngoingDataDTO;
+import com.fpt.scms.model.dto.PackageEvaluationDTO;
 import com.fpt.scms.model.entity.PackageEvaluation;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface PackageEvaluationService {
     List<PackageEvaluation> getAllEvaluationCriteria(Long semesterId);
+    void updateIterationWeights(List<PackageEvaluationDTO> packageEvaluationDTOS);
+
     void updatePackageEvaluationOG(OngoingDataDTO ongoingDataDTO);
 
     double getupdateOgGrade(double ogGrade);
@@ -14,4 +18,8 @@ public interface PackageEvaluationService {
     PackageEvaluation getPackageWeightByClassUser(Long semesterId,String classType,String iterationName,Long classUserId);
 
     List<PackageEvaluation> getPackageEvaluationByClassUserId(Long classUserId);
+
+    void savePresentation(float presentation,Long classUserId,Long userId);
+    void savePresentationResit(float presentation,Long classUserId,Long userId);
+    float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId);
 }
