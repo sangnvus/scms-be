@@ -50,6 +50,7 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     @Query("update ClassUser c set c.finalPresEval=:finalPresEval where c.teamId.teamId=:teamId")
     int updateFinalPresEvalByTeamId( @Param("finalPresEval") double finalPresEval,@Param("teamId") Long teamId);
 
+
     @Transactional
     @Modifying
     @Query("update ClassUser c set c.finalPresentationResit=:finalPresentationResit where c.teamId.teamId=:teamId")

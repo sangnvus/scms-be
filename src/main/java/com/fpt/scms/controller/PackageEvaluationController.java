@@ -56,7 +56,8 @@ public class PackageEvaluationController {
         packageEvaluationService.savePresentationResit(presentation,classUserId,userId);
     }
     @RequestMapping(value = "/calculatePresentationByClassUserId", method = RequestMethod.GET, produces = "application/json")
-    public float calculatePresentationByClassUserId(@RequestParam Long classUserId,@RequestParam boolean isPresentation,@RequestParam Long teamId) {
-        return packageEvaluationService.calculatePresentationByClassUserId(classUserId,isPresentation,teamId);
+    public float calculatePresentationByClassUserId(@RequestParam Long classUserId,@RequestParam boolean isPresentation,@RequestParam Long teamId,
+                                                    @RequestParam Long semesterId, @RequestParam String classType) {
+        return packageEvaluationService.calculatePresentationByClassUserId(classUserId,isPresentation,teamId, semesterId, classType);
     }
 }
