@@ -23,6 +23,7 @@ public interface EvaluationCriteriaRepository extends JpaRepository<EvaluationCr
     @Query(nativeQuery = true,value = "select * from evaluation_criteria ec where ec.semester_id=:semesterId order by ec.criteria_id desc limit 1")
     EvaluationCriteria findEvaluationCriteriaBySemesterId(@Param("semesterId") Long semesterId);
 
-    @Query("SELECT DISTINCT ec.totalOngoingWeight, ec.finalWeight from EvaluationCriteria ec where ec.semester.semesterId = :semesterId and  ec.classType = :classType")
-    EvaluationCriteria findByTotalOGAndFinalPre(Long semesterId, String classType);
+    EvaluationCriteria findFirstBySemesterSemesterIdAndClassType(Long semesterId, String classType);
+
+
 }

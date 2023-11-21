@@ -7,6 +7,7 @@ import com.fpt.scms.model.entity.EvaluationCriteria;
 import com.fpt.scms.model.entity.PackageEvaluation;
 import com.fpt.scms.repository.ClassRepository;
 import com.fpt.scms.repository.ClassUserRepository;
+import com.fpt.scms.repository.EvaluationCriteriaRepository;
 import com.fpt.scms.repository.PackageEvaluationRepository;
 import com.fpt.scms.services.ClassUserService;
 import com.fpt.scms.services.PackageEvaluationService;
@@ -32,7 +33,8 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
     private ProjectBacklogService projectBacklogService;
     @Autowired
     private ClassRepository classRepository;
-
+    @Autowired
+    private EvaluationCriteriaRepository evaluationCriteriaRepository;
     @Override
     public List<PackageEvaluation> getAllEvaluationCriteria(Long semesterId) {
         return null;
@@ -297,7 +299,7 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
     }
 
     @Override
-    public float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId) {
+    public float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semseterId, String classType) {
         PackageEvaluation packageEvaluation = packageEvaluationRepository.findPackageEvaluationByClassUserId(classUserId);
         float sum = 0;
         int count = 0;
@@ -363,6 +365,8 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
         if (count != 0) {
             if (isPresentation) {
                 classUserRepository.updateFinalPresEvalByTeamId((double) sum / count, teamId);
+                List<ClassUser> cl = updateFinalGrade(semseterId,classType);
+                classUserRepository.saveAll(cl);
             } else {
                 classUserRepository.updateFinalPresentationResitByTeamId((double) sum / count, teamId);
             }
@@ -468,5 +472,27 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                 }
             }
         }
+    }
+
+    public List<ClassUser> updateFinalGrade(Long semesterId, String classType){
+        List<ClassUser> classUsers = classUserRepository.findAll();
+        EvaluationCriteria criteria = evaluationCriteriaRepository.findFirstBySemesterSemesterIdAndClassType(semesterId, classType);
+        for (ClassUser classUser : classUsers){
+            if (classUser.getTotalOngoingEval()!=null && classUser.getFinalPresEval() !=null && classUser.getFinalPresentationResit() == null) {
+                double totalOg = classUser.getTotalOngoingEval();
+                double finalPres = (classUser.getFinalPresEval() * criteria.getFinalWeight())*0.01;
+                double finalGrade = totalOg + finalPres ;
+                classUser.setFinalGrade(finalGrade);
+                classUserRepository.save(classUser);
+            }
+            else if (classUser.getTotalOngoingEval()!=null && classUser.getFinalPresEval() !=null) {
+                double totalOg = classUser.getTotalOngoingEval();
+                double finalPres = (classUser.getFinalPresentationResit()  * criteria.getFinalWeight())*0.01;
+                double finalGrade = totalOg + finalPres;
+                classUser.setFinalGrade(finalGrade);
+                classUserRepository.save(classUser);
+            }
+        }
+        return classUsers;
     }
 }

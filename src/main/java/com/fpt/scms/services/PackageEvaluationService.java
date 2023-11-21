@@ -21,5 +21,5 @@ public interface PackageEvaluationService {
 
     void savePresentation(float presentation,Long classUserId,Long userId);
     void savePresentationResit(float presentation,Long classUserId,Long userId);
-    float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId);
+    float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semesterId, String classType);
 }
