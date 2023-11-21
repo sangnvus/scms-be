@@ -64,14 +64,15 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
             Double finalSDSWeight = weightDTO.getFinalSDSWeight();
             Double teamWorkingWeight = weightDTO.getTeamWorkingWeight();
             Double finalMaxLoc = weightDTO.getFinalMaxLoc();
+            Double finalWeight = weightDTO.getFinalWeight();
             Long semesterId = semester != null ? semester.getSemesterId() : null;
 
             if (iterationId != null && semesterId != null && classType != null) {
                 EvaluationCriteria iterationSetting = evaluationCriteriaRepository.findByIterationIdAndSemesterId(semesterId, classType, iterationId);
                 if (iterationSetting != null) {
-                    updateEvaluationCriteria(iterationSetting, evaluationWeight, ongoingSRSWeight, ongoingSDSWeight, ongoingCodingWeight, maxLoc, projectImplementation, finalSRSWeight, finalSDSWeight, teamWorkingWeight, finalMaxLoc);
+                    updateEvaluationCriteria(iterationSetting, evaluationWeight, ongoingSRSWeight, ongoingSDSWeight, ongoingCodingWeight, maxLoc, projectImplementation, finalSRSWeight, finalSDSWeight, teamWorkingWeight, finalMaxLoc, finalWeight);
                 } else {
-                    EvaluationCriteria newCriteria = createNewEvaluationCriteria(iterationId, semesterId, status, description, classType, evaluationWeight, ongoingSRSWeight, ongoingSDSWeight, ongoingCodingWeight, maxLoc, projectImplementation, finalSRSWeight, finalSDSWeight, teamWorkingWeight, finalMaxLoc);
+                    EvaluationCriteria newCriteria = createNewEvaluationCriteria(iterationId, semesterId, status, description, classType, evaluationWeight, ongoingSRSWeight, ongoingSDSWeight, ongoingCodingWeight, maxLoc, projectImplementation, finalSRSWeight, finalSDSWeight, teamWorkingWeight, finalMaxLoc, finalWeight);
                     evaluationCriteriaRepository.save(newCriteria);
                 }
             }
@@ -80,7 +81,7 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
 
 
 
-    private void updateEvaluationCriteria(EvaluationCriteria criteria, Double evaluationWeight, Double ongoingSRSWeight, Double ongoingSDSWeight, Double ongoingCodingWeight, Double maxLoc, Double projectImplementation, Double finalSRSWeight, Double finalSDSWeight, Double teamWorkingWeight, Double finalMaxLoc) {
+    private void updateEvaluationCriteria(EvaluationCriteria criteria, Double evaluationWeight, Double ongoingSRSWeight, Double ongoingSDSWeight, Double ongoingCodingWeight, Double maxLoc, Double projectImplementation, Double finalSRSWeight, Double finalSDSWeight, Double teamWorkingWeight, Double finalMaxLoc, Double finalWeight) {
         criteria.setEvaluationWeight(evaluationWeight);
         criteria.setOngoingSRSWeight(ongoingSRSWeight);
         criteria.setOngoingSDSWeight(ongoingSDSWeight);
@@ -91,10 +92,11 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
         criteria.setFinalSDSWeight(finalSDSWeight);
         criteria.setTeamWorkingWeight(teamWorkingWeight);
         criteria.setFinalMaxLoc(finalMaxLoc);
+        criteria.setFinalWeight(finalWeight);
         evaluationCriteriaRepository.save(criteria);
     }
 
-    private EvaluationCriteria createNewEvaluationCriteria(Long iterationId, Long semesterId, String status, String description, String classType, Double evaluationWeight, Double ongoingSRSWeight, Double ongoingSDSWeight, Double ongoingCodingWeight, Double maxLoc, Double projectImplementation, Double finalSRSWeight, Double finalSDSWeight, Double teamWorkingWeight, Double finalMaxLoc) {
+    private EvaluationCriteria createNewEvaluationCriteria(Long iterationId, Long semesterId, String status, String description, String classType, Double evaluationWeight, Double ongoingSRSWeight, Double ongoingSDSWeight, Double ongoingCodingWeight, Double maxLoc, Double projectImplementation, Double finalSRSWeight, Double finalSDSWeight, Double teamWorkingWeight, Double finalMaxLoc, Double finalWeight) {
         EvaluationCriteria newCriteria = new EvaluationCriteria();
         newCriteria.setIteration(iterationRepository.findBy(iterationId));
         newCriteria.setSemester(semesterRepository.findBy(semesterId));
@@ -111,6 +113,7 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
         newCriteria.setFinalSDSWeight(finalSDSWeight);
         newCriteria.setTeamWorkingWeight(teamWorkingWeight);
         newCriteria.setFinalMaxLoc(finalMaxLoc);
+        newCriteria.setFinalWeight(finalWeight);
         return newCriteria;
     }
 
