@@ -365,8 +365,6 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
         if (count != 0) {
             if (isPresentation) {
                 classUserRepository.updateFinalPresEvalByTeamId((double) sum / count, teamId);
-                List<ClassUser> cl = updateFinalGrade(semseterId,classType);
-                classUserRepository.saveAll(cl);
             } else {
                 classUserRepository.updateFinalPresentationResitByTeamId((double) sum / count, teamId);
             }
@@ -479,20 +477,27 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
         EvaluationCriteria criteria = evaluationCriteriaRepository.findFirstBySemesterSemesterIdAndClassType(semesterId, classType);
         for (ClassUser classUser : classUsers){
             if (classUser.getTotalOngoingEval()!=null && classUser.getFinalPresEval() !=null && classUser.getFinalPresentationResit() == null) {
-                double totalOg = classUser.getTotalOngoingEval();
+                double totalOg = classUser.getTotalOngoingEval()* (1 - criteria.getFinalWeight()*0.01);
                 double finalPres = (classUser.getFinalPresEval() * criteria.getFinalWeight())*0.01;
                 double finalGrade = totalOg + finalPres ;
                 classUser.setFinalGrade(finalGrade);
                 classUserRepository.save(classUser);
             }
-            else if (classUser.getTotalOngoingEval()!=null && classUser.getFinalPresEval() !=null) {
-                double totalOg = classUser.getTotalOngoingEval();
-                double finalPres = (classUser.getFinalPresentationResit()  * criteria.getFinalWeight())*0.01;
-                double finalGrade = totalOg + finalPres;
+        }
+        return classUsers;
+    }
+    public List<ClassUser> updateFinalGradeResit(Long semesterId, String classType){
+        List<ClassUser> classUsersResit = classUserRepository.findAll();
+        EvaluationCriteria criteria = evaluationCriteriaRepository.findFirstBySemesterSemesterIdAndClassType(semesterId, classType);
+        for (ClassUser classUser : classUsersResit){
+            if (classUser.getTotalOngoingEval()!=null && classUser.getFinalPresEval() !=null && classUser.getFinalPresentationResit() != null) {
+                double totalOg = classUser.getTotalOngoingEval()* (1 - criteria.getFinalWeight()*0.01);
+                double finalPres = (classUser.getFinalPresentationResit() * criteria.getFinalWeight())*0.01;
+                double finalGrade = totalOg + finalPres ;
                 classUser.setFinalGrade(finalGrade);
                 classUserRepository.save(classUser);
             }
         }
-        return classUsers;
+        return classUsersResit;
     }
 }

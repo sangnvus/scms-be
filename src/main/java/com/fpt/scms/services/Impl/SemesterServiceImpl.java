@@ -4,7 +4,9 @@ import com.fpt.scms.execption.ResourceNotFoundException;
 import com.fpt.scms.model.Enum.Setting;
 import com.fpt.scms.model.dto.SemesterResponseDTO;
 import com.fpt.scms.model.dto.SettingDTO;
+import com.fpt.scms.model.entity.EvaluationCriteria;
 import com.fpt.scms.model.entity.Semester;
+import com.fpt.scms.repository.EvaluationCriteriaRepository;
 import com.fpt.scms.repository.SemesterRepository;
 import com.fpt.scms.repository.SettingRepository;
 import com.fpt.scms.services.SemesterService;
@@ -26,6 +28,8 @@ public class SemesterServiceImpl implements SemesterService {
     private SemesterRepository semesterRepository;
     @Autowired
    private SettingService settingService;
+    @Autowired
+    private EvaluationCriteriaRepository evaluationCriteriaRepository;
     private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -39,25 +43,54 @@ public class SemesterServiceImpl implements SemesterService {
     public SemesterResponseDTO createSemester(SemesterResponseDTO semesterDTO) {
         Semester semester = modelMapper.map(semesterDTO, Semester.class);
         Semester savedSemester = semesterRepository.save(semester);
-
         Long semesterId = savedSemester.getSemesterId();
-
         SettingDTO settingIterForClassBlock10 = new SettingDTO();
         settingIterForClassBlock10.setTypeId(semesterId);
         settingIterForClassBlock10.setSettingTitle(Setting.ITERATION_BLOCK10);
-        // make default iteration of block 10 class is 3
         settingIterForClassBlock10.setSettingValue("3");
         settingService.createClassSetting(settingIterForClassBlock10, semester.getSemesterId());
+
+        List<EvaluationCriteria> latestEvaluationCriterias = evaluationCriteriaRepository.findAllByLastSemester();
+        if (latestEvaluationCriterias != null && !latestEvaluationCriterias.isEmpty()) {
+            List<EvaluationCriteria> newEvaluationCriterias = new ArrayList<>();
+            for (EvaluationCriteria criteria : latestEvaluationCriterias) {
+                EvaluationCriteria newCriteria = new EvaluationCriteria();
+                copyProperties(criteria, newCriteria);
+                newCriteria.setSemester(savedSemester); // Set the new semester
+                evaluationCriteriaRepository.save(newCriteria); // Save the new criteria
+                newEvaluationCriterias.add(newCriteria);
+            }
+        }
 
         SettingDTO settingIterForClassBlock5 = new SettingDTO();
         settingIterForClassBlock5.setTypeId(semesterId);
         settingIterForClassBlock5.setSettingTitle(Setting.ITERATION_BLOCK5);
-        // make default iteration of block 5 class is 3
         settingIterForClassBlock5.setSettingValue("3");
         settingService.createClassSetting(settingIterForClassBlock5, semester.getSemesterId());
         return modelMapper.map(savedSemester, SemesterResponseDTO.class);
     }
 
+    private void copyProperties(EvaluationCriteria source, EvaluationCriteria target) {
+        target.setSemester(source.getSemester());
+        target.setIteration(source.getIteration());
+        target.setClassType(source.getClassType());
+        target.setEvaluationWeight(source.getEvaluationWeight());
+        target.setOngoingSRSWeight(source.getOngoingSRSWeight());
+        target.setOngoingSDSWeight(source.getOngoingSDSWeight());
+        target.setOngoingCodingWeight(source.getOngoingCodingWeight());
+        target.setMaxLoc(source.getMaxLoc());
+        target.setProjectIntroduction(source.getProjectIntroduction());
+        target.setProjectImplementation(source.getProjectImplementation());
+        target.setFinalSRSWeight(source.getFinalSRSWeight());
+        target.setFinalSDSWeight(source.getFinalSDSWeight());
+        target.setQAndA(source.getQAndA());
+        target.setTeamWorkingWeight(source.getTeamWorkingWeight());
+        target.setFinalMaxLoc(source.getFinalMaxLoc());
+        target.setTotalOngoingWeight(source.getTotalOngoingWeight());
+        target.setFinalWeight(source.getFinalWeight());
+        target.setStatus(source.getStatus());
+        target.setDescription(source.getDescription());
+    }
     @Override
     public SemesterResponseDTO updateSemester(SemesterResponseDTO semesterDTO) {
         Semester semester = semesterRepository.findById(semesterDTO.getSemesterId())
