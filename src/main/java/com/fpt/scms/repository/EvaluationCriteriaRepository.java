@@ -25,5 +25,7 @@ public interface EvaluationCriteriaRepository extends JpaRepository<EvaluationCr
 
     EvaluationCriteria findFirstBySemesterSemesterIdAndClassType(Long semesterId, String classType);
 
+    @Query("SELECT ec FROM EvaluationCriteria ec WHERE ec.semester.semesterId = (SELECT MAX(ec.semester.semesterId) FROM EvaluationCriteria ec)")
+    List<EvaluationCriteria> findAllByLastSemester();
 
 }

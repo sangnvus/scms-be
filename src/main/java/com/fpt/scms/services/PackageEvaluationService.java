@@ -2,6 +2,7 @@ package com.fpt.scms.services;
 
 import com.fpt.scms.model.dto.OngoingDataDTO;
 import com.fpt.scms.model.dto.PackageEvaluationDTO;
+import com.fpt.scms.model.entity.ClassUser;
 import com.fpt.scms.model.entity.PackageEvaluation;
 import org.springframework.data.repository.query.Param;
 
@@ -22,4 +23,6 @@ public interface PackageEvaluationService {
     void savePresentation(float presentation,Long classUserId,Long userId);
     void savePresentationResit(float presentation,Long classUserId,Long userId);
     float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semesterId, String classType);
+    List<ClassUser> updateFinalGrade(Long semesterId, String classType);
+    List<ClassUser> updateFinalGradeResit(Long semesterId, String classType);
 }
