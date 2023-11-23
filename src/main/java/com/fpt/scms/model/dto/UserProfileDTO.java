@@ -1,5 +1,6 @@
 package com.fpt.scms.model.dto;
 
+import com.fpt.scms.model.Enum.Gender;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +20,7 @@ public class UserProfileDTO {
     private String image;        // Image (assuming it's a URL to the image)
     private List<String> role;
     private String rollNumber;
-    private String gender;
+    private Gender gender;
     private Date dateOfBirth;
     private String phoneNumber;
     private String facebookLink;

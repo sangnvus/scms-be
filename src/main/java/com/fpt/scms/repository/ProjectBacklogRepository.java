@@ -20,10 +20,13 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             "JOIN pb.team t " +
             "JOIN t.classEntity c " +
             "JOIN c.semester s " +
+            "JOIN c.trainer trainer " +  // Join with the teacher relationship in Class
             "WHERE (?1 IS NULL OR s.semesterId = ?1) " +
             "AND (?2 IS NULL OR c.classId = ?2) " +
-            "AND (?3 IS NULL OR t.teamId = ?3)")
-    Page<ProjectBacklog> findAllByFilters( Long semesterId, Long classId, Long teamId, Pageable pageable);
+            "AND (?3 IS NULL OR t.teamId = ?3) " +
+            "AND trainer.userId = ?4")  // Check if the current user is the teacher of the class
+    Page<ProjectBacklog> findAllByFilters(Long semesterId, Long classId, Long teamId, Long currentUserId, Pageable pageable);
+
     @Query("SELECT pb FROM ProjectBacklog pb " +
             "JOIN pb.team t " +
             "JOIN t.classEntity c " +

@@ -2,6 +2,7 @@ package com.fpt.scms.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fpt.scms.model.Enum.Status;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,9 +26,11 @@ public class CheckListItems {
     private String name;
     @Column(name = "description")
     private String description;
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private Status status;
 
     @ManyToOne
     @JoinColumn(name = "check_list_id", referencedColumnName = "check_list_id")
-    @JsonBackReference
     private CheckList checkList;
 }

@@ -2,6 +2,7 @@ package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.execption.ResourceNotFoundException;
 import com.fpt.scms.model.Enum.AuthProvider;
+import com.fpt.scms.model.Enum.Gender;
 import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.UserProfileDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
@@ -48,9 +49,11 @@ public class UserServiceImpl implements UserService {
     public UserProfileDTO updateUser(Long userId, UserUpdateDTO userUpdateDTO) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
-
+        if (userUpdateDTO.getFullName().isEmpty()){
+            throw new IllegalArgumentException("Full name can not be null");
+        }
         user.setFullName(userUpdateDTO.getFullName());
-        user.setGender((userUpdateDTO.getGender()));
+        user.setGender(Gender.valueOf((userUpdateDTO.getGender())));
         user.setDateOfBirth(userUpdateDTO.getDateOfBirth());
         user.setPhoneNumber(userUpdateDTO.getPhoneNumber());
         user.setFacebookLink(userUpdateDTO.getFacebookLink());
@@ -78,6 +81,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void updateUserStatus(UserResponseDTO userResponseDTO,  String status) {
         User user = userRepository.findById(userResponseDTO.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
+        if (status == null){
+            throw  new RuntimeException("Status cant not be null");
+        }
         status = String.valueOf(userResponseDTO.getStatus());
         user.setStatus( Status.valueOf(status));
         userRepository.save(user);
@@ -170,7 +176,7 @@ public class UserServiceImpl implements UserService {
                 if (StringUtils.hasText(email) && userRepository.findByEmail(email).isPresent()) {
                     feedbackMessages.add("The email \"" + email + "\" already exists.");
                 } else {
-                    // Proceed to create a new teacher user
+                    // Proceed to create a  new teacher user
                     User newUser = new User();
                     newUser.setFullName(name);
                     newUser.setEmail(email);

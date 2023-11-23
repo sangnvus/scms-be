@@ -3,6 +3,7 @@ package com.fpt.scms.model.entity;
 import com.fpt.scms.model.Enum.AuthProvider;
 import javax.persistence.*;
 
+import com.fpt.scms.model.Enum.Gender;
 import com.fpt.scms.model.Enum.Status;
 import com.sun.istack.NotNull;
 import lombok.*;
@@ -35,7 +36,8 @@ public class User {
     private String fullName;
 
     @Column(name = "gender", length = 10)
-    private String gender;
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
 
     @Column(name = "date_of_birth")
     private Date dateOfBirth;

@@ -59,7 +59,10 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
     @Override
     public Page<ProjectBacklogDTO> getAll(Long semesterId, Long classId, Long teamId, Pageable pageable) {
-        return backlogRepository.findAllByFilters(semesterId, classId, teamId, pageable)
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        return backlogRepository.findAllByFilters(semesterId, classId, teamId, currentUser.getUserId(), pageable)
                 .map(entity -> modelMapper.map(entity, ProjectBacklogDTO.class));
     }
 

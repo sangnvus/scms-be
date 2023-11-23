@@ -20,10 +20,7 @@ public interface UserRepository  extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE u.fullName LIKE %?1% OR u.email LIKE %?1% OR u.rollNumber LIKE %?1% ")
     Page<User> searchByNameOrEmail(String keyword, Pageable pageable);
-//    @Modifying
-//    @Transactional
-//    @Query("UPDATE User u SET u.status = ?2 WHERE u.userId = ?1")
-//    void updateUserStatus(UserResponseDTO userResponseDTO,  Status status);
+
 @Query("SELECT u FROM User u WHERE u.rollNumber LIKE :rollNumber")
 Optional<User> findByRollNumber(String rollNumber);
 

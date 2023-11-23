@@ -2,6 +2,7 @@ package com.fpt.scms.model.entity;
 
         import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
         import com.fasterxml.jackson.annotation.JsonManagedReference;
+        import com.fpt.scms.model.Enum.Status;
         import lombok.AllArgsConstructor;
         import lombok.Getter;
         import lombok.NoArgsConstructor;
@@ -43,7 +44,9 @@ public class Project {
     @Column(name = "updated_at", columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private Status status;
     @ManyToOne
     @JoinColumn(name = "created_by", nullable = false, updatable = false)
     private User createdBy;

@@ -66,14 +66,16 @@ public class UserController {
     }
     @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @PutMapping("/hod/updateStatus")
-    public ResponseEntity<?> updateUserStatus( @RequestBody UserResponseDTO userResponseDTO) {
-
+    public ResponseEntity<?> updateUserStatus(@RequestBody UserResponseDTO userResponseDTO) {
+        Map<String, String> response = new HashMap<>();
         try {
-            userService.updateUserStatus(userResponseDTO , String.valueOf(userResponseDTO.getStatus()));
-            return new ResponseEntity<>(HttpStatus.OK);
+            userService.updateUserStatus(userResponseDTO, String.valueOf(userResponseDTO.getStatus()));
+            response.put("message", "User status updated successfully.");
+            return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (Exception e) {
             e.printStackTrace();
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+            response.put("message", "Error updating user status: " + e.getMessage());
+            return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
     @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")

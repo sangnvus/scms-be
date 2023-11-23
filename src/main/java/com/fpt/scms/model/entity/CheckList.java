@@ -1,6 +1,7 @@
 package com.fpt.scms.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fpt.scms.model.Enum.Status;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,11 +21,12 @@ public class CheckList {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "check_list_id")
     private Long id;
-    @Column(name = "check_list_name", nullable = false)
+    @Column(name = "check_list_name")
     private String name;
-
-    @OneToMany(mappedBy = "checkList", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
-    private Set<CheckListItems> checkListItems;
-
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private Status status;
+    @ManyToOne
+    @JoinColumn(name = "created_by", nullable = false, updatable = false)
+    private User createdBy;
 }

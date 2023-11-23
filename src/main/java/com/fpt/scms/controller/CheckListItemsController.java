@@ -2,6 +2,7 @@ package com.fpt.scms.controller;
 
 import com.fpt.scms.model.dto.CheckListItemsDTO;
 
+import com.fpt.scms.model.dto.CheckListResponseDTO;
 import com.fpt.scms.services.CheckListItemsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,13 +36,9 @@ public class CheckListItemsController {
         return checkListItemsService.updateCheckListItems(responseDTO);
     }
 
-    @PostMapping("teacher/delete")
-    public CheckListItemsDTO deleteCheckList(@RequestBody CheckListItemsDTO responseDTO){
-        return checkListItemsService.deleteCheckListItems(responseDTO);
+    @PutMapping("teacher/updateStatus/{id}")
+    public CheckListItemsDTO updateCheckListStatus(@PathVariable Long id, @RequestParam("status") String status) {
+        return checkListItemsService.updateChecklistItemStatus(id, status);
     }
-
-
-
-
 
 }

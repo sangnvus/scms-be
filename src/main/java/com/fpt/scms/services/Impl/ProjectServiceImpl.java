@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.model.dto.UserResponseDTO;
 import com.fpt.scms.model.entity.Project;
@@ -48,16 +49,16 @@ public class ProjectServiceImpl implements ProjectService {
                 .collect(Collectors.toList());
     }
     @Override
-    public Page<ProjectDTO> findAll(Pageable pageable, String searchText) {
+    public Page<ProjectDTO> findAll(Pageable pageable, String searchText, Status status) {
         Page<Project> projects;
         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
 
         if (searchText == null || searchText.trim().isEmpty()) {
-            projects = projectRepository.findByCreatedBy(currentUser.getUserId(), pageable);
+            projects = projectRepository.findByCreatedBy(currentUser.getUserId(), status,pageable);
         } else {
-            projects = projectRepository.findByCreatedByWithParams(currentUser.getUserId(), searchText, pageable);
+            projects = projectRepository.findByCreatedByWithParams(currentUser.getUserId(), searchText,status, pageable);
         }
 
         return projects.map(project -> {
@@ -75,9 +76,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
 
         if (searchText == null || searchText.trim().isEmpty()) {
-            projects = projectRepository.findProjectsByUserOrTeachers(currentUser.getUserId(), pageable);
+            projects = projectRepository.findProjectsByUserOrTeachers(currentUser.getUserId(), Status.ACTIVE, pageable);
         } else {
-            projects = projectRepository.findProjectsByCreatorOrTeachersAndSearchText(currentUser.getUserId(), searchText, pageable);
+            projects = projectRepository.findProjectsByCreatorOrTeachersAndSearchText(currentUser.getUserId(), searchText, Status.ACTIVE, pageable);
         }
 
         return projects.map(project -> {
@@ -219,6 +220,21 @@ public class ProjectServiceImpl implements ProjectService {
         }
         return  feedback;
     }
+    @Override
+    public void activateProject(Long projectId) {
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("Project not found"));
+        project.setStatus(Status.ACTIVE);
+        projectRepository.save(project);
+    }
+
+    @Override
+    public void     deactivateProject(Long projectId) {
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("Project not found"));
+        project.setStatus(Status.INACTIVE);
+        projectRepository.save(project);
+    }
 
     private static ProjectDTO getProjectDTO(Cell cellTopicCode, Cell cellTopicName, Cell cellDescription) {
         String topicCode = cellTopicCode.getStringCellValue();
@@ -231,4 +247,5 @@ public class ProjectServiceImpl implements ProjectService {
         projectDTO.setDescription(description);
         return projectDTO;
     }
+
 }

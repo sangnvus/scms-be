@@ -1,5 +1,6 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.services.ProjectService;
 import org.apache.commons.compress.utils.IOUtils;
@@ -28,9 +29,11 @@ public class ProjectController {
     @PreAuthorize("hasRole('ROLE_TEACHER')")
     public ResponseEntity<Page<ProjectDTO>> getAllProjects(
             Pageable pageable,
-            @RequestParam(name = "search", required = false) String searchText) {
-        return ResponseEntity.ok(projectService.findAll(pageable, searchText));
+            @RequestParam(name = "search", required = false) String searchText,
+            @RequestParam(name = "status", required = false) Status status) {
+        return ResponseEntity.ok(projectService.findAll(pageable, searchText, status));
     }
+
     @GetMapping("/student/all")
     public ResponseEntity<Page<ProjectDTO>> getAllProjectsForStudent(
             Pageable pageable,
@@ -97,7 +100,7 @@ public class ProjectController {
             return ResponseEntity.badRequest().body(" "+e.getMessage());
         }
     }
-    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') or hasRole('ROLE_STUDENT')")
     @GetMapping("/details")
     public ResponseEntity<ProjectDTO> getProjectById(@RequestParam("id") Long projectId) {
         ProjectDTO projectDTO = projectService.findById(projectId);
@@ -121,6 +124,27 @@ public class ProjectController {
             response.flushBuffer();
         } catch (IOException ex) {
             throw new RuntimeException("IOError writing file to output stream", ex);
+        }
+    }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @PutMapping("/teacher/activate")
+    public ResponseEntity<?> activateProject(@RequestBody ProjectDTO projectDTO) {
+        try {
+            projectService.activateProject(projectDTO.getProjectId());
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @PutMapping("/teacher/deactivate")
+    public ResponseEntity<?> deactivateProject(@RequestBody ProjectDTO projectDTO) {
+        try {
+            projectService.deactivateProject(projectDTO.getProjectId());
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.CheckListItemsDTO;
 import com.fpt.scms.model.dto.CheckListResponseDTO;
 import com.fpt.scms.model.entity.CheckList;
@@ -26,16 +27,20 @@ public class CheckListItemsServiceImpl implements CheckListItemsService {
 
     @Override
     public List<CheckListItemsDTO> getCheckListItemsByCheckListId(Long id) {
-        List<CheckListItems> checkListItems = checkListItemsRepository.getCheckListItemsByCheckList_Id(id);
+        List<CheckListItems> checkListItems = checkListItemsRepository.getCheckListItemsByCheckList_IdAndStatus(id, Status.ACTIVE);
         return checkListItems.stream().map(checkListItems1 -> modelMapper.map(checkListItems1, CheckListItemsDTO.class)).collect(Collectors.toList());
     }
 
 
     @Override
     public CheckListItemsDTO createCheckListItems(CheckListItemsDTO checkListItemsDTO) {
-            CheckListItems checkListItems = modelMapper.map(checkListItemsDTO, CheckListItems.class);
-            CheckListItems saveCheckListItems = checkListItemsRepository.save(checkListItems);
 
+        if (checkListItemsRepository.getCheckListItemsByCheckListAndName(checkListItemsDTO.getCheckList(),checkListItemsDTO.getName()).isPresent()){
+            throw new RuntimeException("This checklist item already exist!");
+        }
+            CheckListItems checkListItems = modelMapper.map(checkListItemsDTO, CheckListItems.class);
+            checkListItems.setStatus(Status.ACTIVE);
+            CheckListItems saveCheckListItems = checkListItemsRepository.save(checkListItems);
         return modelMapper.map(saveCheckListItems,CheckListItemsDTO.class);
     }
 
@@ -53,11 +58,13 @@ public class CheckListItemsServiceImpl implements CheckListItemsService {
     }
 
     @Override
-    public CheckListItemsDTO deleteCheckListItems(CheckListItemsDTO checkListItemsDTO) {
-        CheckListItems checkListItems = modelMapper.map(checkListItemsDTO, CheckListItems.class);
-        checkListItemsRepository.deleteById(checkListItems.getId());
+    public CheckListItemsDTO updateChecklistItemStatus(Long id, String status) {
+        CheckListItems checkListItems = checkListItemsRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("CheckList not found with ID: " + id));
 
+        checkListItems.setStatus(Status.valueOf(status));
+        CheckListItems updatedCheckList = checkListItemsRepository.save(checkListItems);
 
-        return modelMapper.map(checkListItems, CheckListItemsDTO.class);
+        return modelMapper.map(updatedCheckList, CheckListItemsDTO.class);
     }
 }
