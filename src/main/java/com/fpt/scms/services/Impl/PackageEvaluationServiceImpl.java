@@ -365,8 +365,10 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
         if (count != 0) {
             if (isPresentation) {
                 classUserRepository.updateFinalPresEvalByTeamId((double) sum / count, teamId);
+                updateFinalGrade(semseterId, classType);
             } else {
                 classUserRepository.updateFinalPresentationResitByTeamId((double) sum / count, teamId);
+                updateFinalGradeResit(semseterId, classType);
             }
             return sum / count;
         } else {
