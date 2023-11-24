@@ -86,12 +86,17 @@ public class ClassUserServiceImpl implements ClassUserService {
                 Cell cellStudent_Name = row.getCell(2);
                 Cell cellEmail = row.getCell(3);
                 Cell cellTeam = row.getCell(4);
-                ClassUserDTO classUserDTO = getClassUserDTO(cellStudent_roll_number,cellStudent_Name,cellEmail, cellTeam,classId);
-                try {
-                    create(classUserDTO);
-                }catch (RuntimeException e) {
-
+                ClassUser existingClassUser = classUserRepository.findClassUserExist(classId, String.valueOf(cellEmail));
+                if (existingClassUser == null) {
+                    ClassUserDTO classUserDTO = getClassUserDTO(cellStudent_roll_number, cellStudent_Name, cellEmail, cellTeam, classId);
+                    try {
+                        create(classUserDTO);
+                    } catch (RuntimeException ignored) {
+                    }
+                } else {
+                    log.error("ClassUser already exists: " + existingClassUser.getUserId().getFullName());
                 }
+//                ClassUserDTO classUserDTO = getClassUserDTO(cellStudent_roll_number,cellStudent_Name,cellEmail, cellTeam,classId);
             }
         } catch (Exception e) {
             throw new RuntimeException("Failed to import data from Excel file: " + e.getMessage());

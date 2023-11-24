@@ -55,4 +55,7 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     @Modifying
     @Query("update ClassUser c set c.finalPresentationResit=:finalPresentationResit where c.teamId.teamId=:teamId")
     int updateFinalPresentationResitByTeamId(@Param("finalPresentationResit") double finalPresentationResit,@Param("teamId") Long teamId);
+
+    @Query("SELECT cu FROM ClassUser cu WHERE cu.classId.classId = :classId AND cu.userId.email = :email")
+    ClassUser findClassUserExist(Long classId, String email);
 }

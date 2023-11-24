@@ -30,6 +30,8 @@ public class SemesterServiceImpl implements SemesterService {
    private SettingService settingService;
     @Autowired
     private EvaluationCriteriaRepository evaluationCriteriaRepository;
+    @Autowired
+    private SettingRepository settingRepository;
     private final ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -41,32 +43,51 @@ public class SemesterServiceImpl implements SemesterService {
 
     @Override
     public SemesterResponseDTO createSemester(SemesterResponseDTO semesterDTO) {
+        semesterDTO.setStatus("ACTIVE");
         Semester semester = modelMapper.map(semesterDTO, Semester.class);
         Semester savedSemester = semesterRepository.save(semester);
         Long semesterId = savedSemester.getSemesterId();
-        SettingDTO settingIterForClassBlock10 = new SettingDTO();
-        settingIterForClassBlock10.setTypeId(semesterId);
-        settingIterForClassBlock10.setSettingTitle(Setting.ITERATION_BLOCK10);
-        settingIterForClassBlock10.setSettingValue("3");
-        settingService.createClassSetting(settingIterForClassBlock10, semester.getSemesterId());
-
+        String b10SettingValue = settingRepository.findSettingValueBySettingType( Setting.ITERATION_BLOCK10);
+        if(b10SettingValue != null) {
+            SettingDTO settingIterForClassBlock10 = new SettingDTO();
+            settingIterForClassBlock10.setTypeId(semesterId);
+            settingIterForClassBlock10.setSettingTitle(Setting.ITERATION_BLOCK10);
+            settingIterForClassBlock10.setSettingValue(b10SettingValue);
+            settingService.createClassSetting(settingIterForClassBlock10, semester.getSemesterId());
+        }
+        else {
+            SettingDTO settingIterForClassBlock10 = new SettingDTO();
+            settingIterForClassBlock10.setTypeId(semesterId);
+            settingIterForClassBlock10.setSettingTitle(Setting.ITERATION_BLOCK10);
+            settingIterForClassBlock10.setSettingValue("3");
+            settingService.createClassSetting(settingIterForClassBlock10, semester.getSemesterId());
+        }
         List<EvaluationCriteria> latestEvaluationCriterias = evaluationCriteriaRepository.findAllByLastSemester();
         if (latestEvaluationCriterias != null && !latestEvaluationCriterias.isEmpty()) {
             List<EvaluationCriteria> newEvaluationCriterias = new ArrayList<>();
             for (EvaluationCriteria criteria : latestEvaluationCriterias) {
                 EvaluationCriteria newCriteria = new EvaluationCriteria();
                 copyProperties(criteria, newCriteria);
-                newCriteria.setSemester(savedSemester); // Set the new semester
-                evaluationCriteriaRepository.save(newCriteria); // Save the new criteria
+                newCriteria.setSemester(savedSemester);
+                evaluationCriteriaRepository.save(newCriteria);
                 newEvaluationCriterias.add(newCriteria);
             }
         }
-
-        SettingDTO settingIterForClassBlock5 = new SettingDTO();
-        settingIterForClassBlock5.setTypeId(semesterId);
-        settingIterForClassBlock5.setSettingTitle(Setting.ITERATION_BLOCK5);
-        settingIterForClassBlock5.setSettingValue("3");
-        settingService.createClassSetting(settingIterForClassBlock5, semester.getSemesterId());
+        String b5SettingValue = settingRepository.findSettingValueBySettingType(Setting.ITERATION_BLOCK5);
+        if(b5SettingValue != null) {
+            SettingDTO settingIterForClassBlock5 = new SettingDTO();
+            settingIterForClassBlock5.setTypeId(semesterId);
+            settingIterForClassBlock5.setSettingTitle(Setting.ITERATION_BLOCK5);
+            settingIterForClassBlock5.setSettingValue(b5SettingValue);
+            settingService.createClassSetting(settingIterForClassBlock5, semester.getSemesterId());
+        }
+        else {
+            SettingDTO settingIterForClassBlock5 = new SettingDTO();
+            settingIterForClassBlock5.setTypeId(semesterId);
+            settingIterForClassBlock5.setSettingTitle(Setting.ITERATION_BLOCK5);
+            settingIterForClassBlock5.setSettingValue("3");
+            settingService.createClassSetting(settingIterForClassBlock5, semester.getSemesterId());
+        }
         return modelMapper.map(savedSemester, SemesterResponseDTO.class);
     }
 
