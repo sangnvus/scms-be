@@ -71,7 +71,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
-        return backlogRepository.findAllByFiltersForStudent(semesterId, classId, teamId, currentUser.getUserId(), pageable)
+        Long userId=currentUser.getUserId();
+        return backlogRepository.findAllByFiltersForStudent(semesterId, classId, teamId,userId, pageable)
                 .map(entity -> modelMapper.map(entity, ProjectBacklogDTO.class));
     }
 
@@ -585,5 +586,10 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     public TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(Long classUserId) {
         ClassUser classUser = classUserRepository.findByClassUserId(classUserId);
         return backlogRepository.getTotalLocByUser(classUser.getTeamId().getTeamId(),classUser.getUserId().getUserId());
+    }
+
+    @Override
+    public int updateProjectBacklogByTeacher(int loc, long projectBacklogId) {
+        return backlogRepository.updateProjectBacklogByTeacher(loc,projectBacklogId);
     }
 }

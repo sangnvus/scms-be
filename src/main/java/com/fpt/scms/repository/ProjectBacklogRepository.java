@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.util.List;
@@ -76,4 +77,8 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
     @Query("SELECT NEW com.fpt.scms.model.dto.TotalLocProjectBacklogDTO(pb.assignee, pb.team, SUM(pb.locIter1), SUM(pb.locIter2), SUM(pb.locIter3), SUM(pb.locIter4), SUM(pb.locIter5), SUM(pb.locIter6)) FROM ProjectBacklog pb WHERE pb.team.teamId = :teamId AND pb.assignee.userId = :userId GROUP BY pb.assignee.userId")
     TotalLocProjectBacklogDTO getTotalLocByUser(@Param("teamId") Long teamId, @Param("userId") Long userId);
 
+    @Modifying
+    @Transactional
+    @Query(value = "update ProjectBacklog p set p.loc=:loc, p.teacherSetLoc=true where p.projectBacklogId=:projectBacklogId")
+    int updateProjectBacklogByTeacher(@Param("loc") int loc,@Param("projectBacklogId") long projectBacklogId);
 }
