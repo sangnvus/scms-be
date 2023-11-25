@@ -167,4 +167,9 @@ public class ProjectBacklogController {
     {
         return service.getTotalLocIterForDisPlay(classUserId);
     }
+    @RequestMapping(value = "/updateProjectBacklogByTeacher/{loc}/{projectBacklogId}", method = RequestMethod.GET, produces = "application/json")
+    public int updateProjectBacklogByTeacher(@PathVariable int loc, @PathVariable long projectBacklogId)
+        {
+        return service.updateProjectBacklogByTeacher(loc,projectBacklogId);
+    }
 }

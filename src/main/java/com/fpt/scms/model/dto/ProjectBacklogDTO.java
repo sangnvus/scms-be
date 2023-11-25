@@ -42,4 +42,5 @@ public class ProjectBacklogDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private int rowNumber;
+    private boolean teacherSetLoc;
 }

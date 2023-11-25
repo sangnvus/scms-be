@@ -124,4 +124,7 @@ public class ProjectBacklog {
     @OneToMany(mappedBy = "projectBacklog", cascade = CascadeType.ALL)
     @JsonManagedReference("project_backlog_function_comment")
     private Set<FunctionComment> functionComments;
+
+    @Column(name = "teacher_set_loc",columnDefinition = "boolean default false")
+    private boolean teacherSetLoc;
 }

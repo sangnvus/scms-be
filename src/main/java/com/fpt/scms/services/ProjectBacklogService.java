@@ -5,6 +5,7 @@ import com.fpt.scms.model.dto.*;
 import com.fpt.scms.model.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
@@ -28,4 +29,6 @@ public interface ProjectBacklogService {
     List<FunctionChecklistDTO> getChecklistEvaluationsByProjectBacklogIdAndIterationId(Long projectBacklogId, Long iterationId);
     TotalLocProjectBacklogDTO getTotalLocIter(Long teamId, Long userId);
     TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(Long classUserId);
+    int updateProjectBacklogByTeacher(int loc,long projectBacklogId);
+
 }
