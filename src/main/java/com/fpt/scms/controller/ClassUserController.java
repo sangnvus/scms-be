@@ -17,10 +17,16 @@ import java.util.List;
 public class ClassUserController {
     @Autowired
     ClassUserService classUserService;
-    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT') OR hasRole('ROLE_REVIEWER')")
-    @RequestMapping(value = "teacher/all/", method = RequestMethod.GET, produces = "application/json")
-    public List<ClassUserDTO> getAllClassUser(@RequestParam Long classId) {
-        return  classUserService.getAllClassUser(classId);
+//    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_REVIEWER')")
+//    @RequestMapping(value = "teacher/all/", method = RequestMethod.GET, produces = "application/json")
+//    public List<ClassUserDTO> getAllClassUser(@RequestParam Long classId) {
+//        return  classUserService.getAllClassUser(classId);
+//    }
+
+    @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @RequestMapping(value = "student/all/", method = RequestMethod.GET, produces = "application/json")
+    public List<ClassUserDTO> getAllClassUserForStudent(@RequestParam Long classId, @RequestParam Long studentId) {
+        return  classUserService.getAllClassUserForStudent(classId, studentId);
     }
 
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")

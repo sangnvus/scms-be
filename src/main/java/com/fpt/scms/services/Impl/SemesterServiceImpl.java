@@ -129,15 +129,10 @@ public class SemesterServiceImpl implements SemesterService {
     public List<Integer> findAllDistinctYears() {
         List<Integer> startYears = semesterRepository.findAllDistinctStartYears();
         List<Integer> endYears = semesterRepository.findAllDistinctEndYears();
-
-        // Combine and deduplicate the lists
         Set<Integer> combinedYears = new HashSet<>(startYears);
         combinedYears.addAll(endYears);
-
-        // Convert the set back to a list and sort it
         List<Integer> sortedYears = new ArrayList<>(combinedYears);
         Collections.sort(sortedYears);
-
         return sortedYears;
     }
     @Override
@@ -151,7 +146,6 @@ public class SemesterServiceImpl implements SemesterService {
     public SemesterResponseDTO findCurrentSemester() {
         Semester currentSemester = semesterRepository.findActiveSemester()
                 .orElseThrow(() -> new ResourceNotFoundException("Semester", "Current", "No active semester found"));
-
         return modelMapper.map(currentSemester, SemesterResponseDTO.class);
     }
 }

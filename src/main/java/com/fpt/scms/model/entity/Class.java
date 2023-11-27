@@ -48,8 +48,25 @@ public class Class {
     private User reviewer4;
 
     @ManyToOne
+    @JoinColumn(name = "reviewer_resit1")
+    private User reviewerResit1;
+
+    @ManyToOne
+    @JoinColumn(name = "reviewer_resit2")
+    private User reviewerResit2;
+
+    @ManyToOne
+    @JoinColumn(name = "reviewer_resit3")
+    private User reviewerResit3;
+
+    @ManyToOne
+    @JoinColumn(name = "reviewer_resit4")
+    private User reviewerResit4;
+
+    @ManyToOne
     @JoinColumn(name = "semester_id", nullable = false)
     private Semester semester;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "is_block5", columnDefinition = "VARCHAR(50) default 'NO'")
     private IsBlock5 isBlock5;

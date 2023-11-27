@@ -45,8 +45,10 @@ public class ClassServiceImpl implements ClassService {
     public ClassResponseDTO createClass(ClassRequestDTO request, Long userId) {
         Class savedClass = new Class();
         savedClass.setClassCode(request.getClassCode());
+        IsBlock5 isBlock5 = IsBlock5.valueOf(request.getIsBlock5());
+        savedClass.setIsBlock5(isBlock5);
         try {
-            var trainer = userRepository.findById(request.getTrainerId()).orElse(null);
+            User trainer = userRepository.findById(request.getTrainerId()).orElse(null);
             if (trainer == null) {
                 throw new RuntimeException("trainer not found");
             }
@@ -55,23 +57,20 @@ public class ClassServiceImpl implements ClassService {
             System.out.println(e);
         }
 
-        if (request.getReviewer1Id() != null) {
-            var reviewer1 = userRepository.findById(request.getReviewer1Id()).orElse(null);
-            if (reviewer1 == null) {
-                throw new RuntimeException("reviewer1 not found");
-            }
-            savedClass.setReviewer1(reviewer1);
+        if (request.getReviewers() != null) {
+            List<User> reviewers = userRepository.findAllById(request.getReviewers());
+            savedClass.setReviewer1(reviewers.size() > 0 ? reviewers.get(0) : null);
+            savedClass.setReviewer2(reviewers.size() > 1 ? reviewers.get(1) : null);
+            savedClass.setReviewer3(reviewers.size() > 2 ? reviewers.get(2) : null);
+            savedClass.setReviewer4(reviewers.size() > 3 ? reviewers.get(3) : null);
         }
-
-
-        if (request.getReviewer2Id() != null) {
-            var reviewer2 = userRepository.findById(request.getReviewer2Id()).orElse(null);
-            if (reviewer2 == null) {
-                throw new RuntimeException("reviewer2 not found");
-            }
-            savedClass.setReviewer2(reviewer2);
+        if (request.getReviewerResits() != null) {
+            List<User> reviewerResits = userRepository.findAllById(request.getReviewerResits());
+            savedClass.setReviewerResit1(reviewerResits.size() > 0 ? reviewerResits.get(0) : null);
+            savedClass.setReviewerResit2(reviewerResits.size() > 1 ? reviewerResits.get(1) : null);
+            savedClass.setReviewerResit3(reviewerResits.size() > 2 ? reviewerResits.get(2) : null);
+            savedClass.setReviewerResit4(reviewerResits.size() > 3 ? reviewerResits.get(3) : null);
         }
-
 
         if (request.getSemesterId() != null) {
             var semester = semesterRepository.findById(request.getSemesterId()).orElse(null);
@@ -87,7 +86,6 @@ public class ClassServiceImpl implements ClassService {
         savedClass.setStatus("ACTIVE");
         savedClass.setCreatedBy(currentUser);
         savedClass.setUpdatedBy(currentUser);
-        savedClass.setIsBlock5(IsBlock5.NO);
         classRepository.save(savedClass);
         return modelMapper.map(savedClass, ClassResponseDTO.class);
     }
@@ -99,25 +97,29 @@ public class ClassServiceImpl implements ClassService {
         }
         Class savedClass = classRepository.findById(request.getClassId()).orElseThrow(() -> new RuntimeException("Class not found"));
         savedClass.setClassCode(request.getClassCode());
+        System.out.println(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+request.getIsBlock5());
+        IsBlock5 isBlock5 = IsBlock5.valueOf(request.getIsBlock5());
+        savedClass.setIsBlock5(isBlock5);
+
+
         var trainer = userRepository.findById(request.getTrainerId()).orElse(null);
         if (trainer == null) {
             throw new RuntimeException("trainer not found");
         }
-        savedClass.setTrainer(trainer);
-        if (request.getReviewer1Id() != null) {
-            var reviewer1 = userRepository.findById(request.getReviewer1Id()).orElse(null);
-            if (reviewer1 == null) {
-                throw new RuntimeException("trainer not found");
-            }
-            savedClass.setReviewer1(reviewer1);
-        }
 
-        if (request.getReviewer2Id() != null) {
-            var reviewer2 = userRepository.findById(request.getReviewer2Id()).orElse(null);
-            if (reviewer2 == null) {
-                throw new RuntimeException("trainer not found");
-            }
-            savedClass.setReviewer2(reviewer2);
+        if (request.getReviewers() != null) {
+            List<User> reviewers = userRepository.findAllById(request.getReviewers());
+            savedClass.setReviewer1(reviewers.size() > 0 ? reviewers.get(0) : null);
+            savedClass.setReviewer2(reviewers.size() > 1 ? reviewers.get(1) : null);
+            savedClass.setReviewer3(reviewers.size() > 2 ? reviewers.get(2) : null);
+            savedClass.setReviewer4(reviewers.size() > 3 ? reviewers.get(3) : null);
+        }
+        if (request.getReviewerResits() != null) {
+            List<User> reviewerResits = userRepository.findAllById(request.getReviewerResits());
+            savedClass.setReviewerResit1(reviewerResits.size() > 0 ? reviewerResits.get(0) : null);
+            savedClass.setReviewerResit2(reviewerResits.size() > 1 ? reviewerResits.get(1) : null);
+            savedClass.setReviewerResit3(reviewerResits.size() > 2 ? reviewerResits.get(2) : null);
+            savedClass.setReviewerResit4(reviewerResits.size() > 3 ? reviewerResits.get(3) : null);
         }
 
         if (request.getSemesterId() != null) {
@@ -136,7 +138,6 @@ public class ClassServiceImpl implements ClassService {
             savedClass.setStatus(request.getStatus());
 
         savedClass.setUpdatedBy(currentUser);
-        savedClass.setIsBlock5(IsBlock5.NO);
         classRepository.save(savedClass);
         Class updatedClass = classRepository.save(savedClass);
         return modelMapper.map(updatedClass, ClassResponseDTO.class);

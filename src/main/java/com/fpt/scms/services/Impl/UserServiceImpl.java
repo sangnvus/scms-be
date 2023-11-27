@@ -137,6 +137,10 @@ public class UserServiceImpl implements UserService {
             newUser.setEmail(email);
             newUser.setProvider(AuthProvider.google);
             newUser.setStatus(Status.ACTIVE);
+            List<String> roleNames =new ArrayList<>();
+            roleNames.add("STUDENT");
+            Set<Role> newRoles = roleRepository.findByRoleNameIn(roleNames);
+            newUser.setRoles(newRoles);
             userRepository.save(newUser);
             return newUser;
         }
