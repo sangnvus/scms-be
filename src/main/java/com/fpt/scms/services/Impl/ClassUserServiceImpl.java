@@ -5,6 +5,7 @@ import com.fpt.scms.model.entity.ClassUser;
 import com.fpt.scms.model.entity.Team;
 import com.fpt.scms.model.entity.User;
 import com.fpt.scms.repository.ClassUserRepository;
+import com.fpt.scms.repository.TeamRepository;
 import com.fpt.scms.services.ClassUserService;
 import com.fpt.scms.services.TeamService;
 import com.fpt.scms.services.UserService;
@@ -36,6 +37,10 @@ public class ClassUserServiceImpl implements ClassUserService {
 
     @Autowired
     private TeamService teamService;
+
+    @Autowired
+    private TeamRepository teamRepository;
+
     ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -43,9 +48,18 @@ public class ClassUserServiceImpl implements ClassUserService {
         return classUserRepository.countByClassId(classId);
     }
 
+//    @Override
+//    public List<ClassUserDTO> getAllClassUser( Long classId) {
+//        List<ClassUserDTO> classUsers = classUserRepository.getAllByClassId(classId);
+//        return classUsers.stream()
+//                .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
+//                .collect(Collectors.toList());
+//    }
+
     @Override
-    public List<ClassUserDTO> getAllClassUser( Long classId) {
-        List<ClassUserDTO> classUsers = classUserRepository.getAllByClassId(classId);
+    public List<ClassUserDTO> getAllClassUserForStudent( Long classId, Long studentId) {
+        Team team = teamRepository.findByStudentId(studentId, classId);
+        List<ClassUserDTO> classUsers = classUserRepository.getAllByClassIdAndTeam(classId, team.getTeamId());
         return classUsers.stream()
                 .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
                 .collect(Collectors.toList());
