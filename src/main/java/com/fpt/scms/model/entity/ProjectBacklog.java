@@ -56,7 +56,8 @@ public class ProjectBacklog {
 
     @Column(name = "loc")
     private Integer loc;
-
+    @Column(name = "actual_loc")
+    private Integer actualLoc;
     @Enumerated(EnumType.STRING)
     @Column(name = "priority")
     private Priority priority;

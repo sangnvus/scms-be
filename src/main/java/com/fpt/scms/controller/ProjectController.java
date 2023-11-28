@@ -22,6 +22,8 @@ import java.util.HashMap;
 import java.util.Map;
 @RestController
 @RequestMapping("/api/projects")
+@CrossOrigin(origins = "http://localhost:3000")
+
 public class ProjectController {
     @Autowired
     private ProjectService projectService;
