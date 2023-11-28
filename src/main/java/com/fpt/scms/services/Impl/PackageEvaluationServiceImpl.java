@@ -299,7 +299,7 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
     }
 
     @Override
-    public float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semseterId, String classType) {
+    public float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semesterId, String classType) {
         PackageEvaluation packageEvaluation = packageEvaluationRepository.findPackageEvaluationByClassUserId(classUserId);
         float sum = 0;
         int count = 0;
@@ -362,13 +362,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                 }
             }
         }
-        if (count != 0) {
+        if (count == calculateNumberReviewerByClass(classUserId)) {
             if (isPresentation) {
                 classUserRepository.updateFinalPresEvalByTeamId((double) sum / count, teamId);
-                updateFinalGrade(semseterId, classType);
+                updateFinalGrade(semesterId, classType);
             } else {
                 classUserRepository.updateFinalPresentationResitByTeamId((double) sum / count, teamId);
-                updateFinalGradeResit(semseterId, classType);
+                updateFinalGradeResit(semesterId, classType);
             }
             return sum / count;
         } else {
@@ -378,6 +378,7 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
 
     @Override
     public void savePresentation(float presentation, Long classUserId, Long userId) {
+        System.out.println(classUserId);
         ClassUser classUser = classUserRepository.findByClassUserId(classUserId);
         Class clazz = classRepository.findByClassId(classUser.getClassId().getClassId());
         PackageEvaluation packageEvaluation = new PackageEvaluation();
@@ -501,5 +502,24 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
             }
         }
         return classUsersResit;
+    }
+
+    public int calculateNumberReviewerByClass(Long classUserId){
+        Long classId=classUserRepository.findClassIdByClassUserId(classUserId);
+        Class clazz=classRepository.findByClassId(classId);
+        int result=0;
+        if(clazz.getReviewer1()!=null){
+            result+=1;
+        }
+        if(clazz.getReviewer2()!=null){
+            result+=1;
+        }
+        if(clazz.getReviewer3()!=null){
+            result+=1;
+        }
+        if(clazz.getReviewer3()!=null){
+            result+=1;
+        }
+        return result;
     }
 }

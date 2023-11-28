@@ -33,6 +33,10 @@ public class EstimateLocController {
     public List<EstimateLoc> findEstimateLocByLanguage(@PathVariable String language){
         return estimateLocService.findEstimateLocByLanguage(language);
     }
+    @RequestMapping(value = "/findNumberOfLocInputByLanguageAndFunction/{language}/{functionType}",method = RequestMethod.GET,produces = "application/json")
+    public EstimateLoc findNumberOfLocInputByLanguageAndFunction(@PathVariable String language,@PathVariable String functionType){
+        return estimateLocService.findNumberOfLocInputByLanguageAndFunction(functionType,language);
+    }
 }
 
 

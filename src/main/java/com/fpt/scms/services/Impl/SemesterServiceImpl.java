@@ -27,7 +27,7 @@ public class SemesterServiceImpl implements SemesterService {
     @Autowired
     private SemesterRepository semesterRepository;
     @Autowired
-   private SettingService settingService;
+    private SettingService settingService;
     @Autowired
     private EvaluationCriteriaRepository evaluationCriteriaRepository;
     @Autowired

@@ -1,6 +1,7 @@
 package com.fpt.scms.repository;
 
 import com.fpt.scms.model.dto.ClassUserDTO;
+import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.model.entity.ClassUser;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -14,7 +15,7 @@ import java.util.Optional;
 public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     @Query("SELECT COUNT(cu) FROM ClassUser cu WHERE cu.classId.classId = :classId")
     int countByClassId(@Param("classId") Long classId);
-//    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
+    //    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
 //            "FROM ClassUser cu " +
 //            "JOIN cu.userId u " +
 //            "LEFT JOIN cu.teamId t " +
@@ -38,6 +39,7 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
 
     @Query("SELECT cu FROM ClassUser cu WHERE cu.userId = :userId AND cu.classId = :classId")
     ClassUser findByClassIdAndUserId(Long classId,Long userId);
+
     @Query("SELECT cu FROM ClassUser cu WHERE cu.classUserId = :classUserId")
     ClassUser findByClassUserId(Long classUserId);
 
@@ -64,4 +66,10 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
 
     @Query("SELECT cu FROM ClassUser cu WHERE cu.classId.classId = :classId AND cu.userId.email = :email")
     ClassUser findClassUserExist(Long classId, String email);
+
+    @Query(value = "select cu.classId.classId from ClassUser cu WHERE cu.classUserId = :classUserId")
+    Long findClassIdByClassUserId(@Param("classUserId") Long classUserId);
+
+    @Query(value = "select cu.classId from ClassUser cu where cu.classUserId=:classUserId")
+    Class findClassByClassUserId(@Param("classUserId") Long classUserId);
 }

@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 public class EstimateServiceImpl implements EstimateLocService {
 
@@ -15,9 +16,9 @@ public class EstimateServiceImpl implements EstimateLocService {
 
     @Override
     public EstimateLoc addEstimateLoc(EstimateLoc estimateLoc) {
-        if(estimateLocRepository.findEstimateLocByFunctionTypeAndLanguage(estimateLoc.getFunctionType(), estimateLoc.getLanguage())==null) {
+        if (estimateLocRepository.findEstimateLocByFunctionTypeAndLanguage(estimateLoc.getFunctionType(), estimateLoc.getLanguage()) == null) {
             return estimateLocRepository.save(estimateLoc);
-        }else{
+        } else {
             estimateLocRepository.updateEstimateLoc(estimateLoc.getNumberOfLocInput(), estimateLoc.getFunctionType(), estimateLoc.getLanguage());
             return estimateLoc;
         }
@@ -36,5 +37,10 @@ public class EstimateServiceImpl implements EstimateLocService {
     @Override
     public List<EstimateLoc> findEstimateLocByLanguage(String language) {
         return estimateLocRepository.findEstimateLocByLanguage(language);
+    }
+
+    @Override
+    public EstimateLoc findNumberOfLocInputByLanguageAndFunction( String functionType,String language) {
+        return estimateLocRepository.findEstimateLocByFunctionTypeAndLanguage(functionType, language);
     }
 }

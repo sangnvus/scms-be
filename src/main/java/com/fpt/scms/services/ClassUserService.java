@@ -1,9 +1,7 @@
 package com.fpt.scms.services;
 
-import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.model.entity.ClassUser;
-import org.springframework.data.repository.query.Param;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
@@ -11,7 +9,7 @@ import java.util.List;
 
 public interface ClassUserService {
     int getCountTotalUser( Long classId);
-//    List<ClassUserDTO> getAllClassUser(Long classId);
+    //    List<ClassUserDTO> getAllClassUser(Long classId);
     List<ClassUserDTO> getAllClassUserForStudent(Long classId, Long studentId);
     List<ClassUserDTO> getAllClassUserFilter(Long semesterId, Long classId, Long teamId);
     void importFromExcel(MultipartFile file, Long classId) throws Exception;
