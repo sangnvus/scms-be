@@ -24,6 +24,7 @@ public class ProjectBacklogDTO {
     private Complexity complexity;
     private Integer loc;
     private Priority priority;
+    private Integer actualLoc;
     private Iteration plannedCodeIteration;
     private Iteration actualCodeIteration;
     private Iteration completedIteration;

@@ -74,7 +74,6 @@ public class ProjectServiceImpl implements ProjectService {
         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
-
         if (searchText == null || searchText.trim().isEmpty()) {
             projects = projectRepository.findProjectsByUserOrTeachers(currentUser.getUserId(), Status.ACTIVE, pageable);
         } else {

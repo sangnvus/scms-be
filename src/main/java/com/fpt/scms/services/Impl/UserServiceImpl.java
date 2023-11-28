@@ -42,13 +42,16 @@ public class UserServiceImpl implements UserService {
     ModelMapper modelMapper = new ModelMapper();
     @Override
     public Optional<UserProfileDTO> findByEmail(String email) {
+        if (email.isEmpty()){
+            throw new IllegalArgumentException("Email can't not be null");
+        }
         return userRepository.findByEmail(email)
                 .map(this::mapToDTOForProfile);
     }
     @Override
     public UserProfileDTO updateUser(Long userId, UserUpdateDTO userUpdateDTO) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ", "id", userId));
         if (userUpdateDTO.getFullName().isEmpty()){
             throw new IllegalArgumentException("Full name can not be null");
         }

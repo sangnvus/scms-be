@@ -506,14 +506,17 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             if (completionPercent == 100) {
                 backlog.setCompleted_iteration(currentIteration);
                 backlog.setActualCodeIteration(currentIteration);
+                backlog.setActualLoc(backlog.getLoc());
             } else {
                 backlog.setCompleted_iteration(null);
                 backlog.setActualCodeIteration(currentIteration);
+                backlog.setActualLoc((int) ((backlog.getLoc()*backlog.getCompletePercentLoc())/100));
             }
         } else {
             if (completionPercent == 100) {
                 backlog.setCompleted_iteration(currentIteration);
                 backlog.setActualCodeIteration(currentIteration);
+                backlog.setActualLoc(backlog.getLoc());
             } else {
                 backlog.setCompleted_iteration(null);
                 if (backlog.getActualCodeIteration() == backlog.getPlannedCodeIteration()){
@@ -521,6 +524,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                 }else{
                     backlog.setActualCodeIteration(currentIteration);
                 }
+                backlog.setActualLoc((int) ((backlog.getLoc()*backlog.getCompletePercentLoc())/100));
 
             }
         }
@@ -554,8 +558,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     }
 
     private Iteration getCurrentIteration(ProjectBacklog backlog) {
-        Milestone milestone=  milestoneRepository.getMilestoneNearest(backlog.getTeam().getClassEntity().getClassId());
-        log.error(milestone.getIterationId().toString());
+        Milestone milestone=  milestoneRepository.getMilestoneByClassId(backlog.getTeam().getClassEntity().getClassId());
         return milestone.getIterationId();
     }
 
@@ -565,17 +568,22 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
         List<FunctionChecklistDTO> functionChecklistDTOS = new ArrayList<>();
         for (FunctionChecklist checklist : functionChecklists) {
-            FunctionChecklistDTO dto = new FunctionChecklistDTO();
-            dto.setId(checklist.getId());
-            dto.setProjectBacklogId(checklist.getProjectBacklog() != null ? checklist.getProjectBacklog().getProjectBacklogId() : null);
-            dto.setCheckListItemId(checklist.getCheckListItems() != null ? checklist.getCheckListItems().getId() : null);
-            dto.setTeacher(checklist.getTeacher());
-            dto.setStatus(checklist.getStatus());
-            dto.setIterationId(checklist.getIteration() != null ? checklist.getIteration().getIterationId() : null);
+            FunctionChecklistDTO dto = getFunctionChecklistDTO(checklist);
             functionChecklistDTOS.add(dto);
         }
 
         return functionChecklistDTOS;
+    }
+
+    private static FunctionChecklistDTO getFunctionChecklistDTO(FunctionChecklist checklist) {
+        FunctionChecklistDTO dto = new FunctionChecklistDTO();
+        dto.setId(checklist.getId());
+        dto.setProjectBacklogId(checklist.getProjectBacklog() != null ? checklist.getProjectBacklog().getProjectBacklogId() : null);
+        dto.setCheckListItemId(checklist.getCheckListItems() != null ? checklist.getCheckListItems().getId() : null);
+        dto.setTeacher(checklist.getTeacher());
+        dto.setStatus(checklist.getStatus());
+        dto.setIterationId(checklist.getIteration() != null ? checklist.getIteration().getIterationId() : null);
+        return dto;
     }
 
     @Override
