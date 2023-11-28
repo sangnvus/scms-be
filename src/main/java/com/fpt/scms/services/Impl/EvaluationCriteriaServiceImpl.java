@@ -208,7 +208,10 @@ public class EvaluationCriteriaServiceImpl implements EvaluationCriteriaService 
     @Override
     public EvaluationCriteriaDTO findEvaluationCriteriaBySemesterId(Long semesterId) {
         EvaluationCriteria evaluationCriteria=evaluationCriteriaRepository.findEvaluationCriteriaBySemesterId(semesterId);
-        return modelMapper.map(evaluationCriteria,EvaluationCriteriaDTO.class);
+        if(evaluationCriteria!=null){
+            return modelMapper.map(evaluationCriteria,EvaluationCriteriaDTO.class);
+        }
+        return null;
     }
 
     public List<EvaluationCriteriaDTO>getAllEvaluationCriteriaFinal(Long semesterId){

@@ -12,4 +12,6 @@ public interface EstimateLocService {
     void deleteEstimateLocById(int estimateId);
 
     List<EstimateLoc> findEstimateLocByLanguage(String language);
+
+    EstimateLoc findNumberOfLocInputByLanguageAndFunction( String functionType,String language);
 }

@@ -34,10 +34,9 @@ public class MilestoneServiceImpl implements MilestoneService {
 
     @Override
     public MilestoneDTO createMilestone(Milestone newMilestone) {
-       Milestone milestone= milestoneRepository.save(newMilestone);
+        Milestone milestone= milestoneRepository.save(newMilestone);
         String iterationName = iterationRepository.getIterationNameById(milestone.getIterationId().getIterationId());
         return new MilestoneDTO(milestone.getMilestoneId(), milestone.getMilestoneName(), milestone.getIterationId().getIterationId(), milestone.getClassId().getClassId(), milestone.getFromDate(), milestone.getToDate(), milestone.getStatus(), iterationName);
-
     }
 
     @Override

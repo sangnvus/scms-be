@@ -18,7 +18,6 @@ public interface EstimateLocRepository extends JpaRepository<EstimateLoc,Integer
     @Query(value = "update EstimateLoc e set e.numberOfLocInput=:numberOfLocInput where e.functionType=:functionType and e.language=:language")
     int updateEstimateLoc(@Param("numberOfLocInput") int  numberOfLocInput,@Param(value = "functionType") String functionType, @Param("language") String language);
 
-    @Query(value = "select e from EstimateLoc e where e.language=:language")
+    @Query(value = "select e from EstimateLoc e where e.language like :language")
     List<EstimateLoc> findEstimateLocByLanguage(@Param("language")String language);
-
 }
