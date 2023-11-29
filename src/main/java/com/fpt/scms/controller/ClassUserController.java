@@ -33,7 +33,7 @@ public class ClassUserController {
         return  classUserService.getAllClassUserForStudent(classId, studentId);
     }
 
-    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT') OR hasRole('ROLE_REVIEWER')")
     @RequestMapping(value = "teacher/allFilter/", method = RequestMethod.GET, produces = "application/json")
     public List<ClassUserDTO> getAllClassUserFilter(
             @RequestParam(required = false) Long semesterId,
