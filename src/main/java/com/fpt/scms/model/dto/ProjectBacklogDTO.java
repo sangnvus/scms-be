@@ -20,6 +20,7 @@ public class ProjectBacklogDTO {
     private Project project;
     private Feature feature;
     private String functionName;
+    private String screenName;
     private String actor;
     private Complexity complexity;
     private Integer loc;

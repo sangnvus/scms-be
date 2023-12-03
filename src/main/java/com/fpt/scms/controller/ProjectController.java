@@ -46,7 +46,7 @@ public class ProjectController {
     @PostMapping("teacher/create")
     public ResponseEntity<?> createProject(@RequestBody ProjectDTO projectDTO) {
         try {
-            return ResponseEntity.ok(projectService.create(projectDTO));
+            return ResponseEntity.ok(projectService.createProject(projectDTO));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -55,7 +55,7 @@ public class ProjectController {
     @PutMapping("teacher/update")
     public ResponseEntity<?> updateProject(@RequestBody ProjectDTO projectDTO) {
         try {
-            return ResponseEntity.ok(projectService.update(projectDTO));
+            return ResponseEntity.ok(projectService.updateProject(projectDTO));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

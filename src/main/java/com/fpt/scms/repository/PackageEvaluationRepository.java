@@ -16,44 +16,44 @@ public interface PackageEvaluationRepository extends JpaRepository<PackageEvalua
     @Query(value = "select p from PackageEvaluation p where p.classUserId.classUserId = :classUserId and p.evaluationCriteria.criteriaId = :criteriaId")
     PackageEvaluation findByClassUserIdAndCriteriaId(Long classUserId, Long criteriaId);
 
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentation1=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentation1(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentation2=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentation2(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentation3=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentation3(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentation4=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentation4(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentationResit1=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentationResit1(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentationResit2=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentationResit2(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentationResit3=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentationResit3(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
-
-    @Transactional
-    @Modifying
-    @Query(value = "update PackageEvaluation pe set pe.presentationResit4=:presentation where pe.classUserId.classUserId=:classUserId")
-    int updatePresentationResit4(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_rv1=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentation1(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_rv2=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentation2(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_rv3=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentation3(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_rv4=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentation4(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_resit_rv1=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentationResit1(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_resit_rv2=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentationResit2(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_resit_rv3=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentationResit3(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
+//
+//    @Transactional
+//    @Modifying
+//    @Query(value = "update PackageEvaluation pe set pe.grade_resit_rv4=:presentation where pe.classUserId.classUserId=:classUserId")
+//    int updatePresentationResit4(@Param("presentation") float presentation, @Param("classUserId") Long classUserId);
 
     @Query(nativeQuery = true,value = "select * from package_evaluation where class_user_id=:classUserId order by package_evaluation_id desc limit 1")
     PackageEvaluation findPackageEvaluationByClassUserId(@Param("classUserId") Long classUserId);

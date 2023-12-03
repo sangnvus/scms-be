@@ -20,8 +20,6 @@ public interface PackageEvaluationService {
 
     List<PackageEvaluation> getPackageEvaluationByClassUserId(Long classUserId);
 
-    void savePresentation(float presentation,Long classUserId,Long userId);
-    void savePresentationResit(float presentation,Long classUserId,Long userId);
     float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semesterId, String classType);
     List<ClassUser> updateFinalGrade(Long semesterId, String classType);
     List<ClassUser> updateFinalGradeResit(Long semesterId, String classType);

@@ -56,7 +56,7 @@ public class ProjectServiceImpl implements ProjectService {
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
 
         if (searchText == null || searchText.trim().isEmpty()) {
-            projects = projectRepository.findByCreatedBy(currentUser.getUserId(), status,pageable);
+            projects = projectRepository.findByTeacherAndStudentsInClass(currentUser.getUserId(), status,pageable);
         } else {
             projects = projectRepository.findByCreatedByWithParams(currentUser.getUserId(), searchText,status, pageable);
         }
@@ -100,35 +100,39 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectDTO create(ProjectDTO projectDTO) {
-        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    public ProjectDTO createProject(ProjectDTO projectDTO) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal)
+                SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
-        Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(), projectDTO.getTopicName(), currentUser.getUserId());
+        Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(),
+                projectDTO.getTopicName(), currentUser.getUserId());
 
         if(existingProject.isPresent()) {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
-
         Project project = modelMapper.map(projectDTO, Project.class);
         project.setCreatedBy(currentUser);
         project.setUpdatedBy(currentUser);
+        project.setStatus(Status.ACTIVE);
         project = projectRepository.save(project);
 
         return modelMapper.map(project, ProjectDTO.class);
     }
 
     @Override
-    public ProjectDTO update(ProjectDTO projectDTO) {
+    public ProjectDTO updateProject(ProjectDTO projectDTO) {
         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
         Optional<Project> existingProject = projectRepository.findExistProjectByUser(projectDTO.getTopicCode(), projectDTO.getTopicName(), currentUser.getUserId());
+        Project project = projectRepository.findById(projectDTO.getProjectId()).orElseThrow(() -> new RuntimeException("Project not found"));
         if(existingProject.isPresent() && !existingProject.get().getProjectId().equals(projectDTO.getProjectId())) {
             throw new RuntimeException("Project with this topicCode or topicName already exists!");
         }
-        Project project = projectRepository.findById(projectDTO.getProjectId()).orElseThrow(() -> new RuntimeException("Project not found"));
-
+        if (projectDTO.getTopicCode().isEmpty() || projectDTO.getTopicName().isEmpty()){
+            throw new RuntimeException("Topic code and topic name can't not be null");
+        }
         project.setTopicCode(projectDTO.getTopicCode());
         project.setTopicName(projectDTO.getTopicName());
         project.setDescription(projectDTO.getDescription());
@@ -183,7 +187,6 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<String> importFromExcel(MultipartFile file) throws Exception {
         List<String> feedback = new ArrayList<>();
-
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
             Row firstRow = sheet.getRow(0);
@@ -208,7 +211,7 @@ public class ProjectServiceImpl implements ProjectService {
                     String topicName = projectDTO.getTopicName();
                     String topicCode = projectDTO.getTopicCode();
                 try {
-                    create(projectDTO);
+                    createProject(projectDTO);
                     feedback.add("Added project: " + topicName + "("+topicCode+")");
                 } catch (RuntimeException e) {
                     feedback.add("Duplicate or already exist topic: " + topicName +"("+topicCode+")");

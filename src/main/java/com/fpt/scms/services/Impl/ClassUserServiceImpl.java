@@ -22,6 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -177,5 +179,77 @@ public class ClassUserServiceImpl implements ClassUserService {
     @Override
     public int updateFinalPresentationResitByTeamId(float finalPresentationResit, Long teamId) {
         return classUserRepository.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
+    }
+    @Override
+    public byte[] exportClassUserGradesToExcel(Long classId) {
+        List<ClassUser> classUsers = classUserRepository.findAllByClassId_ClassId(classId);
+        boolean[] includeOngoingEval = new boolean[6];
+
+        // Check if any student has a non-null value for each ongoing evaluation
+        for (ClassUser classUser : classUsers) {
+            if (classUser == null) {
+                log.warn("Encountered null ClassUser object");
+                continue;
+            }
+            if (classUser.getOngoingEval1() != null) includeOngoingEval[0] = true;
+            if (classUser.getOngoingEval2() != null) includeOngoingEval[1] = true;
+            if (classUser.getOngoingEval3() != null) includeOngoingEval[2] = true;
+            if (classUser.getOngoingEval4() != null) includeOngoingEval[3] = true;
+            if (classUser.getOngoingEval5() != null) includeOngoingEval[4] = true;
+            if (classUser.getOngoingEval6() != null) includeOngoingEval[5] = true;
+        }
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream();) {
+            Sheet sheet = workbook.createSheet("Class Users Grades");
+
+            // Create header row
+            Row header = sheet.createRow(0);
+            String[] headers = {"No", "Student Name", "Roll Number", "Ongoing 1", "Ongoing 2", "Ongoing 3", "Ongoing 4", "Ongoing 5", "Ongoing 6", "Total Ongoing", "Final Presentation", "Final Presentation Resit", "Final Grade"};
+            int colNum = 0;
+            for (int i = 0; i < headers.length; i++) {
+                // Skip headers for ongoing that are all null
+                if (i >= 3 && i <= 8 && !includeOngoingEval[i - 3]) continue;
+                header.createCell(colNum++).setCellValue(headers[i]);
+            }
+
+            // Fill data
+            int rowNum = 1;
+            for (ClassUser classUser : classUsers) {
+                Row row = sheet.createRow(rowNum++);
+                colNum = 0;
+                row.createCell(colNum++).setCellValue(rowNum - 1);
+                row.createCell(colNum++).setCellValue(classUser.getUserId().getFullName());
+                row.createCell(colNum++).setCellValue(classUser.getUserId().getRollNumber());
+                // Add data for each ongoing eval only if it's included
+                for (int i = 0; i < 6; i++) {
+                    if (includeOngoingEval[i]) {
+                        Double evalValue = null;
+                        switch (i) {
+                            case 0: evalValue = classUser.getOngoingEval1(); break;
+                            case 1: evalValue = classUser.getOngoingEval2(); break;
+                            case 2: evalValue = classUser.getOngoingEval3(); break;
+                            case 3: evalValue = classUser.getOngoingEval4(); break;
+                            case 4: evalValue = classUser.getOngoingEval5(); break;
+                            case 5: evalValue = classUser.getOngoingEval6(); break;
+                        }
+                        row.createCell(colNum++).setCellValue(evalValue != null ? evalValue.toString() : "N/A");
+                    }
+                }
+
+                setCellValueOrNA(row, colNum++, classUser.getTotalOngoingEval());
+                setCellValueOrNA(row, colNum++, classUser.getFinalPresEval());
+                setCellValueOrNA(row, colNum++, classUser.getFinalPresentationResit());
+                setCellValueOrNA(row, colNum++, classUser.getFinalGrade());
+            }
+
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to export data to Excel file: " + e.getMessage());
+        }
+    }
+    private void setCellValueOrNA(Row row, int colIndex, Double value) {
+        row.createCell(colIndex).setCellValue(value != null ? value.toString() : "N/A");
     }
 }

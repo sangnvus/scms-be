@@ -47,49 +47,4 @@ public class PackageEvaluation {
     @Column(name = "Loc_grade")
     private Double locGrade;
 
-    @Column(name = "Final_tracking_grade")
-    private Long finalTrackingGrade;
-
-    @Column(name = "Final_SRS_grade")
-    private Double finalSrsGrade;
-
-    @Column(name = "Final_SDS_grade")
-    private Double finalSdsGrade;
-
-    @Column(name = "Final_issue_grade")
-    private Double finalIssueGrade;
-
-    @Column(name = "Final_team_grade")
-    private Double finalTeamGrade;
-
-    @Column(name = "Final_LOC")
-    private Double finalLoc;
-
-    @Column(name = "Final_Loc_grade")
-    private Double finalLocGrade;
-
-    @Column(name = "presentation1")
-    private Float presentation1;
-
-    @Column(name = "presentation2")
-    private Float presentation2;
-
-    @Column(name = "presentation3")
-    private Float presentation3;
-
-    @Column(name = "presentation4")
-    private Float presentation4;
-
-    @Column(name = "presentation_resit1")
-    private Float presentationResit1;
-
-    @Column(name = "presentation_resit2")
-    private Float presentationResit2;
-
-    @Column(name = "presentation_resit3")
-    private Float presentationResit3;
-
-    @Column(name = "presentation_resit4")
-    private Float presentationResit4;
-
 }

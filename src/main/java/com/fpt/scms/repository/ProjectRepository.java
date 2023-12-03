@@ -18,8 +18,9 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     Page<Project> findProjectsByUserOrTeachers(@Param("userId") Long userId, @Param("status") Status status, Pageable pageable);
     @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?1 OR p.createdBy.userId IN (SELECT u.userId FROM User u JOIN Class c ON u.userId = c.trainer.userId  JOIN ClassUser cu ON c.classId = cu.classId.classId) AND (p.topicName LIKE %?2% OR p.description LIKE %?2% OR p.topicCode LIKE %?2%) and p.status =?3")
     Page<Project> findProjectsByCreatorOrTeachersAndSearchText( Long userId, String searchText,Status status, Pageable pageable);
-    @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?1 AND (p.status = ?2 OR ?2 IS NULL)")
-    Page<Project> findByCreatedBy(Long userId, Status status, Pageable pageable);
+    @Query("SELECT p FROM Project p JOIN p.createdBy u LEFT JOIN ClassUser cu ON u = cu.userId LEFT JOIN Class c ON cu.classId = c WHERE (u.userId = ?1 OR c.trainer.userId = ?1) AND (p.status = ?2 OR ?2 IS NULL)")
+    Page<Project> findByTeacherAndStudentsInClass(Long userId, Status status, Pageable pageable);
+
     @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?3 AND (p.topicName LIKE %?2%  OR p.topicCode LIKE %?1%)")
     Optional<Project> findExistProjectByUser(String topicCode, String topicName, Long userId);
     @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?2 AND p.topicName LIKE %?1% ")

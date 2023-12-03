@@ -46,6 +46,8 @@ public class ProjectBacklog {
 
     @Column(name = "function_name")
     private String functionName;
+    @Column(name = "screen_name")
+    private String screenName;
 
     @Column(name = "actor")
     private String actor;
@@ -126,6 +128,6 @@ public class ProjectBacklog {
     @JsonManagedReference("project_backlog_function_comment")
     private Set<FunctionComment> functionComments;
 
-    @Column(name = "teacher_set_loc",columnDefinition = "boolean default false")
+    @Column(name = "teacher_set_loc", columnDefinition = "boolean default false")
     private boolean teacherSetLoc;
 }

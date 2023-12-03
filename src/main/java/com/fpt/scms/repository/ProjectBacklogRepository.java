@@ -39,18 +39,19 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             "AND (?4 IS NULL OR cu.userId.userId = ?4) " + // Use the userId to filter for the student
             "AND cu.status = 'ACTIVE'") // Optional: Ensure that the class_user link is active
     Page<ProjectBacklog> findAllByFiltersForStudent(Long semesterId, Long classId, Long teamId, Long userId, Pageable pageable);
-    @Query("SELECT DISTINCT new com.fpt.scms.model.dto.ProjectWBS_DTO(  pb.feature.featureId, pb.functionName, pb.actor, pb.complexity, pb.loc) " +
+    @Query("SELECT DISTINCT new com.fpt.scms.model.dto.ProjectWBS_DTO(  pb.feature.featureId, pb.functionName,pb.screenName, pb.actor, pb.complexity, pb.loc) " +
             "FROM ProjectBacklog pb " +
             "WHERE pb.project.projectId = :projectId")
     Page<ProjectWBS_DTO> findAllByProjectID(Long projectId, Pageable pageable);
 
     void deleteProjectBacklogsByFunctionNameAndFeature_FeatureIdAndProjectProjectId(String functionName, Long featureId, Long projectId);
-    List<ProjectBacklog> findByFunctionNameAndFeatureAndActorAndProjectAndTeam(
+    List<ProjectBacklog> findByFunctionNameAndFeatureAndActorAndProjectAndTeamAndScreenName(
             String functionName,
             Feature feature,
             String actor,
             Project project,
-            Team team
+            Team team,
+            String screenName
     );
     ProjectBacklog findByFunctionNameAndFeature_FeatureIdAndActorAndTeam_TeamId(
             String functionName,
@@ -58,7 +59,7 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             String actor,
             Long team
     );
-    List<ProjectBacklog> findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionName(Long projectId, Long featureId, String functionName);
+    List<ProjectBacklog> findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionNameAndScreenName(Long projectId, Long featureId, String functionName ,String screenName);
 
     @Query("SELECT cu.userId FROM ClassUser cu " +
             "WHERE cu.teamId.teamId = ?1 ")

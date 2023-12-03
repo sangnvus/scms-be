@@ -1,5 +1,6 @@
 package com.fpt.scms.controller;
 
+import com.fpt.scms.model.dto.PointEvaluationDTO;
 import com.fpt.scms.model.entity.PointEvaluation;
 import com.fpt.scms.services.PointEvaluationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +19,9 @@ public class PointEvaluationController {
     }
 
     @RequestMapping(value = "/save/{isResit}", method = RequestMethod.POST, produces = "application/json")
-    public PointEvaluation savePointEvaluation(@PathVariable boolean isResit, @RequestBody PointEvaluation pointEvaluation) {
-        pointEvaluation.setResit(isResit);
-        return pointEvaluationService.save(pointEvaluation);
+    public PointEvaluation savePointEvaluation(@PathVariable boolean isResit, @RequestBody PointEvaluationDTO pointEvaluationDTO) {
+        pointEvaluationDTO.setResit(isResit);
+        return pointEvaluationService.save(pointEvaluationDTO);
     }
 
 }

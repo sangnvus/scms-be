@@ -15,6 +15,7 @@ public class ProjectBacklog4UpdateDTO {
     private Long projectId;
     private Long featureId;
     private String functionName;
+    private String screenName;
     private String actor;
     private Complexity complexity;
     private Integer loc;

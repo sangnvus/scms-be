@@ -20,5 +20,5 @@ public interface ClassUserService {
     void deleteSelectedClassUsers(List<Long> classUserIds);
     int updateFinalPresEvalByTeamId(float finalPresEval,Long teamId);
     int updateFinalPresentationResitByTeamId(float finalPresentationResit, Long teamId);
-
+    byte[] exportClassUserGradesToExcel(Long classId);
 }

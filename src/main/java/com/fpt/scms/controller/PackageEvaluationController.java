@@ -46,15 +46,6 @@ public class PackageEvaluationController {
         return packageEvaluationService.getPackageWeightByClassUser(semesterId,classType,iterationName,classUserId);
     }
 
-    @RequestMapping(value = "/savePresentation", method = RequestMethod.GET, produces = "application/json")
-    public void savePresentation(@RequestParam float presentation,@RequestParam Long classUserId,@RequestParam Long userId) {
-        packageEvaluationService.savePresentation(presentation,classUserId,userId);
-    }
-
-    @RequestMapping(value = "/savePresentationResit", method = RequestMethod.GET, produces = "application/json")
-    public void savePresentationResit(@RequestParam float presentation,@RequestParam Long classUserId,@RequestParam Long userId) {
-        packageEvaluationService.savePresentationResit(presentation,classUserId,userId);
-    }
     @RequestMapping(value = "/calculatePresentationByClassUserId", method = RequestMethod.GET, produces = "application/json")
     public float calculatePresentationByClassUserId(@RequestParam Long classUserId,@RequestParam boolean isPresentation,@RequestParam Long teamId,
                                                     @RequestParam Long semesterId, @RequestParam String classType) {

@@ -5,7 +5,6 @@ import com.fpt.scms.model.dto.*;
 import com.fpt.scms.model.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.repository.query.Param;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
@@ -15,12 +14,16 @@ public interface ProjectBacklogService {
     Page<ProjectBacklogDTO> getAll(Long semesterId, Long classId, Long teamId, Pageable pageable);
     Page<ProjectBacklogDTO> getAllForStudent(Long semesterId, Long classId, Long teamId, Pageable pageable);
     Page<ProjectWBS_DTO> getAllByProjectId(Long projectId, Pageable pageable);
-    List<String> create(List<ProjectBacklogDTO> projectBacklogDTOs);
-    String create (ProjectBacklogAddDTO projectBacklogAddDTO);
+    List<String> creates(List<ProjectBacklogDTO> projectBacklogDTOs);
+    String creates(ProjectBacklogAddDTO projectBacklogAddDTO);
     List<String> importFromExcel(MultipartFile file) throws Exception;
-    List<String> updateProjectBacklogs(Long projectId, Long featureId, String functionName, List<ProjectBacklog4UpdateDTO> projectBacklog4UpdateDTOS);
+    List<String> updateProjectBacklogs(Long projectId,
+                                       Long featureId,
+                                       String functionName,
+                                       String screenName,
+                                       List<ProjectBacklog4UpdateDTO> projectBacklog4UpdateDTOS);
     @Transactional
-    void deleteProjectBacklogs(String functionName, Long featureId, Long projectId);
+    void deleteProjectBacklogs(String functionName, Long featureId, Long projectId, String screenName);
     void deleteProjectBacklog(Long id);
     List<User> getAllUsersByTeamId(Long teamId);
     String updateProjectBacklog(ProjectBacklogDTO dto);

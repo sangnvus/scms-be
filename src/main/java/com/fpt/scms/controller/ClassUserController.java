@@ -4,6 +4,7 @@ import com.fpt.scms.model.dto.ClassUserDTO;
 import com.fpt.scms.services.ClassUserService;
 import org.apache.commons.compress.utils.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -105,5 +106,18 @@ public class ClassUserController {
     @RequestMapping(value = "/updateFinalPresentationResitByTeamId/{finalPresentationResit}/{teamId}",method = RequestMethod.PUT,produces = "application/json")
     public  int updateFinalPresentationResitByTeamId(@PathVariable float finalPresentationResit,@PathVariable long teamId){
         return classUserService.updateFinalPresentationResitByTeamId(finalPresentationResit, teamId);
+    }
+    @GetMapping("/export/{classId}")
+    public ResponseEntity<byte[]> exportClassUserGrades(@PathVariable Long classId, HttpServletResponse response) {
+        byte[] excelFile = classUserService.exportClassUserGradesToExcel(classId);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=class-users-grades.xlsx");
+        headers.add(HttpHeaders.CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+        return ResponseEntity
+                .ok()
+                .headers(headers)
+                .body(excelFile);
     }
 }

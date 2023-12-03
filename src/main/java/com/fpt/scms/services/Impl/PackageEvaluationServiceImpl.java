@@ -432,180 +432,83 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
 
     @Override
     public float calculatePresentationByClassUserId(Long classUserId, boolean isPresentation, Long teamId, Long semesterId, String classType) {
-        PackageEvaluation packageEvaluation = packageEvaluationRepository.findPackageEvaluationByClassUserId(classUserId);
-        float sum = 0;
-        int count = 0;
-        for (byte i = 1; i <= 4; i++) {
-            if (i == 1) {
-                if (isPresentation) {
-                    Float value = packageEvaluation.getPresentation1();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                } else {
-                    Float value = packageEvaluation.getPresentationResit1();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                }
-            } else if (i == 2) {
-                if (isPresentation) {
-                    Float value = packageEvaluation.getPresentation2();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                } else {
-                    Float value = packageEvaluation.getPresentationResit2();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                }
-            } else if (i == 3) {
-                if (isPresentation) {
-                    Float value = packageEvaluation.getPresentation3();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                } else {
-                    Float value = packageEvaluation.getPresentationResit3();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                }
-            } else {
-                if (isPresentation) {
-                    Float value = packageEvaluation.getPresentation4();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                } else {
-                    Float value = packageEvaluation.getPresentationResit1();
-                    if (value != null) {
-                        sum += value;
-                        count++;
-                    }
-                }
-            }
-        }
-        if (count == calculateNumberReviewerByClass(classUserId)) {
-            if (isPresentation) {
-                classUserRepository.updateFinalPresEvalByTeamId((double) sum / count, teamId);
-                updateFinalGrade(semesterId, classType);
-            } else {
-                classUserRepository.updateFinalPresentationResitByTeamId((double) sum / count, teamId);
-                updateFinalGradeResit(semesterId, classType);
-            }
-            return sum / count;
-        } else {
+//        PackageEvaluation packageEvaluation = packageEvaluationRepository.findPackageEvaluationByClassUserId(classUserId);
+//        float sum = 0;
+//        int count = 0;
+//        for (byte i = 1; i <= 4; i++) {
+//            if (i == 1) {
+//                if (isPresentation) {
+//                    Float value = packageEvaluation.getGrade_rv1();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                } else {
+//                    Float value = packageEvaluation.getGrade_resit_rv1();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                }
+//            } else if (i == 2) {
+//                if (isPresentation) {
+//                    Float value = packageEvaluation.getGrade_rv2();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                } else {
+//                    Float value = packageEvaluation.getGrade_resit_rv2();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                }
+//            } else if (i == 3) {
+//                if (isPresentation) {
+//                    Float value = packageEvaluation.getGrade_rv3();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                } else {
+//                    Float value = packageEvaluation.getGrade_resit_rv3();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                }
+//            } else {
+//                if (isPresentation) {
+//                    Float value = packageEvaluation.getGrade_rv4();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                } else {
+//                    Float value = packageEvaluation.getGrade_resit_rv4();
+//                    if (value != null) {
+//                        sum += value;
+//                        count++;
+//                    }
+//                }
+//            }
+//        }
+//        if (count == calculateNumberReviewerByClass(classUserId)) {
+//            if (isPresentation) {
+//                classUserRepository.updateFinalPresEvalByTeamId((double) sum / count, teamId);
+//                updateFinalGrade(semesterId, classType);
+//            } else {
+//                classUserRepository.updateFinalPresentationResitByTeamId((double) sum / count, teamId);
+//                updateFinalGradeResit(semesterId, classType);
+//            }
+//            return sum / count;
+//        } else {
             return 0;
-        }
+//        }
     }
 
-    @Override
-    public void savePresentation(float presentation, Long classUserId, Long userId) {
-        System.out.println(classUserId);
-        ClassUser classUser = classUserRepository.findByClassUserId(classUserId);
-        Class clazz = classRepository.findByClassId(classUser.getClassId().getClassId());
-        PackageEvaluation packageEvaluation = new PackageEvaluation();
-        packageEvaluation.setClassUserId(classUser);
-        if (packageEvaluationRepository.findPackageEvaluationByClassUserId(classUserId) == null) {
-            if (clazz.getReviewer1() != null) {
-                if (clazz.getReviewer1().getUserId() == userId) {
-                    packageEvaluation.setPresentation1(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            } else if (clazz.getReviewer2() != null) {
-                if (clazz.getReviewer2().getUserId() == userId) {
-                    packageEvaluation.setPresentation2(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            } else if (clazz.getReviewer3() != null) {
-                if (clazz.getReviewer3().getUserId() == userId) {
-                    packageEvaluation.setPresentation3(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            } else if (clazz.getReviewer4() != null) {
-                if (clazz.getReviewer4().getUserId() == userId) {
-                    packageEvaluation.setPresentation4(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            }
-        } else {
-            if (clazz.getReviewer1() != null) {
-                if (clazz.getReviewer1().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentation1(presentation, classUserId);
-                }
-            } else if (clazz.getReviewer2() != null) {
-                if (clazz.getReviewer2().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentation2(presentation, classUserId);
-                }
-            } else if (clazz.getReviewer3() != null) {
-                if (clazz.getReviewer3().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentation3(presentation, classUserId);
-                }
-            } else if (clazz.getReviewer4() != null) {
-                if (clazz.getReviewer4().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentation4(presentation, classUserId);
-                }
-            }
-        }
-    }
 
-    @Override
-    public void savePresentationResit(float presentation, Long classUserId, Long userId) {
-        ClassUser classUser = classUserRepository.findByClassUserId(classUserId);
-        Class clazz = classRepository.findByClassId(classUser.getClassId().getClassId());
-        PackageEvaluation packageEvaluation = new PackageEvaluation();
-        packageEvaluation.setClassUserId(classUser);
-        if (packageEvaluationRepository.findPackageEvaluationByClassUserId(classUserId) == null) {
-            if (clazz.getReviewer1() != null) {
-                if (clazz.getReviewer1().getUserId() == userId) {
-                    packageEvaluation.setPresentationResit1(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            } else if (clazz.getReviewer2() != null) {
-                if (clazz.getReviewer2().getUserId() == userId) {
-                    packageEvaluation.setPresentationResit2(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            } else if (clazz.getReviewer3() != null) {
-                if (clazz.getReviewer3().getUserId() == userId) {
-                    packageEvaluation.setPresentationResit3(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            } else if (clazz.getReviewer4() != null) {
-                if (clazz.getReviewer4().getUserId() == userId) {
-                    packageEvaluation.setPresentationResit4(presentation);
-                    packageEvaluationRepository.save(packageEvaluation);
-                }
-            }
-        } else {
-            if (clazz.getReviewer1() != null) {
-                if (clazz.getReviewer1().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentationResit1(presentation, classUserId);
-                }
-            } else if (clazz.getReviewer2() != null) {
-                if (clazz.getReviewer2().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentationResit2(presentation, classUserId);
-                }
-            } else if (clazz.getReviewer3() != null) {
-                if (clazz.getReviewer3().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentationResit3(presentation, classUserId);
-                }
-            } else if (clazz.getReviewer4() != null) {
-                if (clazz.getReviewer4().getUserId() == userId) {
-                    packageEvaluationRepository.updatePresentationResit4(presentation, classUserId);
-                }
-            }
-        }
-    }
 
     public List<ClassUser> updateFinalGrade(Long semesterId, String classType){
         List<ClassUser> classUsers = classUserRepository.findAll();

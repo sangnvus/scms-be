@@ -70,30 +70,39 @@ public class ProjectBacklogController {
             @RequestParam Long projectId,
             @RequestParam Long featureId,
             @RequestParam String functionName,
+            @RequestParam String screenName,
             @RequestBody List<ProjectBacklog4UpdateDTO> projectBacklogDTOs) {
 
-        List<String> feedback = service.updateProjectBacklogs(projectId, featureId, functionName, projectBacklogDTOs);
+        List<String> feedback = service.updateProjectBacklogs(projectId, featureId, functionName, screenName, projectBacklogDTOs);
         return ResponseEntity.ok(feedback);
     }
-    @PutMapping(value = "/update-backlog" ,  consumes = "application/json")
-    public ResponseEntity<String> updateProjectBacklog(
-            @RequestBody ProjectBacklogDTO projectBacklogDTO) {
-        String feedback = service.updateProjectBacklog(projectBacklogDTO);
-        return ResponseEntity.ok(feedback);
+    @PutMapping(value = "/update-backlog", consumes = "application/json")
+    public ResponseEntity<?> updateProjectBacklog(@RequestBody ProjectBacklogDTO projectBacklogDTO) {
+        try {
+            String feedback = service.updateProjectBacklog(projectBacklogDTO);
+            return ResponseEntity.ok(feedback);
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.FORBIDDEN) // or any other appropriate status
+                    .body("Error: " + e.getMessage());
+        }
     }
+
     @PostMapping("/add-backlog")
     public ResponseEntity<String> addBacklog(
             @RequestBody ProjectBacklogAddDTO projectBacklogDTO) {
-        String feedback = service.create(projectBacklogDTO);
+        String feedback = service.creates(projectBacklogDTO);
         return ResponseEntity.ok(feedback);
     }
     @DeleteMapping("/delete")
     public ResponseEntity<Void> deleteProjectBacklogs(
             @RequestParam String functionName,
             @RequestParam Long featureId,
-            @RequestParam Long projectId)
+            @RequestParam Long projectId,
+            @RequestParam String screenName)
+
     {
-         service.deleteProjectBacklogs(functionName, featureId, projectId);
+         service.deleteProjectBacklogs(functionName, featureId, projectId, screenName);
         return ResponseEntity.noContent().build();
     }
     @DeleteMapping("student/delete")

@@ -14,6 +14,7 @@ public class ProjectBacklogAddDTO {
     private Long teamId;
     private String featureName;
     private String functionName;
+    private String screenName;
     private String actor;
     private Complexity complexity;
     private Integer loc;

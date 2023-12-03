@@ -14,6 +14,7 @@ public class ProjectWBS_DTO {
 
     private Long feature;
     private String functionName;
+    private String screenName;
     private String actor;
     private Complexity complexity;
     private Integer loc;
