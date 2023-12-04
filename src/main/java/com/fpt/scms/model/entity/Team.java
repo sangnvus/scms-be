@@ -18,7 +18,7 @@ import java.util.Set;
 @AllArgsConstructor
 @ToString
 @Table(name = "team")
-@JsonIgnoreProperties({"projectBacklogs","classUser"})
+@JsonIgnoreProperties({"projectBacklogs", "classUser"})
 public class Team {
 
     @Id
@@ -34,7 +34,7 @@ public class Team {
     private Class classEntity;
 
     @ManyToOne
-    @JoinColumn(name = "project_id", referencedColumnName = "project_id" )
+    @JoinColumn(name = "project_id", referencedColumnName = "project_id")
     private Project project;
 
     @ManyToOne
@@ -61,6 +61,8 @@ public class Team {
 
     @Column(name = "status")
     private String status;
+    @Column(name = "is_locked")
+    private String isLocked;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

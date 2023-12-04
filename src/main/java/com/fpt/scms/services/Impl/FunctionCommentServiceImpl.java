@@ -1,5 +1,6 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.dto.CommentRequestDTO;
 import com.fpt.scms.model.dto.FunctionCommentDTO;
 import com.fpt.scms.model.entity.FunctionComment;
@@ -11,6 +12,10 @@ import com.fpt.scms.services.FunctionCommentService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class FunctionCommentServiceImpl implements FunctionCommentService {
@@ -26,6 +31,18 @@ public class FunctionCommentServiceImpl implements FunctionCommentService {
         FunctionComment functionComment = functionCommentRepository.findByProjectBacklog_ProjectBacklogIdAndIteration_IterationId(backlogId, iterationId);
         if (functionComment != null) {
             return modelMapper.map(functionComment, FunctionCommentDTO.class);
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public List<FunctionCommentDTO> findByBacklogAndIteration(Long backlogId) {
+        List<FunctionComment> functionComment = functionCommentRepository.findByProjectBacklog_ProjectBacklogId(backlogId);
+        if (functionComment != null) {
+            return functionComment.stream()
+                    .map(classEntity -> modelMapper.map(classEntity, FunctionCommentDTO.class))
+                    .collect(Collectors.toList());
         } else {
             return null;
         }

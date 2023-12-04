@@ -12,26 +12,42 @@ import java.util.List;
 
 public interface ProjectBacklogService {
     Page<ProjectBacklogDTO> getAll(Long semesterId, Long classId, Long teamId, Pageable pageable);
+
     Page<ProjectBacklogDTO> getAllForStudent(Long semesterId, Long classId, Long teamId, Pageable pageable);
+
     Page<ProjectWBS_DTO> getAllByProjectId(Long projectId, Pageable pageable);
+
     List<String> creates(List<ProjectBacklogDTO> projectBacklogDTOs);
+
     String creates(ProjectBacklogAddDTO projectBacklogAddDTO);
+
     List<String> importFromExcel(MultipartFile file) throws Exception;
+
     List<String> updateProjectBacklogs(Long projectId,
                                        Long featureId,
                                        String functionName,
                                        String screenName,
                                        List<ProjectBacklog4UpdateDTO> projectBacklog4UpdateDTOS);
+
     @Transactional
     void deleteProjectBacklogs(String functionName, Long featureId, Long projectId, String screenName);
+
     void deleteProjectBacklog(Long id);
+
     List<User> getAllUsersByTeamId(Long teamId);
+
     String updateProjectBacklog(ProjectBacklogDTO dto);
+
     String updatePkgStatus(Long projectBacklogId, PackageStatus srsStatus, PackageStatus sdsStatus, PackageStatus codingStatus, PackageStatus testingStatus);
+
     void evaluateChecklist(Long projectBacklogId, List<ChecklistEvaluationDTO> checklistEvaluationDTOS, boolean isEdit);
+
     List<FunctionChecklistDTO> getChecklistEvaluationsByProjectBacklogIdAndIterationId(Long projectBacklogId, Long iterationId);
+
     TotalLocProjectBacklogDTO getTotalLocIter(Long teamId, Long userId);
+
     TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(Long classUserId);
-    int updateProjectBacklogByTeacher(int loc,long projectBacklogId);
+
+    int updateProjectBacklogByTeacher(int loc, long projectBacklogId);
 
 }

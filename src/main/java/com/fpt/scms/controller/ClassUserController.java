@@ -5,6 +5,7 @@ import com.fpt.scms.services.ClassUserService;
 import org.apache.commons.compress.utils.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -120,4 +121,26 @@ public class ClassUserController {
                 .headers(headers)
                 .body(excelFile);
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_HEADOFDEPARTMENT')")
+    @PutMapping("/updateFinalGrades/{classId}")
+    public ResponseEntity<?> updateFinalGrades(@PathVariable Long classId) {
+        try {
+            classUserService.calculateAndUpdateFinalGrades(classId);
+            return ResponseEntity.ok().body("Final grades updated successfully for class ID: " + classId);
+        } catch (Exception e) {
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating final grades: " + e);
+        }
+    }
+    @PreAuthorize("hasRole('ROLE_TEACHER')")
+    @DeleteMapping("/teacher/deleteSelected")
+    public ResponseEntity<?> deleteSelectedClassUsers(@RequestBody List<Long> classUserIds) {
+        try {
+            classUserService.deleteSelectedClassUsers(classUserIds);
+            return ResponseEntity.ok("Selected Student deleted successfully!");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error during deletion: " + e.getMessage());
+        }
+    }
+
 }

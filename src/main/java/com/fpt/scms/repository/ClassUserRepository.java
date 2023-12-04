@@ -21,20 +21,24 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
 //            "LEFT JOIN cu.classId c " +
 //            "WHERE cu.classId.classId = :classId")
 //    List<ClassUserDTO> getAllByClassId(@Param("classId") Long classId);
-    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
+    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, cu.passStatus,cu.isSubmited, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
             "FROM ClassUser cu " +
             "JOIN cu.userId u " +
             "LEFT JOIN cu.teamId t " +
             "LEFT JOIN cu.classId c " +
             "WHERE  t.status = 'ACTIVE' AND c.status = 'ACTIVE' AND cu.classId.classId = :classId AND cu.teamId.teamId = :teamId AND t.status = 'ACTIVE' AND c.status = 'ACTIVE'")
     List<ClassUserDTO> getAllByClassIdAndTeam(@Param("classId") Long classId, Long teamId);
-    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
+    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, cu.passStatus, cu.isSubmited,u.rollNumber, u.fullName, t.teamName, c.classCode, cu.finalPresentationResit) " +
             "FROM ClassUser cu " +
             "JOIN cu.userId u " +
             "LEFT JOIN cu.teamId t " +
             "LEFT JOIN cu.classId c " +
-            "WHERE  t.status = 'ACTIVE' AND c.status = 'ACTIVE' AND ?1 IS NULL OR c.semester.semesterId = ?1 AND ?2 IS NULL OR cu.classId.classId = ?2 AND ?3 IS NULL OR cu.teamId.teamId = ?3")
-    List<ClassUserDTO> getAllBySemesterIdClassIdTeamId(@Param("semesterId")Long semesterId, @Param("classId") Long classId, @Param("teamId") Long teamId);
+            "JOIN c.trainer trainer " + // Join with the teacher relationship in Class
+            "WHERE ((?1 IS NULL OR c.semester.semesterId = ?1) " +
+            "AND (?2 IS NULL OR cu.classId.classId = ?2) " +
+            "AND (?3 IS NULL OR cu.teamId.teamId = ?3)) " +
+            "AND trainer.userId = ?4") // Check if the current user is the teacher of the class
+    List<ClassUserDTO> getAllBySemesterIdClassIdTeamId(@Param("semesterId") Long semesterId, @Param("classId") Long classId, @Param("teamId") Long teamId, @Param("teacherId") Long teacherId);
 
     @Query("SELECT cu FROM ClassUser cu WHERE cu.userId = :userId AND cu.classId = :classId")
     ClassUser findByClassIdAndUserId(Long classId,Long userId);
@@ -42,7 +46,7 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     @Query("SELECT cu FROM ClassUser cu WHERE cu.classUserId = :classUserId")
     ClassUser findByClassUserId(Long classUserId);
 
-    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
+    @Query("SELECT new com.fpt.scms.model.dto.ClassUserDTO(cu.classUserId, cu.classId.classId, cu.teamId.teamId, cu.userId.userId, cu.teamLead, cu.userNotes, cu.ongoingEval1, cu.ongoingEval2, cu.ongoingEval3,cu.ongoingEval4,cu.ongoingEval5,cu.ongoingEval6, cu.totalOngoingEval, cu.finalPresEval, cu.finalGrade, cu.status,cu.passStatus, cu.isSubmited, u.rollNumber, u.fullName, t.teamName, c.classCode,cu.finalPresentationResit) " +
             "FROM ClassUser cu " +
             "JOIN cu.userId u " +
             "LEFT JOIN cu.teamId t " +

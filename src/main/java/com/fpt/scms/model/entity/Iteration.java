@@ -30,6 +30,8 @@ public class Iteration {
 
     @Column(name = "duration")
     private int duration;
+    @Column(name = "duration_block5")
+    private int durationBlock5;
 
     @Column(name = "status")
     private String status;

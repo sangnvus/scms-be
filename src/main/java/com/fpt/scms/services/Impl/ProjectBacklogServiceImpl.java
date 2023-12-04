@@ -387,7 +387,9 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
     public String updateProjectBacklog(ProjectBacklogDTO dto) {
         ProjectBacklog backlog = modelMapper.map(dto, ProjectBacklog.class);
-
+        Team team = teamRepository.findTeamByTeamId(dto.getTeam().getTeamId());
+        team.setIsLocked("YES");
+        teamRepository.save(team);
         backlogRepository.save(backlog);
         return "Backlog updated successfully";
     }

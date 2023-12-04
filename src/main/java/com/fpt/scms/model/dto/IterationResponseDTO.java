@@ -14,6 +14,7 @@ public class IterationResponseDTO {
     private Long iterationId;
     private String iterationName;
     private int duration;
+    private int durationBlock5;
     private String status;
 
 }

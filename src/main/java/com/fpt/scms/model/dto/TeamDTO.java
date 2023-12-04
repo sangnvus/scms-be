@@ -25,6 +25,7 @@ public class TeamDTO {
     private String documentUrl4;
     private String documentUrl5;
     private String status;
+    private String isLocked;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String technology;

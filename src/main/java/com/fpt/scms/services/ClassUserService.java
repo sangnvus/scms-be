@@ -21,4 +21,5 @@ public interface ClassUserService {
     int updateFinalPresEvalByTeamId(float finalPresEval,Long teamId);
     int updateFinalPresentationResitByTeamId(float finalPresentationResit, Long teamId);
     byte[] exportClassUserGradesToExcel(Long classId);
+    void calculateAndUpdateFinalGrades(Long classId);
 }

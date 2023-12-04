@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/function-comment")
 public class FunctionCommentController {
@@ -19,6 +21,11 @@ public class FunctionCommentController {
     public ResponseEntity<FunctionCommentDTO> findByBacklogAndIteration(@RequestParam Long backlogId, @RequestParam Long iterationId) {
         FunctionCommentDTO functionCommentDTO = service.findByBacklogAndIteration(backlogId, iterationId);
             return ResponseEntity.ok(functionCommentDTO);
+    }
+    @GetMapping("/findByBacklog")
+    public List<FunctionCommentDTO> findByBacklog(@RequestParam Long backlogId) {
+
+       return service.findByBacklogAndIteration(backlogId);
     }
     @PostMapping("/add-edit")
     public ResponseEntity<CommentRequestDTO> addOrEditComment(@RequestBody CommentRequestDTO functionCommentDTO) {

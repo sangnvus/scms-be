@@ -26,6 +26,8 @@ public class ClassUserDTO {
     private Double finalPresEval;
     private Double finalGrade;
     private String status;
+    private String passStatus;
+    private String isSubmited;
     private String rollNumber;
     private String studentName;
     private String teamName;

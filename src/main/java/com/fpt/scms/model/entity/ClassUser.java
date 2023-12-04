@@ -71,6 +71,12 @@ public class ClassUser {
     @Column(name = "status", columnDefinition = "VARCHAR(250) DEFAULT 'ACTIVE'")
     private String status;
 
+    @Column(name = "pass_status")
+    private String passStatus;
+
+    @Column(name = "is_submited")
+    private String isSubmited;
+
     @Column(name = "final_presentation_resit")
     private Double finalPresentationResit;
 }

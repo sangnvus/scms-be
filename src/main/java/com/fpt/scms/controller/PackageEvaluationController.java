@@ -28,7 +28,7 @@ public class PackageEvaluationController {
             return ResponseEntity.ok("Evaluation criteria updated successfully");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update evaluation criteria: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
     @RequestMapping(value = "/getupdateOgGrade/", method = RequestMethod.GET, produces ="application/json")

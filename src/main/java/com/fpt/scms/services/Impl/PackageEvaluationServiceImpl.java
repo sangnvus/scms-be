@@ -66,8 +66,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
+                        if(totalLocProjectBacklogDTO.getSumLocIter1()!=null){
                         locGrade = totalLocProjectBacklogDTO.getSumLocIter1() / maxLoc * 10;
                         locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -91,8 +96,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter2() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter2()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter2() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -116,8 +126,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter3() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter3()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter3() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -141,9 +156,14 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
+                    if(totalLocProjectBacklogDTO.getSumLocIter4()!=null){
                         locGrade = totalLocProjectBacklogDTO.getSumLocIter4() / maxLoc * 10;
                         locGrade = Math.min(locGrade, 10);
+
+                    }else{
+                        throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
                     }
+                }
                 } else {
                     locGrade = 0;
                 }
@@ -166,8 +186,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter5() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter5()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter5() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -191,8 +216,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter6() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter6()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter6() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -250,9 +280,15 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter1() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter1()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter1() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
+
                 } else {
                     locGrade = 0;
                 }
@@ -273,8 +309,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter2() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter2()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter2() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -296,8 +337,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter3() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter3()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter3() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -319,8 +365,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter4() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter4()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter4() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -342,8 +393,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter5() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter5()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter5() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -365,8 +421,13 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
                     if (maxLoc == 0) {
                         locGrade = 0;
                     } else {
-                        locGrade = totalLocProjectBacklogDTO.getSumLocIter6() / maxLoc * 10;
-                        locGrade = Math.min(locGrade, 10);
+                        if(totalLocProjectBacklogDTO.getSumLocIter6()!=null){
+                            locGrade = totalLocProjectBacklogDTO.getSumLocIter6() / maxLoc * 10;
+                            locGrade = Math.min(locGrade, 10);
+
+                        }else{
+                            throw  new IllegalArgumentException("You must calculate LOC in Project backlog page first");
+                        }
                     }
                 } else {
                     locGrade = 0;
@@ -410,7 +471,7 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
             classUser.setTotalOngoingEval(totalOg);
 
         }
-        if(classUser.getTotalOngoingEval()<5.0) {classUser.setUserNotes("No");}else {classUser.setUserNotes("Yes");}
+        if(classUser.getTotalOngoingEval()<5.0) {classUser.setUserNotes("NO");}else {classUser.setUserNotes("YES");}
         classUserRepository.saveAndFlush(classUser);
     }
 

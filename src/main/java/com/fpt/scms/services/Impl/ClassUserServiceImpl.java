@@ -1,23 +1,19 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.dto.ClassUserDTO;
-import com.fpt.scms.model.entity.ClassUser;
-import com.fpt.scms.model.entity.Team;
-import com.fpt.scms.model.entity.User;
-import com.fpt.scms.repository.ClassUserRepository;
-import com.fpt.scms.repository.TeamRepository;
+import com.fpt.scms.model.entity.*;
+import com.fpt.scms.repository.*;
+import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.services.ClassUserService;
 import com.fpt.scms.services.TeamService;
 import com.fpt.scms.services.UserService;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +21,7 @@ import javax.transaction.Transactional;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -42,7 +39,12 @@ public class ClassUserServiceImpl implements ClassUserService {
 
     @Autowired
     private TeamRepository teamRepository;
-
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    EvaluationCriteriaRepository evaluationCriteriaRepository;
+    @Autowired
+    SemesterRepository semesterRepository;
     ModelMapper modelMapper = new ModelMapper();
 
     @Override
@@ -69,7 +71,10 @@ public class ClassUserServiceImpl implements ClassUserService {
 
     @Override
     public List<ClassUserDTO> getAllClassUserFilter(Long semesterId, Long classId, Long teamId) {
-        List<ClassUserDTO> classUsers = classUserRepository.getAllBySemesterIdClassIdTeamId(semesterId,classId,teamId);
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        List<ClassUserDTO> classUsers = classUserRepository.getAllBySemesterIdClassIdTeamId(semesterId,classId,teamId, currentUser.getUserId());
         return classUsers.stream()
                 .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
                 .collect(Collectors.toList());
@@ -201,10 +206,32 @@ public class ClassUserServiceImpl implements ClassUserService {
 
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream();) {
             Sheet sheet = workbook.createSheet("Class Users Grades");
+            CellStyle passStyle = workbook.createCellStyle();
+            Font passFont = workbook.createFont();
+            passFont.setColor(IndexedColors.GREEN.getIndex());
+            passStyle.setFont(passFont);
 
+            CellStyle failStyle = workbook.createCellStyle();
+            Font failFont = workbook.createFont();
+            failFont.setColor(IndexedColors.RED.getIndex());
+            failStyle.setFont(failFont);
             // Create header row
             Row header = sheet.createRow(0);
-            String[] headers = {"No", "Student Name", "Roll Number", "Ongoing 1", "Ongoing 2", "Ongoing 3", "Ongoing 4", "Ongoing 5", "Ongoing 6", "Total Ongoing", "Final Presentation", "Final Presentation Resit", "Final Grade"};
+            String[] headers = {"No",
+                    "Student Name",
+                    "Roll Number",
+                    "Ongoing 1",
+                    "Ongoing 2",
+                    "Ongoing 3",
+                    "Ongoing 4",
+                    "Ongoing 5",
+                    "Ongoing 6",
+                    "Total Ongoing",
+                    "Final Presentation",
+                    "Final Presentation Resit",
+                    "Final Grade",
+                    "Status"
+            };
             int colNum = 0;
             for (int i = 0; i < headers.length; i++) {
                 // Skip headers for ongoing that are all null
@@ -240,6 +267,15 @@ public class ClassUserServiceImpl implements ClassUserService {
                 setCellValueOrNA(row, colNum++, classUser.getFinalPresEval());
                 setCellValueOrNA(row, colNum++, classUser.getFinalPresentationResit());
                 setCellValueOrNA(row, colNum++, classUser.getFinalGrade());
+                Cell statusCell = row.createCell(colNum++);
+                String passStatus = classUser.getPassStatus();
+                statusCell.setCellValue(passStatus);
+
+                if ("PASSED".equals(passStatus)) {
+                    statusCell.setCellStyle(passStyle);
+                } else {
+                    statusCell.setCellStyle(failStyle);
+                }
             }
 
 
@@ -249,7 +285,56 @@ public class ClassUserServiceImpl implements ClassUserService {
             throw new RuntimeException("Failed to export data to Excel file: " + e.getMessage());
         }
     }
+
     private void setCellValueOrNA(Row row, int colIndex, Double value) {
         row.createCell(colIndex).setCellValue(value != null ? value.toString() : "N/A");
+    }
+
+    @Override
+    public void calculateAndUpdateFinalGrades(Long classId) {
+        List<ClassUser> classUsers = classUserRepository.findAllByClassId_ClassId(classId);
+        if (classUsers == null || classUsers.isEmpty()) {
+            throw new RuntimeException("No class users found for class ID: " + classId);
+        }
+
+        // Check if any ClassUser has a null totalOngoingEval
+        boolean allHaveTotalOngoingEval = classUsers.stream()
+                .allMatch(user -> user.getTotalOngoingEval() != null);
+
+        if (!allHaveTotalOngoingEval) {
+            throw new RuntimeException("Cannot update final grades: One or more student is not grading yet!");
+        }
+        String passStatus ="";
+        for (ClassUser classUser : classUsers) {
+            Double finalGrade = calculateFinalGrade(classUser);
+            classUser.setFinalGrade(finalGrade);
+            if (finalGrade >=5 && Objects.equals(classUser.getUserNotes().trim().toUpperCase(), "YES")){
+                passStatus ="PASSED";
+            }else{
+                passStatus ="NOT PASSED";
+            }
+            classUser.setPassStatus(passStatus);
+            classUser.setIsSubmited("YES");
+            classUserRepository.save(classUser);
+        }
+    }
+
+
+    private Double calculateFinalGrade(ClassUser classUser) {
+        Double finalPresEval = classUser.getFinalPresEval();
+        Double finalPresentationResit = classUser.getFinalPresentationResit();
+        Double totalOngoingEval = classUser.getTotalOngoingEval();
+        Semester currentSemester = semesterRepository.findActiveSemester()
+                .orElseThrow(() -> new RuntimeException("Semester not found"));
+        EvaluationCriteria evaluationCriteria = evaluationCriteriaRepository
+                .findEvaluationCriteriaBySemesterId(currentSemester.getSemesterId());
+        double finalWeight = evaluationCriteria.getFinalWeight()/100;
+        if (finalPresentationResit != null && totalOngoingEval != null) {
+            return finalPresentationResit * finalWeight + totalOngoingEval * (1-finalWeight);
+        } else if (finalPresEval != null && totalOngoingEval != null) {
+            return finalPresEval *   finalWeight + totalOngoingEval * (1-finalWeight);
+        } else {
+            throw  new IllegalArgumentException("can not submit now, wait to reviewer evaluation!");
+        }
     }
 }
