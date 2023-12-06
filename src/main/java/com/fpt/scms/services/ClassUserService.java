@@ -12,6 +12,7 @@ public interface ClassUserService {
     //    List<ClassUserDTO> getAllClassUser(Long classId);
     List<ClassUserDTO> getAllClassUserForStudent(Long classId, Long studentId);
     List<ClassUserDTO> getAllClassUserFilter(Long semesterId, Long classId, Long teamId);
+    List<ClassUserDTO> getAllClassUserFilterForReviewer(Long semesterId, Long classId, Long teamId);
     void importFromExcel(MultipartFile file, Long classId) throws Exception;
     List<ClassUserDTO> getClassForStudent(Long id);
     ClassUserDTO create(ClassUserDTO classUserDTO);

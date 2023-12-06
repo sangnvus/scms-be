@@ -171,6 +171,17 @@ public class ClassServiceImpl implements ClassService {
     }
 
     @Override
+    public List<ClassResponseDTO> getAllClassesBySemesterForReviewer(Long semesterId, String status) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        return classRepository.findBySemesterAndStatusAndReviewer(semesterId, "ACTIVE",currentUser)
+                .stream()
+                .map(classEntity -> modelMapper.map(classEntity, ClassResponseDTO.class))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<ClassResponseDTO> getAllClassesByReviewer(Long id, Long semesterId) {
         if(semesterId == 0L) {
             return classRepository.findAllByReviewerId(id)

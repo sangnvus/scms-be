@@ -42,6 +42,11 @@ public class ClassController {
     public List<ClassResponseDTO> getAllClassBySemester(@RequestParam(required = false)  Long semesterId) {
         return classService.getAllClassesBySemester(semesterId, "ACTIVE");
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_REVIEWER')")
+    @GetMapping("reviewer/allBySemester")
+    public List<ClassResponseDTO> getAllClassBySemesterForReviewer(@RequestParam(required = false)  Long semesterId) {
+        return classService.getAllClassesBySemesterForReviewer(semesterId, "ACTIVE");
+    }
 //    @PreAuthorize("hasRole('ROLE_REVIEWER')")
     @GetMapping("reviewer/allByReviewer")
     public List<ClassResponseDTO> getAllClassesByReviewer(@RequestParam Long reviewerId, @RequestParam Long semesterId) {

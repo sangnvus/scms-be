@@ -1,6 +1,7 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.dto.PointEvaluationDTO;
+import com.fpt.scms.model.dto.ProjectDTO;
 import com.fpt.scms.model.entity.*;
 import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.repository.*;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import javax.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -59,6 +61,16 @@ public class PointEvaluationImpl implements PointEvaluationService {
         // Save PointEvaluation entity
         return pointEvaluation;
     }
+
+    @Override
+    public List<PointEvaluationDTO> getPointEvaluations(Long teamId, boolean isResit) {
+        List<PointEvaluation> evaluations = pointEvaluationRepository.findAllByTeam_TeamIdAndIsResit(teamId, isResit);
+        return evaluations.stream()
+                .map(evaluation -> modelMapper.map(evaluation, PointEvaluationDTO.class))
+                .collect(Collectors.toList());
+    }
+
+
     private Team fetchTeam(PointEvaluation pointEvaluation) {
         return Optional.ofNullable(teamRepository.findTeamByTeamId(pointEvaluation.getTeam().getTeamId()))
                 .orElseThrow(() -> new RuntimeException("Team not found"));

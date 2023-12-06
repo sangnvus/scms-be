@@ -43,6 +43,10 @@ public class SemesterServiceImpl implements SemesterService {
 
     @Override
     public SemesterResponseDTO createSemester(SemesterResponseDTO semesterDTO) {
+        Optional<Semester> semesterExist = semesterRepository.findBySemesterName(semesterDTO.getSemesterName());
+        if (semesterExist.isPresent()){
+            throw new RuntimeException("Semester "+ semesterDTO.getSemesterName() +" already existed!");
+        }
         semesterDTO.setStatus("ACTIVE");
         Semester semester = modelMapper.map(semesterDTO, Semester.class);
         Semester savedSemester = semesterRepository.save(semester);
@@ -116,6 +120,10 @@ public class SemesterServiceImpl implements SemesterService {
     public SemesterResponseDTO updateSemester(SemesterResponseDTO semesterDTO) {
         Semester semester = semesterRepository.findById(semesterDTO.getSemesterId())
                 .orElseThrow(() -> new ResourceNotFoundException("Semester", String.valueOf(semesterDTO.getSemesterId()), ""));
+        Optional<Semester> semesterExist = semesterRepository.findBySemesterName(semesterDTO.getSemesterName());
+        if (semesterExist.isPresent() && !Objects.equals(semesterDTO.getSemesterName(), semester.getSemesterName())){
+            throw new RuntimeException("Semester "+ semesterDTO.getSemesterName() +" already existed!");
+        }
         modelMapper.map(semesterDTO, semester);
         Semester updatedSemester = semesterRepository.save(semester);
         return modelMapper.map(updatedSemester, SemesterResponseDTO.class);

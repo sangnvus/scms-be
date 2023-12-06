@@ -30,4 +30,5 @@ public interface SemesterRepository  extends JpaRepository<Semester, Long> {
 
     @Query("SELECT s FROM Semester s WHERE s.startDate <= CURRENT_DATE AND s.endDate >= CURRENT_DATE AND s.status = 'ACTIVE'")
     Optional<Semester> findActiveSemester();
+    Optional<Semester> findBySemesterName(String semesterName);
 }

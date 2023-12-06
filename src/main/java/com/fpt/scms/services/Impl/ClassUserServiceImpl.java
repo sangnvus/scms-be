@@ -80,6 +80,16 @@ public class ClassUserServiceImpl implements ClassUserService {
                 .collect(Collectors.toList());
     }
     @Override
+    public List<ClassUserDTO> getAllClassUserFilterForReviewer(Long semesterId, Long classId, Long teamId) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        List<ClassUserDTO> classUsers = classUserRepository.getAllBySemesterIdClassIdTeamIdAndReviewer(semesterId,classId,teamId, currentUser.getUserId());
+        return classUsers.stream()
+                .map(classUser -> modelMapper.map(classUser, ClassUserDTO.class))
+                .collect(Collectors.toList());
+    }
+    @Override
     public ClassUserDTO create(ClassUserDTO classUserDTO) {
         ClassUser classUser = modelMapper.map(classUserDTO, ClassUser.class);
         classUserRepository.save(classUser);

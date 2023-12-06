@@ -10,5 +10,8 @@ import java.util.List;
 public interface PointEvaluationRepository extends JpaRepository<PointEvaluation,Long> {
     @Query(value = "select pe from PointEvaluation pe where pe.team.teamId=:teamId and pe.reviewer.userId=:reviewerId and pe.isResit=:isResit")
     PointEvaluation getPointEvaluationByTeamIdAndReviewerId(@Param("teamId") Long teamId, @Param("reviewerId") Long reviewerId,@Param("isResit") boolean isResit);
+
+    @Query(value = "select pe from PointEvaluation pe where pe.team.teamId=:teamId and pe.reviewer.userId=:reviewerId and pe.isResit=:isResit")
+    PointEvaluation getPointEvaluationByTeam(@Param("teamId") Long teamId, @Param("reviewerId") Long reviewerId,@Param("isResit") boolean isResit);
     List<PointEvaluation> findAllByTeam_TeamIdAndIsResit(Long teamId, boolean isResit);
 }

@@ -43,6 +43,14 @@ public class ClassUserController {
             @RequestParam(required = false) Long teamId) {
         return  classUserService.getAllClassUserFilter(semesterId,classId,teamId);
     }
+    @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT') OR hasRole('ROLE_REVIEWER')")
+    @RequestMapping(value = "reviewer/allFilter/", method = RequestMethod.GET, produces = "application/json")
+    public List<ClassUserDTO> getAllClassUserFilterForReviewer(
+            @RequestParam(required = false) Long semesterId,
+            @RequestParam(required = false) Long classId,
+            @RequestParam(required = false) Long teamId) {
+        return  classUserService.getAllClassUserFilterForReviewer(semesterId,classId,teamId);
+    }
 
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT') OR hasRole('ROLE_REVIEWER')")
     @RequestMapping(value = "teacher/totalUser/", method = RequestMethod.GET, produces = "application/json")
