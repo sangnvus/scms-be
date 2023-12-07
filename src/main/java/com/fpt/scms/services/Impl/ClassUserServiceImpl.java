@@ -21,6 +21,7 @@ import javax.transaction.Transactional;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -327,6 +328,11 @@ public class ClassUserServiceImpl implements ClassUserService {
             classUser.setIsSubmited("YES");
             classUserRepository.save(classUser);
         }
+    }
+
+    @Override
+    public List<Map<String, Object>> getPassFailData(int year) {
+        return classUserRepository.countPassedAndNotPassedStudentsByYear(year);
     }
 
 

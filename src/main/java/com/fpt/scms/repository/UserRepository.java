@@ -13,17 +13,22 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+
 @Repository
-public interface UserRepository  extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     @Query("SELECT u FROM User u WHERE u.fullName LIKE %?1% OR u.email LIKE %?1% OR u.rollNumber LIKE %?1% ")
     Page<User> searchByNameOrEmail(String keyword, Pageable pageable);
 
-@Query("SELECT u FROM User u WHERE u.rollNumber LIKE :rollNumber")
-Optional<User> findByRollNumber(String rollNumber);
+    @Query("SELECT u FROM User u WHERE u.rollNumber LIKE :rollNumber")
+    Optional<User> findByRollNumber(String rollNumber);
 
     @Query("SELECT u from User u where u.email = :email")
     User findUserByEmail(String email);
+    @Query("SELECT new map(date(u.createdAt) as date, count(u) as count) FROM User u GROUP BY date(u.createdAt)")
+    List<Map<String, Object>> countUsersGroupedByDate();
 }

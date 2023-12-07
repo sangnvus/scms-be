@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     @Query("SELECT COUNT(cu) FROM ClassUser cu WHERE cu.classId.classId = :classId")
@@ -104,4 +105,14 @@ public interface ClassUserRepository extends JpaRepository<ClassUser, Long> {
     @Transactional
     @Query("UPDATE ClassUser cu SET cu.finalPresEval = ?3 WHERE cu.classId.classId = ?1 AND cu.teamId.teamId = ?2")
     void updateFinalPresEval(Long classId, Long teamId, double finalPresEvalResit);
+
+    @Query("SELECT new map(c.semester.semesterName as semester, " +
+            "sum(case when cu.passStatus = 'PASSED' then 1 else 0 end) as passed, " +
+            "sum(case when cu.passStatus = 'NOT PASSED' then 1 else 0 end) as notPassed) " +
+            "FROM ClassUser cu JOIN cu.classId c " +
+            "WHERE YEAR(c.semester.startDate) = :year " +
+            "GROUP BY c.semester.semesterName")
+    List<Map<String, Object>> countPassedAndNotPassedStudentsByYear(@Param("year") int year);
+
+
 }

@@ -202,4 +202,9 @@ public class UserServiceImpl implements UserService {
         return feedbackMessages;
     }
 
+    @Override
+    public List<Map<String, Object>> getUserEnrollmentData() {
+        return userRepository.countUsersGroupedByDate();
+    }
+
 }

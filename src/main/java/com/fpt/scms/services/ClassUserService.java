@@ -6,6 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
 import java.util.List;
+import java.util.Map;
 
 public interface ClassUserService {
     int getCountTotalUser( Long classId);
@@ -23,4 +24,5 @@ public interface ClassUserService {
     int updateFinalPresentationResitByTeamId(float finalPresentationResit, Long teamId);
     byte[] exportClassUserGradesToExcel(Long classId);
     void calculateAndUpdateFinalGrades(Long classId);
+    List<Map<String, Object>> getPassFailData(int year);
 }
