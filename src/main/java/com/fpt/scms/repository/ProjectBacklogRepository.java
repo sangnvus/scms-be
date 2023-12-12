@@ -82,4 +82,9 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
     @Transactional
     @Query(value = "update ProjectBacklog p set p.loc=:loc, p.teacherSetLoc=true where p.projectBacklogId=:projectBacklogId")
     int updateProjectBacklogByTeacher(@Param("loc") int loc,@Param("projectBacklogId") long projectBacklogId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "update ProjectBacklog p set p.loc=:loc, p.teacherSetLoc=false where p.projectBacklogId=:projectBacklogId")
+    int updateProjectBacklogByStudent(@Param("loc") int loc,@Param("projectBacklogId") long projectBacklogId);
 }

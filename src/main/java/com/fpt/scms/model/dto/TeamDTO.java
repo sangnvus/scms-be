@@ -3,6 +3,7 @@ package com.fpt.scms.model.dto;
 import com.fpt.scms.model.entity.CheckList;
 import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.model.entity.Project;
+import com.fpt.scms.model.entity.Technology;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,5 +29,5 @@ public class TeamDTO {
     private String isLocked;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private String technology;
+    private Technology technology;
 }

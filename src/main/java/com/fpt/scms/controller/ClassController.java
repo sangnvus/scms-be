@@ -1,7 +1,7 @@
 package com.fpt.scms.controller;
 
 import com.fpt.scms.model.dto.ClassResponseDTO;
-import com.fpt.scms.model.dto.ClassRequestDTO;
+import com.fpt.scms.model.dto.ClassDTO;
 import com.fpt.scms.security.CurrentUser;
 import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.services.ClassService;
@@ -24,12 +24,12 @@ public class ClassController {
     }
 
     @PostMapping("/hod/create")
-    public ClassResponseDTO createClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
+    public ClassResponseDTO createClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassDTO request) {
         return classService.createClass(request, userPrincipal.getId());
     }
 
     @PutMapping("/hod/update")
-    public ClassResponseDTO updateClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassRequestDTO request) {
+    public ClassResponseDTO updateClass(@CurrentUser UserPrincipal userPrincipal, @RequestBody ClassDTO request) {
         return classService.updateClass(request, userPrincipal.getId());
     }
     @PreAuthorize("hasRole('ROLE_TEACHER') OR hasRole('ROLE_STUDENT')")

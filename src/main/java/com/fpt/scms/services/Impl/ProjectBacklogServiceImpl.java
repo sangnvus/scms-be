@@ -1,10 +1,10 @@
 package com.fpt.scms.services.Impl;
 
-import com.fpt.scms.model.Enum.Complexity;
-import com.fpt.scms.model.Enum.FunctionChecklistStatus;
-import com.fpt.scms.model.Enum.PackageStatus;
+import com.fpt.scms.model.Enum.*;
+import com.fpt.scms.model.Enum.Setting;
 import com.fpt.scms.model.dto.*;
 import com.fpt.scms.model.entity.*;
+import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.repository.*;
 import com.fpt.scms.security.UserPrincipal;
 import com.fpt.scms.services.ProjectBacklogService;
@@ -37,6 +37,9 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     @Autowired
     private ProjectBacklogRepository backlogRepository;
     @Autowired
+    SettingRepository settingRepository;
+
+    @Autowired
     private UserRepository userRepository;
     @Autowired
     private MilestoneRepository milestoneRepository;
@@ -54,6 +57,9 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     private CheckListItemsRepository checkListItemsRepository;
     @Autowired
     private ClassUserRepository classUserRepository;
+    @Autowired
+    ClassRepository classRepository;
+
     private final ModelMapper modelMapper = new ModelMapper();
 
     private static final Logger log = LoggerFactory.getLogger(ProjectBacklogServiceImpl.class);
@@ -99,7 +105,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             }
             projectBacklog.setCreatedBy(currentUser);
             projectBacklogs.add(projectBacklog);
-            feedback.add("Import successfully Function"+ "'" +  dto.getFunctionName() + "'" + "!");
+            feedback.add("Import successfully Function" + "'" + dto.getFunctionName() + "'" + "!");
         }
 
         Iterable<ProjectBacklog> savedBacklogs = backlogRepository.saveAll(projectBacklogs);
@@ -326,8 +332,6 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         }
         return feedback;
     }
-
-
 
 
     @Transactional
@@ -602,6 +606,24 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             FunctionChecklistDTO dto = getFunctionChecklistDTO(checklist);
             functionChecklistDTOS.add(dto);
         }
+        Optional<ProjectBacklog> projectBacklog = backlogRepository.findById(projectBacklogId);
+        if (projectBacklog.isPresent()) {
+            if (projectBacklog.get().getTeam().getClassEntity().getIsBlock5() == IsBlock5.NO) {
+                com.fpt.scms.model.entity.Setting setting = settingRepository.findSettingByTypeIdAndSettingTitle(projectBacklog.get().getTeam().getClassEntity().getSemester().getSemesterId(),
+                        Setting.ITERATION_BLOCK10);
+                setting.setStatus("LOCKED");
+                settingRepository.save(setting);
+            }else{
+                com.fpt.scms.model.entity.Setting setting = settingRepository.findSettingByTypeIdAndSettingTitle(projectBacklog.get().getTeam().getClassEntity().getSemester().getSemesterId(),
+                        Setting.ITERATION_BLOCK5);
+                setting.setStatus("LOCKED");
+                settingRepository.save(setting);
+            }
+
+            Class clazz = classRepository.findByClassId(projectBacklog.get().getTeam().getClassEntity().getClassId());
+            clazz.setIs_use("YES");
+            classRepository.save(clazz);
+        }
 
         return functionChecklistDTOS;
     }
@@ -631,5 +653,9 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     @Override
     public int updateProjectBacklogByTeacher(int loc, long projectBacklogId) {
         return backlogRepository.updateProjectBacklogByTeacher(loc, projectBacklogId);
+    }
+    @Override
+    public int updateProjectBacklogByStudent(int loc, long projectBacklogId) {
+        return backlogRepository.updateProjectBacklogByStudent(loc, projectBacklogId);
     }
 }

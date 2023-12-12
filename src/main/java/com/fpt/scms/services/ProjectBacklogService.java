@@ -49,5 +49,5 @@ public interface ProjectBacklogService {
     TotalLocProjectBacklogDTO getTotalLocIterForDisPlay(Long classUserId);
 
     int updateProjectBacklogByTeacher(int loc, long projectBacklogId);
-
+    int updateProjectBacklogByStudent(int loc, long projectBacklogId);
 }

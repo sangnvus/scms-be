@@ -17,7 +17,7 @@ public class ProjectDTO {
     private String description;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private UserResponseDTO createdBy;
-    private UserResponseDTO updatedBy;
+    private UserDTO createdBy;
+    private UserDTO updatedBy;
     private Status status;
 }

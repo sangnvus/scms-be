@@ -4,6 +4,7 @@ import com.fpt.scms.model.entity.CheckList;
 
 import com.fpt.scms.model.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,5 +21,6 @@ public interface CheckListRepository extends JpaRepository<CheckList,Long> {
     Optional<CheckList> findCheckListByNameAndCreatedBy(String name, User createdBy);
     @Override
     void deleteById(Long id);
-
+    @Query("SELECT c FROM CheckList c WHERE  c.id = ?1")
+    CheckList findByID (Long Id);
 }

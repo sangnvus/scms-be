@@ -73,6 +73,8 @@ public class Class {
 
     @Column(name = "status", nullable = false, columnDefinition = "VARCHAR(50) default 'ACTIVE'")
     private String status;
+    @Column(name = "is_use", nullable = false, columnDefinition = "VARCHAR(50) default 'NO'")
+    private String is_use;
 
     @Column(name = "created_at", updatable = false, columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
     @CreationTimestamp

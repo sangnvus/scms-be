@@ -3,7 +3,7 @@ package com.fpt.scms.controller;
 
 import com.fpt.scms.execption.ResourceNotFoundException;
 import com.fpt.scms.model.dto.UserProfileDTO;
-import com.fpt.scms.model.dto.UserResponseDTO;
+import com.fpt.scms.model.dto.UserDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
 import com.fpt.scms.security.CurrentUser;
 import com.fpt.scms.security.UserPrincipal;
@@ -33,7 +33,7 @@ public class UserController {
     UserService userService;
     @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @RequestMapping(value= "hod/all", method = RequestMethod.GET, produces = "application/json")
-    public Page<UserResponseDTO> getAllUserForAdmin(
+    public Page<UserDTO> getAllUserForAdmin(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "") String keyword) {
@@ -53,7 +53,7 @@ public class UserController {
     }
     @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @PostMapping("/hod/updateRoles")
-    public ResponseEntity<?> updateUserRoles(@RequestBody UserResponseDTO userResponseDTO) {
+    public ResponseEntity<?> updateUserRoles(@RequestBody UserDTO userResponseDTO) {
         try {
             userService.updateUserRoles(userResponseDTO, userResponseDTO.getRole());
 
@@ -66,7 +66,7 @@ public class UserController {
     }
     @PreAuthorize("hasRole('ROLE_HEADOFDEPARTMENT')")
     @PutMapping("/hod/updateStatus")
-    public ResponseEntity<?> updateUserStatus(@RequestBody UserResponseDTO userResponseDTO) {
+    public ResponseEntity<?> updateUserStatus(@RequestBody UserDTO userResponseDTO) {
         Map<String, String> response = new HashMap<>();
         try {
             userService.updateUserStatus(userResponseDTO, String.valueOf(userResponseDTO.getStatus()));

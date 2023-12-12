@@ -12,7 +12,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserResponseDTO {
+public class UserDTO {
     private Long userId;         // ID
     private String fullName;     // Full Name
     private String email;        // Email

@@ -2,9 +2,11 @@ package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.execption.ResourceNotFoundException;
 import com.fpt.scms.model.dto.TeamDTO;
+import com.fpt.scms.model.entity.CheckList;
 import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.model.entity.ProjectBacklog;
 import com.fpt.scms.model.entity.Team;
+import com.fpt.scms.repository.CheckListRepository;
 import com.fpt.scms.repository.ClassRepository;
 import com.fpt.scms.repository.ProjectBacklogRepository;
 import com.fpt.scms.repository.TeamRepository;
@@ -15,15 +17,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class TeamServiceImpl implements TeamService {
-
+    @Autowired
+    CheckListRepository checkListRepository;
     @Autowired
     private  TeamRepository teamRepository;
     @Autowired
@@ -86,7 +86,9 @@ public class TeamServiceImpl implements TeamService {
             }
             backlogRepository.saveAll(newBacklogs);
         }
-
+        CheckList checkList = checkListRepository.findByID(teamDTO.getCheckList().getId());
+        checkList.setIs_use("YES");
+        checkListRepository.save(checkList);
         Team updatedTeam = teamRepository.save(team);
         return modelMapper.map(updatedTeam, TeamDTO.class);
     }

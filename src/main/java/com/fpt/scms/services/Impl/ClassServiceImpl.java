@@ -1,10 +1,9 @@
 package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.Enum.IsBlock5;
-import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ClassResponseDTO;
 import com.fpt.scms.model.entity.Class;
-import com.fpt.scms.model.dto.ClassRequestDTO;
+import com.fpt.scms.model.dto.ClassDTO;
 import com.fpt.scms.model.entity.User;
 import com.fpt.scms.repository.ClassRepository;
 import com.fpt.scms.repository.SemesterRepository;
@@ -42,7 +41,7 @@ public class ClassServiceImpl implements ClassService {
     }
 
     @Override
-    public ClassResponseDTO createClass(ClassRequestDTO request, Long userId) {
+    public ClassResponseDTO createClass(ClassDTO request, Long userId) {
         Class savedClass = new Class();
         savedClass.setClassCode(request.getClassCode());
         IsBlock5 isBlock5 = IsBlock5.valueOf(request.getIsBlock5());
@@ -91,7 +90,7 @@ public class ClassServiceImpl implements ClassService {
     }
 
     @Override
-    public ClassResponseDTO updateClass(ClassRequestDTO request, Long userId) {
+    public ClassResponseDTO updateClass(ClassDTO request, Long userId) {
         if (request.getClassId() == null) {
             throw new RuntimeException("Class id must not be null");
         }

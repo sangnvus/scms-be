@@ -5,10 +5,9 @@ import com.fpt.scms.model.Enum.AuthProvider;
 import com.fpt.scms.model.Enum.Gender;
 import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.UserProfileDTO;
-import com.fpt.scms.model.dto.UserResponseDTO;
+import com.fpt.scms.model.dto.UserDTO;
 import com.fpt.scms.model.dto.UserUpdateDTO;
 import com.fpt.scms.model.entity.*;
-import com.fpt.scms.model.entity.Class;
 import com.fpt.scms.repository.RoleRepository;
 import com.fpt.scms.repository.UserRepository;
 import com.fpt.scms.services.UserService;
@@ -27,7 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
 import java.io.InputStream;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -66,14 +64,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Page<UserResponseDTO> getAllUser(int page, int size, String keyword) {
+    public Page<UserDTO> getAllUser(int page, int size, String keyword) {
         Pageable pageable = PageRequest.of(page, size);
         return userRepository.searchByNameOrEmail(keyword, pageable)
                 .map(this::mapToDTO);
     }
 
     @Override
-    public void updateUserRoles(UserResponseDTO  userResponseDTO, List<String> roleNames) {
+    public void updateUserRoles(UserDTO userResponseDTO, List<String> roleNames) {
         User user = userRepository.findById(userResponseDTO.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
         Set<Role> newRoles = roleRepository.findByRoleNameIn(roleNames);
         user.setRoles(newRoles);
@@ -82,7 +80,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUserStatus(UserResponseDTO userResponseDTO,  String status) {
+    public void updateUserStatus(UserDTO userResponseDTO, String status) {
         User user = userRepository.findById(userResponseDTO.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
         if (status == null){
             throw  new RuntimeException("Status cant not be null");
@@ -93,12 +91,12 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private UserResponseDTO mapToDTO(User user) {
+    private UserDTO mapToDTO(User user) {
         List<String> roleNames = user.getRoles().stream()
                 .map(Role::getRoleName)
                 .collect(Collectors.toList());
 
-        return new UserResponseDTO(
+        return new UserDTO(
                 user.getUserId(),
                 user.getFullName(),
                 user.getEmail(),

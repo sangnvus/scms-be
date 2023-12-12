@@ -12,7 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 @ToString
-public class ClassRequestDTO {
+public class ClassDTO {
     private Long classId;
     @NotBlank
     private String classCode;
@@ -23,4 +23,5 @@ public class ClassRequestDTO {
     private List<Long> reviewers;
     private List<Long> reviewerResits;
     private String status;
+    private String is_use;
 }

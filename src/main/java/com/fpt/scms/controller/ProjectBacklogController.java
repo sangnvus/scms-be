@@ -181,4 +181,9 @@ public class ProjectBacklogController {
         {
         return service.updateProjectBacklogByTeacher(loc,projectBacklogId);
     }
+    @RequestMapping(value = "/updateProjectBacklogByStudent/{loc}/{projectBacklogId}", method = RequestMethod.GET, produces = "application/json")
+    public int  updateProjectBacklogByStudent(@PathVariable int loc, @PathVariable long projectBacklogId)
+    {
+        return service.updateProjectBacklogByStudent(loc,projectBacklogId);
+    }
 }

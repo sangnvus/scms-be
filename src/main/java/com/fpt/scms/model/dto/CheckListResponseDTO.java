@@ -15,5 +15,6 @@ public class CheckListResponseDTO {
     private Long id;
     private String name;
     private Status status;
+    private String is_use;
     private User createdBy;
 }

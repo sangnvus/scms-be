@@ -2,7 +2,7 @@ package com.fpt.scms.services.Impl;
 
 import com.fpt.scms.model.Enum.Status;
 import com.fpt.scms.model.dto.ProjectDTO;
-import com.fpt.scms.model.dto.UserResponseDTO;
+import com.fpt.scms.model.dto.UserDTO;
 import com.fpt.scms.model.entity.Project;
 import com.fpt.scms.model.entity.User;
 import com.fpt.scms.repository.ProjectRepository;
@@ -88,12 +88,12 @@ public class ProjectServiceImpl implements ProjectService {
         });
     }
 
-    private UserResponseDTO createUserResponseFromUser(User user) {
+    private UserDTO createUserResponseFromUser(User user) {
         if (user == null) {
             return null;
         }
 
-        UserResponseDTO userResponse = new UserResponseDTO();
+        UserDTO userResponse = new UserDTO();
         userResponse.setUserId(user.getUserId());
         userResponse.setFullName(user.getFullName());
         return userResponse;

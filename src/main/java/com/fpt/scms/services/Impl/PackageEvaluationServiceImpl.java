@@ -1,14 +1,10 @@
 package com.fpt.scms.services.Impl;
 
+import com.fpt.scms.model.Enum.IsBlock5;
 import com.fpt.scms.model.dto.*;
+import com.fpt.scms.model.entity.*;
 import com.fpt.scms.model.entity.Class;
-import com.fpt.scms.model.entity.ClassUser;
-import com.fpt.scms.model.entity.EvaluationCriteria;
-import com.fpt.scms.model.entity.PackageEvaluation;
-import com.fpt.scms.repository.ClassRepository;
-import com.fpt.scms.repository.ClassUserRepository;
-import com.fpt.scms.repository.EvaluationCriteriaRepository;
-import com.fpt.scms.repository.PackageEvaluationRepository;
+import com.fpt.scms.repository.*;
 import com.fpt.scms.services.ClassUserService;
 import com.fpt.scms.services.PackageEvaluationService;
 import com.fpt.scms.services.ProjectBacklogService;
@@ -35,6 +31,8 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
     private ClassRepository classRepository;
     @Autowired
     private EvaluationCriteriaRepository evaluationCriteriaRepository;
+    @Autowired
+    SettingRepository settingRepository;
 
     @Override
     public List<PackageEvaluation> getAllEvaluationCriteria(Long semesterId) {
@@ -482,6 +480,26 @@ public class PackageEvaluationServiceImpl implements PackageEvaluationService {
         } else {
             classUser.setUserNotes("YES");
         }
+        // lock setting if it used
+        Setting setting;
+        if (classUser.getClassId().getIsBlock5() == IsBlock5.NO) {
+            setting = settingRepository.findSettingByTypeIdAndSettingTitle(
+                    classUser.getClassId().getSemester().getSemesterId(), com.fpt.scms.model.Enum.Setting.ITERATION_BLOCK10);
+        } else {
+            setting = settingRepository.findSettingByTypeIdAndSettingTitle(
+                    classUser.getClassId().getSemester().getSemesterId(), com.fpt.scms.model.Enum.Setting.ITERATION_BLOCK5);
+        }
+        setting.setStatus("LOCKED");
+        List<EvaluationCriteria> criterias = evaluationCriteriaRepository.findAllBySemester_SemesterId(classUser.getClassId().getSemester().getSemesterId());
+        for (EvaluationCriteria criteria : criterias) {
+                criteria.setStatus("LOCKED");
+        }
+        // lock class if it used
+        Class clazz = classRepository.findByClassId(classUser.getClassId().getClassId());
+        clazz.setIs_use("YES");
+        classRepository.save(clazz);
+        evaluationCriteriaRepository.saveAll(criterias);
+        settingRepository.save(setting);
         classUserRepository.saveAndFlush(classUser);
     }
 

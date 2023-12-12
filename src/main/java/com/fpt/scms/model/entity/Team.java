@@ -69,9 +69,9 @@ public class Team {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
-    @Column(name = "use_technology")
-    private String technology;
+    @ManyToOne
+    @JoinColumn(name = "technology")
+    private Technology technology;
 
     @OneToMany(mappedBy = "teamId")
     @JsonIgnore
