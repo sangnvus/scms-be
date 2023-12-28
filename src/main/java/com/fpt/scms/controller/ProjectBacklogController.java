@@ -66,14 +66,15 @@ public class ProjectBacklogController {
         }
     }
     @PutMapping("/update-backlogs")
-    public ResponseEntity<List<String>> updateProjectBacklogs(
-            @RequestParam Long projectId,
-            @RequestParam Long featureId,
-            @RequestParam String functionName,
-            @RequestParam String screenName,
-            @RequestBody List<ProjectBacklog4UpdateDTO> projectBacklogDTOs) {
-
-        List<String> feedback = service.updateProjectBacklogs(projectId, featureId, functionName, screenName, projectBacklogDTOs);
+    public ResponseEntity<List<String>> updateProjectBacklogs(@RequestBody CombinedBacklogDTO combinedDTO) {
+        List<String> feedback = service.updateProjectBacklogs(
+                combinedDTO.getProjectBacklog4UpdateDTO(), combinedDTO.getProjectBacklogDTOs());
+        return ResponseEntity.ok(feedback);
+    }
+    @PutMapping("/teacher/update-backlogs")
+    public ResponseEntity<List<String>> updateProjectBacklogsForTeacher(@RequestBody CombinedBacklogDTO combinedDTO) {
+        List<String> feedback = service.updateProjectBacklogs(
+                combinedDTO.getProjectBacklog4UpdateDTO(), combinedDTO.getProjectBacklogDTOs());
         return ResponseEntity.ok(feedback);
     }
     @PutMapping(value = "/update-backlog", consumes = "application/json")

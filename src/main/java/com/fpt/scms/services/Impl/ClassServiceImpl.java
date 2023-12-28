@@ -105,7 +105,7 @@ public class ClassServiceImpl implements ClassService {
         if (trainer == null) {
             throw new RuntimeException("trainer not found");
         }
-
+        savedClass.setTrainer(trainer); // Add this line
         if (request.getReviewers() != null) {
             List<User> reviewers = userRepository.findAllById(request.getReviewers());
             savedClass.setReviewer1(reviewers.size() > 0 ? reviewers.get(0) : null);

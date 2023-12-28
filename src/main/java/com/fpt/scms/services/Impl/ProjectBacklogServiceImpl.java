@@ -186,7 +186,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
             UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             User currentUser = userRepository.findById(currentUserPrincipal.getId())
                     .orElseThrow(() -> new RuntimeException("Current User not found"));
-            Project project = projectRepository.findByUserAndProjectName(projectName, currentUser.getUserId());
+            Project project = projectRepository.findByUserAndProjectName(projectName.trim(), currentUser.getUserId());
             if (project == null) {
                 throw new IllegalArgumentException("Not found project with name " + "'" + projectName + "'" + ". Please create first!");
             }
@@ -298,24 +298,28 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     }
 
     public List<String> updateProjectBacklogs(
-            Long projectId,
-            Long featureId,
-            String functionName,
-            String screenName,
+            ProjectBacklog4UpdateDTO projectBacklog4UpdateDTO,
             List<ProjectBacklog4UpdateDTO> backlog4UpdateDTOS) {
         UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User currentUser = userRepository.findById(currentUserPrincipal.getId())
                 .orElseThrow(() -> new RuntimeException("Current User not found"));
         List<String> feedback = new ArrayList<>();
+        Feature feature = featureRepository.findByFeatureId(Long.valueOf(projectBacklog4UpdateDTO.getFeatureId()));
+        if (feature == null) {
+            Feature newFeature = new Feature();
+            newFeature.setFeatureName(projectBacklog4UpdateDTO.getFeatureId());
+            featureRepository.save(newFeature);
+            feature = newFeature;
+        }
         try {
             ProjectBacklog4UpdateDTO firstDto = backlog4UpdateDTOS.get(0);
 
             List<ProjectBacklog> existingBacklogs = backlogRepository.findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionNameAndScreenName(
-                    projectId, featureId, functionName, screenName);
+                    projectBacklog4UpdateDTO.getProjectId(), feature.getFeatureId(), projectBacklog4UpdateDTO.getFunctionName(), projectBacklog4UpdateDTO.getScreenName());
 
             for (ProjectBacklog backlog : existingBacklogs) {
                 if (!backlog.getCreatedBy().equals(currentUser)) {
-                    throw new RuntimeException("You dont have permission to delete this project WBS");
+                    throw new RuntimeException("You dont have permission to update this project WBS");
                 }
                 mapDtoToEntity(firstDto, backlog);
             }
@@ -325,7 +329,46 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                     .collect(Collectors.toList());
 
             backlogRepository.saveAll(updatedBacklogs);
-            feedback.add("Successfully updated " + updatedBacklogs.size() + " backlogs for project ID " + projectId);
+            feedback.add("Successfully updated " + updatedBacklogs.size() + " backlogs for project ID ");
+        } catch (RuntimeException e) {
+            // Rethrow the exception instead of just adding it to the feedback
+            throw e;
+        }
+        return feedback;
+    }
+
+    @Override
+    public List<String> updateProjectBacklogsForTeacher(
+            ProjectBacklog4UpdateDTO projectBacklog4UpdateDTO,
+            List<ProjectBacklog4UpdateDTO> backlog4UpdateDTOS) {
+        UserPrincipal currentUserPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User currentUser = userRepository.findById(currentUserPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current User not found"));
+        List<String> feedback = new ArrayList<>();
+        Feature feature = featureRepository.findByFeatureId(Long.valueOf(projectBacklog4UpdateDTO.getFeatureId()));
+        if (feature == null) {
+            Feature newFeature = new Feature();
+            newFeature.setFeatureName(projectBacklog4UpdateDTO.getFeatureId());
+            featureRepository.save(newFeature);
+            feature = newFeature;
+        }
+        try {
+            ProjectBacklog4UpdateDTO firstDto = backlog4UpdateDTOS.get(0);
+
+            List<ProjectBacklog> existingBacklogs = backlogRepository.findAllByProject_ProjectIdAndFeature_FeatureIdAndFunctionNameAndScreenName(
+                    projectBacklog4UpdateDTO.getProjectId(), feature.getFeatureId(), projectBacklog4UpdateDTO.getFunctionName(), projectBacklog4UpdateDTO.getScreenName());
+
+            for (ProjectBacklog backlog : existingBacklogs) {
+
+                mapDtoToEntity(firstDto, backlog);
+            }
+
+            List<ProjectBacklog> updatedBacklogs = existingBacklogs.stream()
+                    .filter(backlog -> backlog.getCreatedBy().equals(currentUser))
+                    .collect(Collectors.toList());
+
+            backlogRepository.saveAll(updatedBacklogs);
+            feedback.add("Successfully updated " + updatedBacklogs.size() + " backlogs for project ID ");
         } catch (RuntimeException e) {
             // Rethrow the exception instead of just adding it to the feedback
             throw e;
@@ -371,17 +414,34 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
 
     private void mapDtoToEntity(ProjectBacklog4UpdateDTO dto, ProjectBacklog entity) {
-        Long featureId = dto.getFeatureId();
-        if (featureId == null) {
-            throw new IllegalArgumentException("Feature ID cannot be null");
-        }
-        Feature feature = featureRepository.getReferenceById(featureId);
+        Feature feature = processFeature(dto.getFeatureId());
         entity.setFunctionName(dto.getFunctionName());
         entity.setScreenName(dto.getScreenName());
         entity.setFeature(feature);
         entity.setActor(dto.getActor());
         entity.setComplexity(dto.getComplexity());
         entity.setLoc(dto.getLoc());
+    }
+
+    public Feature processFeature(String featureIdOrName) {
+        Feature feature;
+
+        // Check if the string contains only digits (is a numeric ID)
+        if (featureIdOrName.matches("\\d+")) {
+            Long featureId = Long.parseLong(featureIdOrName);
+            feature = featureRepository.findById(featureId)
+                    .orElseThrow(() -> new RuntimeException("Feature with ID " + featureId + " not found"));
+        } else {
+            // If the string contains non-numeric characters, treat it as a name
+            feature = featureRepository.findFeatureByFeatureName(featureIdOrName);
+            if (feature == null) {
+                Feature newFeature = new Feature();
+                newFeature.setFeatureName(featureIdOrName);
+                featureRepository.save(newFeature);
+                feature = newFeature;
+            }
+        }
+        return feature;
     }
 
     @Override
@@ -455,6 +515,11 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
 
                 functionChecklistRepository.save(functionChecklist);
             }
+        }
+        Project project = projectRepository.findByProjectId(backlog.getProject().getProjectId());
+        if (project != null) {
+            project.setLock(true);
+            projectRepository.save(project);
         }
         updateBacklog(backlog, passedCount, totalEvaluatedCount, isEdit);
         backlogRepository.save(backlog);
@@ -540,11 +605,13 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
         if (!isEdit) {
             if (completionPercent == 100) {
                 backlog.setCompleted_iteration(currentIteration);
+
                 backlog.setActualCodeIteration(currentIteration);
                 backlog.setActualLoc(backlog.getLoc());
             } else {
                 backlog.setCompleted_iteration(null);
-                backlog.setActualCodeIteration(currentIteration);
+                Iteration nextIter = iterationRepository.findNextIteration(currentIteration);
+                backlog.setActualCodeIteration(nextIter);
                 backlog.setActualLoc((int) ((backlog.getLoc() * backlog.getCompletePercentLoc()) / 100));
             }
         } else {
@@ -554,11 +621,8 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                 backlog.setActualLoc(backlog.getLoc());
             } else {
                 backlog.setCompleted_iteration(null);
-                if (backlog.getActualCodeIteration() == backlog.getPlannedCodeIteration()) {
-                    backlog.setActualCodeIteration(currentIteration);
-                } else {
-                    backlog.setActualCodeIteration(currentIteration);
-                }
+                Iteration nextIter = iterationRepository.findNextIteration(currentIteration);
+                backlog.setActualCodeIteration(nextIter);
                 backlog.setActualLoc((int) ((backlog.getLoc() * backlog.getCompletePercentLoc()) / 100));
 
             }
@@ -613,7 +677,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
                         Setting.ITERATION_BLOCK10);
                 setting.setStatus("LOCKED");
                 settingRepository.save(setting);
-            }else{
+            } else {
                 com.fpt.scms.model.entity.Setting setting = settingRepository.findSettingByTypeIdAndSettingTitle(projectBacklog.get().getTeam().getClassEntity().getSemester().getSemesterId(),
                         Setting.ITERATION_BLOCK5);
                 setting.setStatus("LOCKED");
@@ -654,6 +718,7 @@ public class ProjectBacklogServiceImpl implements ProjectBacklogService {
     public int updateProjectBacklogByTeacher(int loc, long projectBacklogId) {
         return backlogRepository.updateProjectBacklogByTeacher(loc, projectBacklogId);
     }
+
     @Override
     public int updateProjectBacklogByStudent(int loc, long projectBacklogId) {
         return backlogRepository.updateProjectBacklogByStudent(loc, projectBacklogId);

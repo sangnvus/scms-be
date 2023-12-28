@@ -12,7 +12,7 @@ public class WebConfig implements WebMvcConfigurer {
         public void addCorsMappings(CorsRegistry registry) {
             registry.addMapping("/**") // Apply CORS to all endpoints
                     .allowedOrigins("http://localhost:3000") // Allowed origin(s)
-//                    .allowedOrigins("http://scms.mom:3000") // Allowed origin(s)
+//                    .allowedOrigins("http://scms.mom") // Allowed origin(s)
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Allowed methods
                     .allowedHeaders("*") // Allowed headers
                     .allowCredentials(true) // If you need cookies or authorization headers

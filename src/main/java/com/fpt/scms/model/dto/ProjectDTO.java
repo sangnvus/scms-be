@@ -20,4 +20,5 @@ public class ProjectDTO {
     private UserDTO createdBy;
     private UserDTO updatedBy;
     private Status status;
+    private boolean isLock;
 }

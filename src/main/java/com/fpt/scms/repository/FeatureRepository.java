@@ -13,4 +13,5 @@ public interface FeatureRepository extends JpaRepository<Feature,Long> {
     @Query("SELECT f FROM Feature f WHERE f.featureName LIKE %:featureName% ORDER BY f.featureId DESC")
     Page<Feature> searchByName(Pageable pageable,@Param("featureName") String featureName);
     Feature findFeatureByFeatureName(String featureName);
+    Feature findByFeatureId(Long featureId);
 }

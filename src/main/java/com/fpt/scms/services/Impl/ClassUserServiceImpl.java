@@ -309,17 +309,18 @@ public class ClassUserServiceImpl implements ClassUserService {
         }
 
         // Check if any ClassUser has a null totalOngoingEval
-        boolean allHaveTotalOngoingEval = classUsers.stream()
-                .allMatch(user -> user.getTotalOngoingEval() != null);
+//        boolean allHaveTotalOngoingEval = classUsers.stream()
+//                .allMatch(user -> user.getTotalOngoingEval() != null);
 
-        if (!allHaveTotalOngoingEval) {
-            throw new RuntimeException("Cannot update final grades: One or more student is not grading yet!");
-        }
-        String passStatus ="";
+//        if (!allHaveTotalOngoingEval) {
+//            throw new RuntimeException("Cannot update final grades: One or more student is not grading yet!");
+//        }
+        String passStatus;
         for (ClassUser classUser : classUsers) {
             Double finalGrade = calculateFinalGrade(classUser);
             classUser.setFinalGrade(finalGrade);
-            if (finalGrade >=5 && Objects.equals(classUser.getUserNotes().trim().toUpperCase(), "YES")){
+            Semester semester = semesterRepository.findBy(classUser.getClassId().getSemester().getSemesterId());
+            if (finalGrade >= semester.getMinFinal() && Objects.equals(classUser.getUserNotes().trim().toUpperCase(), "YES")){
                 passStatus ="PASSED";
             }else{
                 passStatus ="NOT PASSED";
@@ -350,7 +351,7 @@ public class ClassUserServiceImpl implements ClassUserService {
         } else if (finalPresEval != null && totalOngoingEval != null) {
             return finalPresEval *   finalWeight + totalOngoingEval * (1-finalWeight);
         } else {
-            throw  new IllegalArgumentException("can not submit now, wait to reviewer evaluation!");
+            return  0.0;
         }
     }
 }

@@ -113,7 +113,7 @@ public class SemesterServiceImpl implements SemesterService {
         target.setFinalMaxLoc(source.getFinalMaxLoc());
         target.setTotalOngoingWeight(source.getTotalOngoingWeight());
         target.setFinalWeight(source.getFinalWeight());
-        target.setStatus(source.getStatus());
+        target.setStatus("NOT LOCK");
         target.setDescription(source.getDescription());
     }
     @Override

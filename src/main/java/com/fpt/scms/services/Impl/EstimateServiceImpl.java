@@ -55,6 +55,13 @@ public class EstimateServiceImpl implements EstimateLocService {
     }
 
     @Override
+    public List<FunctionEstimateLocDTO> getAllFunctionEstimateLoc() {
+        List<FunctionEstimateLoc> functionEstimateLocs = functionEstimateLocRepository.findAll();
+        return  functionEstimateLocs.stream().map(functionEstimateLoc -> modelMapper.map(functionEstimateLoc, FunctionEstimateLocDTO.class))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<FunctionTypeDTO> getAllFunctionTypesActive() {
         List<FunctionType> functionTypes = functionTypeRepository.findAllByStatus(Status.ACTIVE);
 
@@ -176,23 +183,15 @@ public class EstimateServiceImpl implements EstimateLocService {
     @Override
     public FunctionEstimateLocDTO addFunctionEstimateLoc(FunctionEstimateLocDTO dto) {
         Long projectBacklogId = dto.getProjectBacklog().getProjectBacklogId();
-
-        // Check if an existing record is present
         FunctionEstimateLoc existingFunctionEstimateLoc = functionEstimateLocRepository.findByProjectBacklog_ProjectBacklogId(projectBacklogId);
-
         FunctionEstimateLoc functionEstimateLoc;
         if (existingFunctionEstimateLoc != null) {
-            // If exists, update the existing record
             existingFunctionEstimateLoc.setEstimateLoc(dto.getEstimateLoc());
             existingFunctionEstimateLoc.setNumberOfInput(dto.getNumberOfInput());
-            // ... set other fields as needed
             functionEstimateLoc = existingFunctionEstimateLoc;
         } else {
-            // If not exists, create a new record
             functionEstimateLoc = modelMapper.map(dto, FunctionEstimateLoc.class);
         }
-
-        // Save the record (either updated or new)
         EstimateLoc estimateLoc = estimateLocRepository.findEstimateLocByTechnology_IdAndFunctionType_Id(
                 dto.getEstimateLoc().getTechnology().getId(),dto.getEstimateLoc().getFunctionType().getId());
         estimateLoc.setStatus("LOCKED");

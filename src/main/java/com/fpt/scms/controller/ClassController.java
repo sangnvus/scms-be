@@ -52,8 +52,8 @@ public class ClassController {
     public List<ClassResponseDTO> getAllClassesByReviewer(@RequestParam Long reviewerId, @RequestParam Long semesterId) {
         return classService.getAllClassesByReviewer(reviewerId, semesterId);
     }
-
-    @GetMapping("/hod/detail/{id}")
+        @PreAuthorize("hasRole('ROLE_STUDENT')")
+    @GetMapping("/student/detail/{id}")
     public ClassResponseDTO detailClass(@PathVariable Long id) {
         return classService.getDetailClass(id);
     }

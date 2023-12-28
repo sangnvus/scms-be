@@ -37,7 +37,7 @@ public interface ProjectBacklogRepository extends JpaRepository<ProjectBacklog, 
             "AND (?2 IS NULL OR c.classId = ?2) " +
             "AND (?3 IS NULL OR t.teamId = ?3) " +
             "AND (?4 IS NULL OR cu.userId.userId = ?4) " + // Use the userId to filter for the student
-            "AND cu.status = 'ACTIVE'") // Optional: Ensure that the class_user link is active
+            "AND cu.status = 'ACTIVE'")
     Page<ProjectBacklog> findAllByFiltersForStudent(Long semesterId, Long classId, Long teamId, Long userId, Pageable pageable);
     @Query("SELECT DISTINCT new com.fpt.scms.model.dto.ProjectWBS_DTO(  pb.feature.featureId, pb.functionName,pb.screenName, pb.actor, pb.complexity, pb.loc) " +
             "FROM ProjectBacklog pb " +

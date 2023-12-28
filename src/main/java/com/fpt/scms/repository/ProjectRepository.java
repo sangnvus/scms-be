@@ -21,10 +21,11 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     @Query("SELECT p FROM Project p JOIN p.createdBy u LEFT JOIN ClassUser cu ON u = cu.userId LEFT JOIN Class c ON cu.classId = c WHERE (u.userId = ?1 OR c.trainer.userId = ?1) AND (p.status = ?2 OR ?2 IS NULL)")
     Page<Project> findByTeacherAndStudentsInClass(Long userId, Status status, Pageable pageable);
 
-    @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?3 AND (p.topicName LIKE %?2%  OR p.topicCode LIKE %?1%)")
+    @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?3 AND (p.topicName LIKE ?2  OR p.topicCode LIKE ?1)")
     Optional<Project> findExistProjectByUser(String topicCode, String topicName, Long userId);
-    @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?2 AND p.topicName LIKE %?1% ")
+    @Query("SELECT p FROM Project p WHERE p.createdBy.userId = ?2 AND p.topicName LIKE ?1 ")
     Project findByUserAndProjectName(String topicName, Long userId);
+    Project findByProjectId(Long projectId);
 
 }
 

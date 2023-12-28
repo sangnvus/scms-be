@@ -23,11 +23,12 @@ public interface ProjectBacklogService {
 
     List<String> importFromExcel(MultipartFile file) throws Exception;
 
-    List<String> updateProjectBacklogs(Long projectId,
-                                       Long featureId,
-                                       String functionName,
-                                       String screenName,
-                                       List<ProjectBacklog4UpdateDTO> projectBacklog4UpdateDTOS);
+    List<String> updateProjectBacklogs(
+            ProjectBacklog4UpdateDTO projectBacklog4UpdateDTO,
+            List<ProjectBacklog4UpdateDTO> backlog4UpdateDTOS);
+    List<String> updateProjectBacklogsForTeacher(
+            ProjectBacklog4UpdateDTO projectBacklog4UpdateDTO,
+            List<ProjectBacklog4UpdateDTO> backlog4UpdateDTOS);
 
     @Transactional
     void deleteProjectBacklogs(String functionName, Long featureId, Long projectId, String screenName);

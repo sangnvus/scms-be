@@ -45,6 +45,10 @@ public class EstimateLocController {
     public List<EstimateLocDTO> getAllEstimateLoc(){
         return estimateLocService.getAllEstimateLoc();
     }
+    @RequestMapping(value = "/getAllFunctionEstimateLoc",method = RequestMethod.GET,produces = "application/json")
+    public List<FunctionEstimateLocDTO> getAllFunctionEstimateLoc(){
+        return estimateLocService.getAllFunctionEstimateLoc();
+    }
 
     @RequestMapping(value = "/add", method = RequestMethod.POST, produces = "application/json")
     public EstimateLocDTO addEstimateLoc(@RequestBody EstimateLocDTO estimateLocDTO) {

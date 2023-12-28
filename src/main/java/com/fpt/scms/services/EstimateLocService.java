@@ -17,11 +17,11 @@ public interface EstimateLocService {
     List<TechnologyDTO> getAllTechnology();
 
     List<EstimateLocDTO> getAllEstimateLoc();
+    List<FunctionEstimateLocDTO> getAllFunctionEstimateLoc();
 
     List<FunctionTypeDTO> getAllFunctionTypesActive();
 
     List<TechnologyDTO> getAllTechnologyActive();
-//    List<EstimateLocDTO> getAllEstimateLoc();
 
     EstimateLocDTO addEstimateLoc(EstimateLocDTO estimateLocDTO);
 

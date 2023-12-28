@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import javax.persistence.Column;
 import java.time.LocalDateTime;
 @Getter
 @Setter
@@ -15,5 +17,7 @@ public class SemesterResponseDTO {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private String status;
-
+    private Double minOG;
+    private Double minOGTotal;
+    private Double minFinal;
 }

@@ -58,4 +58,6 @@ public class Project {
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private Set<ProjectBacklog> projectBacklogs;
+    @Column(name = "is_lock", columnDefinition = "boolean default false")
+    private boolean isLock;
 }

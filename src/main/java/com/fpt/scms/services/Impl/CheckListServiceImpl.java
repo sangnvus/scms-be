@@ -105,20 +105,27 @@ public class CheckListServiceImpl implements CheckListService {
             Sheet sheet = workbook.getSheetAt(0);
             Row firstRow = sheet.getRow(0);
             Row secondRow = sheet.getRow(1);
-            String formatFile = secondRow.getCell(0).getStringCellValue() +" "+ secondRow.getCell(1).getStringCellValue();
+            String formatFile = secondRow.getCell(0).getStringCellValue() + " " + secondRow.getCell(1).getStringCellValue();
 
             String checklistName = firstRow.getCell(1).getStringCellValue().trim();
-            CheckList checkList = new CheckList();
-            checkList.setName(checklistName);
-            checkList.setCreatedBy(currentUser);
-            checkList.setStatus(Status.ACTIVE);
-            if (checkListRepository.findCheckListByNameAndCreatedBy(checklistName, currentUser).isPresent()){
-                throw new RuntimeException("Checklist: "+checklistName+" already exist!");
+            Optional<CheckList> existingCheckListOpt = checkListRepository.findCheckListByNameAndCreatedBy(checklistName, currentUser);
+
+            CheckList checkList;
+            if (existingCheckListOpt.isPresent()) {
+                checkList = existingCheckListOpt.get();
+                feedback.add("Import to checklist: " + checklistName);
+            } else {
+                if (!"No Name".equals(formatFile)) {
+                    throw new RuntimeException("Your file uploaded has the wrong format");
+                }
+                checkList = new CheckList();
+                checkList.setName(checklistName);
+                checkList.setCreatedBy(currentUser);
+                checkList.setStatus(Status.ACTIVE);
+                checkListRepository.save(checkList);
+                feedback.add("Created new checklist: " + checklistName);
             }
-            if (!"No Name".equals(formatFile)) {
-                throw new RuntimeException("Your file uploaded has the wrong format");
-            }
-            checkListRepository.save(checkList);
+
             int firstDataRowIndex = 2;
             for (int i = firstDataRowIndex; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
@@ -138,8 +145,9 @@ public class CheckListServiceImpl implements CheckListService {
         } catch (Exception e) {
             throw new RuntimeException("Failed to import checklist: " + e.getMessage());
         }
-        return  feedback;
+        return feedback;
     }
+
     private static CheckListItemsDTO getChecklistDTO(Cell cellChecklistItems, CheckList checkList ) {
         String checklistItem = cellChecklistItems.getStringCellValue();
         CheckListItemsDTO checkListItemsDTO = new CheckListItemsDTO();

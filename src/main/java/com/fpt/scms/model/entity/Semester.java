@@ -25,4 +25,10 @@ public class Semester {
     private  LocalDateTime endDate;
     @Column(name = "status",columnDefinition = "VARCHAR(50) DEFAULT 'ACTIVE'")
     private String status;
+    @Column(name = "min_OG")
+    private Double minOG;
+    @Column(name = "min_og_total")
+    private Double minOGTotal;
+    @Column(name = "min_final")
+    private Double minFinal;
 }
